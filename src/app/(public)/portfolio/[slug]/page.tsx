@@ -1,3 +1,4 @@
+import { Cover } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -38,30 +39,35 @@ export default async function PortfolioDetailPage({
 
   return (
     <>
-      <section className="bg-navy py-16 text-white sm:py-20">
+      <section className="bg-sun py-16 text-ink sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink">
             Case Study • {item.client}
           </p>
           <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{item.title}</h1>
           {item.service && (
-            <p className="mt-3 text-sm text-slate-300">Service: {item.service.title}</p>
+            <p className="mt-3 text-sm text-ink">
+              Service: {item.service.title}
+            </p>
           )}
         </div>
       </section>
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">
+          {item.images.map((src) => (
+            <Cover key={src} src={src} title={item.title} />
+          ))}
           <div>
-            <h2 className="text-2xl font-bold text-navy">Summary</h2>
-            <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-slate-700">
+            <h2 className="text-2xl font-bold text-ink">Summary</h2>
+            <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-ink">
               {item.summary}
             </p>
           </div>
           {item.results && (
             <div>
-              <h2 className="text-2xl font-bold text-navy">Results</h2>
-              <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-slate-700">
+              <h2 className="text-2xl font-bold text-ink">Results</h2>
+              <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-ink">
                 {item.results}
               </p>
             </div>

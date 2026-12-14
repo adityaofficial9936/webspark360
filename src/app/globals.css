@@ -107,3 +107,17 @@ h1, h2, h3, h4, h5, h6 {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pointer { animation: click-preview 360ms ease-out both; }
+  @keyframes click-preview {
+    from { transform: translate(35%, 30%); }
+    80% { transform: scale(.86); }
+  }
+}
+@layer components {
+  .wrap { @apply mx-auto max-w-7xl px-5 sm:px-8; }
+  .block-space { @apply space-y-8 py-14 sm:py-20; }
+  .headline { @apply text-4xl leading-tight font-bold tracking-tight sm:text-5xl; }
+  .section-title { @apply text-3xl font-bold sm:text-4xl; }
+}

@@ -22,3 +22,13 @@ Foundation and theme implemented. Awaiting user review before M2.
 Applied 20261214090000_catalog to the configured Neon database. Preserved the existing admin, archived three original plans and deactivated three matching demo reviews.
 Verified 10 services, 4 active plans, 17 comparison rows, 18 add-ons, 3 monthly care plans, 7 terms sections and 5 infrastructure terms. Settings include 15-day validity, a 40/30/30 split and taxEnabled false.
 After increasing the database connection wait, two successful seed runs produced identical checksums for all nine catalog, testimonial and settings tables. Prisma validation, TypeScript and ESLint passed. See DATABASE.md for setup. Awaiting approval for M3 public pages.
+
+## Section 13 · M3 · 14 December 2026
+
+Implemented the public homepage, service pages, pricing, company and policy pages, blog, portfolio and custom 404. Added Settings copy through the existing seed without replacing existing records. Privacy and refund wording is a draft for owner review.
+
+The approved @react-pdf/renderer package generates a four-page download. The public URL /docs/WebSpark360_Website_Plans.pdf rewrites to /pricing/download for current database values. The file under public/docs is a release snapshot. Refresh it from the running site with curl when distributing the repository separately.
+
+Verified npm run build, npm run lint, TypeScript, PDFKit page inspection, download headers and all four plan links. Chrome checked home, pricing, services, website development, chatbots, missing service, about, terms, both policies, blog and portfolio at 360, 768, 1024 and 1440px. No horizontal page overflow. No fake reviews or project records added. Populated blog and portfolio details still need real content checks.
+
+Next.js warns about the existing middleware convention. Use proxy.ts when adding M4 domain redirects. Quote form preselection, email delivery, analytics and SEO work are pending M4 approval.

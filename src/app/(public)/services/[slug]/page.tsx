@@ -1,3 +1,5 @@
+import { copy, money, websitePlans } from "@/lib/catalog";
+import { Process } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const service = await prisma.service.findUnique({ where: { slug } });
-  if (!service) return { title: "Service Not Found | WebSpark360" };
+  if (!service?.isActive) return { title: "Service Not Found | WebSpark360" };
 
   return {
     title: service.seoTitle || `${service.title} | WebSpark360`,
@@ -36,78 +38,79 @@ export default async function ServiceDetailPage({
   const service = await prisma.service.findUnique({ where: { slug } });
   if (!service || !service.isActive) notFound();
 
-  const serviceSchema = {
+  const website = slug === "website-development";
+  const data = await copy();
+  const plans = website ? await websitePlans() : [];
+  const price = plans.length
+    ? Math.min(...plans.map((p) => p.price))
+    : service.startingPrice;
+  const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: service.title,
     description: service.shortDescription,
-    provider: {
-      "@type": "Organization",
-      name: "WebSpark360",
-    },
+    provider: { "@type": "Organization", name: data.siteName },
   };
-
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(schema).replaceAll("<", "\\u003c"),
+        }}
       />
-
-      <section className="bg-navy py-16 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange">
-            WebSpark360 Service
-          </p>
-          <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{service.title}</h1>
-          <p className="mt-4 text-lg text-slate-300">{service.shortDescription}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg" className="bg-electric text-white hover:bg-electric/90">
-              <Link href={`/contact?service=${encodeURIComponent(service.title)}`}>
+      <header className="border-b-2 border-ink bg-sun">
+        <div className="wrap space-y-6 py-16">
+          <h1 className="headline">{service.title}</h1>
+          <p className="max-w-2xl text-lg">{service.shortDescription}</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Button asChild>
+              <Link
+                href={`/contact?service=${encodeURIComponent(service.title)}`}
+              >
                 Get a Free Quote
               </Link>
             </Button>
-            {service.startingPrice && (
-              <span className="text-sm text-slate-300">
-                Starting at{" "}
-                <strong className="text-white">
-                  ₹{service.startingPrice.toLocaleString("en-IN")}
-                </strong>
-              </span>
+            {website && (
+              <Button variant="secondary" asChild>
+                <Link href="/pricing">View Plans</Link>
+              </Button>
             )}
+            {price != null && <strong>Starting at {money(price)}</strong>}
           </div>
         </div>
-      </section>
-
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">
-          <div>
-            <h2 className="text-2xl font-bold text-navy">Overview &amp; Solution</h2>
-            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-slate-700">
-              {service.content}
-            </p>
+      </header>
+      <section className="wrap space-y-6 pt-14">
+        <h2 className="section-title">What we build</h2>
+        <p className="max-w-3xl whitespace-pre-line">{service.content}</p>
+        {website && (
+          <div className="grid gap-6 md:grid-cols-2">
+            {[
+              ["Why visitors leave", data.websiteProblem],
+              ["How we help", data.websiteSolution],
+            ].map(([title, text]) => (
+              <article
+                key={title}
+                className="rounded-card border-2 border-ink bg-white p-6 shadow-hard"
+              >
+                <h3 className="mb-3 text-2xl font-bold">{title}</h3>
+                {text}
+              </article>
+            ))}
           </div>
-
-          <div>
-            <h2 className="text-2xl font-bold text-navy mb-6">Common Questions</h2>
-            <FAQ
-              items={[
-                {
-                  question: `How do we start a ${service.title} project?`,
-                  answer:
-                    "Click 'Get a Free Quote' and share your requirements. We will schedule a discovery call and send a detailed proposal.",
-                },
-                {
-                  question: "Can I track progress during development?",
-                  answer:
-                    "Yes, you get access to our Client Portal to view milestones, files, invoices, and support tickets.",
-                },
-              ]}
-            />
-          </div>
-        </div>
+        )}
       </section>
-
+      {website && (
+        <>
+          <Process />
+          <section className="mx-auto max-w-3xl space-y-6 px-5">
+            <h2 className="section-title">Technologies</h2>
+            <p>{data.websiteTech}</p>
+            <h2 className="section-title pt-6">Common questions</h2>
+            <FAQ items={data.faq} />
+          </section>
+        </>
+      )}
       <CTA />
     </>
   );

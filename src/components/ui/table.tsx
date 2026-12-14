@@ -7,8 +7,13 @@ interface NeoTableProps {
 
 export function NeoTable({ headers, rows }: NeoTableProps) {
   return (
-    <div className="overflow-x-auto rounded-[16px] border-2 border-ink bg-white shadow-hard">
-      <table className="w-full text-left text-sm">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={headers[0] + " table"}
+      className="overflow-x-auto rounded-[16px] border-2 border-ink bg-white shadow-hard"
+    >
+      <table className="w-full min-w-xl text-left text-sm">
         <thead className="bg-ink text-cream">
           <tr>
             {headers.map((h) => (
@@ -22,7 +27,7 @@ export function NeoTable({ headers, rows }: NeoTableProps) {
           {rows.map((row, i) => (
             <tr key={i} className={i % 2 === 1 ? "bg-cream" : "bg-white"}>
               {row.map((cell, j) => (
-                <td key={j} className="px-4 py-3 text-ink">
+                <td key={j} className="max-w-64 px-4 py-3 text-ink">
                   {cell}
                 </td>
               ))}

@@ -1,20 +1,12 @@
+import { copy } from "@/lib/catalog";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface CTAProps {
-  title?: string;
-  description?: string;
-  buttonText?: string;
-  buttonHref?: string;
-}
-
-export function CTA({
-  title = "Ready to launch your next digital product?",
-  description = "Tell us about your project and get a clear roadmap, timeline, and estimate within 24 hours.",
-  buttonText = "Get a Free Quote",
-  buttonHref = "/contact",
-}: CTAProps) {
+export async function CTA() {
+  const { ctaTitle: title, ctaDescription: description } = await copy();
+  const buttonHref = "/contact";
+  const buttonText = "Get a Free Quote";
   return (
     <section className="bg-cream py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
