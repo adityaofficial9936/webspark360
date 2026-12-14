@@ -54,64 +54,78 @@ enum TicketPriority {
 }
 
 model User {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String
-  email        String    @unique
+  email        String   @unique
   passwordHash String
-  role         Role      @default(CLIENT)
+  role         Role     @default(CLIENT)
   phone        String?
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  projects     Project[] @relation("ClientProjects")
-  invoices     Invoice[] @relation("ClientInvoices")
-  tickets      Ticket[]  @relation("ClientTickets")
+  projects Project[] @relation("ClientProjects")
+  invoices Invoice[] @relation("ClientInvoices")
+  tickets  Ticket[]  @relation("ClientTickets")
 
   @@index([role])
 }
 
 model Service {
-  id               String          @id @default(cuid())
+  id               String   @id @default(cuid())
   title            String
-  slug             String          @unique
+  slug             String   @unique
   shortDescription String
-  content          String          @db.Text
+  content          String   @db.Text
   icon             String?
   image            String?
   startingPrice    Int?
-  isActive         Boolean         @default(true)
+  isActive         Boolean  @default(true)
   seoTitle         String?
   seoDescription   String?
-  sortOrder        Int             @default(0)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  plans            Plan[]
-  projects         Project[]
-  portfolioItems   PortfolioItem[]
+  plans          Plan[]
+  projects       Project[]
+  portfolioItems PortfolioItem[]
 
   @@index([isActive, sortOrder])
 }
 
 model Plan {
-  id          String      @id @default(cuid())
-  name        String
-  price       Int
-  billingType BillingType @default(ONE_TIME)
-  description String
-  features    String[]
-  isPopular   Boolean     @default(false)
-  isActive    Boolean     @default(true)
-  serviceId   String?
-  service     Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  slug              String      @unique @default(cuid())
+  bestFor           String      @default("")
+  scope             String      @default("")
+  deliveryMin       Int         @default(0)
+  deliveryMax       Int         @default(0)
+  deliveryOpenEnded Boolean     @default(false)
+  supportDays       Int         @default(0)
+  revisionRounds    Int         @default(0)
+  mailboxes         Int         @default(0)
+  isStartingFrom    Boolean     @default(false)
+  sortOrder         Int         @default(0)
+  id                String      @id @default(cuid())
+  name              String
+  price             Int
+  billingType       BillingType @default(ONE_TIME)
+  description       String
+  features          String[]
+  isPopular         Boolean     @default(false)
+  isActive          Boolean     @default(true)
+  serviceId         String?
+  service           Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
+  @@index([isActive, sortOrder])
   @@index([isActive, billingType])
 }
 
 model Lead {
+  planSlug        String?
+  businessType    String?
   id              String     @id @default(cuid())
   name            String
   email           String
@@ -145,7 +159,7 @@ model Project {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  invoices  Invoice[]
+  invoices Invoice[]
 
   @@index([clientId, status])
 }
@@ -235,4 +249,65 @@ model Setting {
   key       String   @id
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+model PlanFeatureRow {
+  id           String   @id @default(cuid())
+  label        String
+  starter      String
+  professional String
+  premium      String
+  elite        String
+  sortOrder    Int      @default(0)
+  isActive     Boolean  @default(true)
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model AddOn {
+  id        String   @id @default(cuid())
+  name      String
+  price     Int
+  unit      String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model CarePlan {
+  id             String   @id @default(cuid())
+  name           String
+  price          Int
+  features       String[]
+  supportMinutes Int
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model TermsSection {
+  id        String   @id @default(cuid())
+  number    Int      @unique
+  title     String
+  clauses   String[]
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model InfrastructureTerm {
+  id        String   @id @default(cuid())
+  text      String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
 }

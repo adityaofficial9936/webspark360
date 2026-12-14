@@ -17,3 +17,8 @@ Foundation and theme implemented. Awaiting user review before M2.
 - npm run lint and TypeScript checks passed. Chrome at 360, 768, 1024 and 1440px showed no document overflow at /design-system. Mobile navigation, dialog and toast opened. WhatsApp resolved to the approved number.
 - Only the full PNG is available. Social icons appear when HTTPS URLs are configured in instagram, facebook or linkedin settings. Company defaults cover the original demo seed pending M2.
 - No dependencies or database changes. Public content and new pricing remain pending M2 and M3.
+
+## Section 13 · M2 · 14 December 2026
+Applied 20261214090000_catalog to the configured Neon database. Preserved the existing admin, archived three original plans and deactivated three matching demo reviews.
+Verified 10 services, 4 active plans, 17 comparison rows, 18 add-ons, 3 monthly care plans, 7 terms sections and 5 infrastructure terms. Settings include 15-day validity, a 40/30/30 split and taxEnabled false.
+After increasing the database connection wait, two successful seed runs produced identical checksums for all nine catalog, testimonial and settings tables. Prisma validation, TypeScript and ESLint passed. See DATABASE.md for setup. Awaiting approval for M3 public pages.

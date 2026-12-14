@@ -16,15 +16,23 @@ PostgreSQL database managed via Prisma ORM (`prisma/schema.prisma`).
 - **Testimonial**: Client testimonials with `rating` and `isActive`.
 - **Setting**: Key-value configuration pairs (`siteName`, `email`, `phone`, `whatsapp`, `address`, etc.).
 
-## Migration & Seed Commands
+## Section 13 catalog
+
+- Plan slugs identify packages. Prices are whole INR. Delivery is in working days and support in days. Elite uses deliveryOpenEnded for 45+ days. Zero mailboxes means optional setup.
+- PlanFeatureRow stores ordered comparison labels with starter, professional, premium and elite values.
+- AddOn stores starting fees and optional units. CarePlan stores monthly prices, features and support minutes.
+- InfrastructureTerm stores individual provider conditions. TermsSection stores numbered groups of clauses.
+- Lead retains optional planSlug and businessType. Setting values are strings. Parse paymentSplit and redirectDomains as JSON arrays and compare taxEnabled explicitly with `"true"`.
+- Filter on isActive and order by sortOrder. Archived legacy plans retain their IDs. The first seed archives matching demo plans and testimonials and replaces known placeholder settings. The catalogSeedVersion marker prevents repeating that conversion.
+- Stable IDs, slugs, term numbers and setting keys prevent duplicate inserts. Deactivate unwanted defaults to preserve their state on reseed. Deleting a seeded record or changing a seed key can cause it to be recreated.
+
+## Setup
+
+Use Node 22.16 or later and configure DATABASE_URL in .env. For a new database set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in the environment before seeding. Use a unique password of at least 12 characters and at most 72 UTF-8 bytes. Existing admins retain their credentials. Remove bootstrap credentials after setup.
 
 ```bash
-# 1. Create and apply migration
-npx prisma migrate dev --name init
-
-# 2. Run the seed script
+npx prisma generate
+npx prisma migrate deploy
 npx prisma db seed
-
-# 3. Open Prisma Studio to inspect data
 npx prisma studio
 ```
