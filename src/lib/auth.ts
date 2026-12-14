@@ -65,10 +65,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+      } else {
+        if (typeof token.id !== "string") return null;
+        const current = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: { isActive: true, role: true },
+        });
+        if (!current?.isActive) return null;
+        token.role = current.role;
       }
       return token;
     },

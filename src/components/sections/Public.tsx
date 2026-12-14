@@ -78,7 +78,10 @@ export function Services({ items }: { items: Service[] }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(({ slug, title, shortDescription, icon }, i) => {
-        const Icon = icons[icon as keyof typeof icons] || Code2;
+        const Icon =
+          icon && Object.hasOwn(icons, icon)
+            ? icons[icon as keyof typeof icons]
+            : Code2;
         return (
           <Link
             key={slug}

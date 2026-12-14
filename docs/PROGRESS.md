@@ -40,3 +40,11 @@ Implemented quote capture, campaign tracking, conditional GA4, Resend notificati
 Production build, TypeScript and ESLint passed. Chrome tested /contact at 360, 768, 1024 and 1440px. The Professional selection, website service, business type and campaign details persisted in Neon. Removed the single temporary lead after verification. Invalid combinations returned 400 and excess attempts returned 429. The local production server returned 301 for both aliases with path and query intact. Anonymous admin and portal requests redirected to login.
 
 Email and GA4 were simulated. Two outbound requests and one generate_lead event were observed. Live checks require RESEND_API_KEY, a verified RESEND_FROM_EMAIL, NEXT_PUBLIC_GA_ID at build time and deployed domain routing. The general email Setting receives enquiries. Mail errors are logged and do not undo saved leads. No live messages sent. Awaiting M5 approval.
+
+## Section 13 · M5 · 14 December 2026
+
+Applied the content ordering and portfolio visibility migration on Neon. Added shared catalog tools, comparison and infrastructure editors, role-aware navigation, dashboard statistics, lead notes, CSV export, user access controls and validated Settings. Removed the superseded individual editors and actions to keep validation and permissions consistent. Deletion, terms, settings and accounts require ADMIN. Developers see project statistics and can edit services, posts and portfolio. Sales can manage leads and commercial content. Sessions recheck current access.
+
+The production build, TypeScript and ESLint passed. In an isolated PostgreSQL schema, Chrome verified login, a price edit reflected on /pricing, add-on creation, activation, movement and deletion, lead status changes and payment split validation. The plans page fit 360, 768, 1024 and 1440px. Four-role route checks passed. Removed synthetic accounts and fixtures with the temporary schema. The normal site retained the original four prices.
+
+Run npm run dev and sign in at /login. Check /admin/plans, /admin/leads, /admin/settings and /admin/users. Comparison columns depend on the four original slugs as documented in DATABASE.md. Create quotation currently opens a manual brief. Sent and accepted counts and actual quotation creation await the M6 data model and editor. Awaiting M6 approval.

@@ -2,9 +2,18 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { type Catalog, delivery, mailbox, money } from "@/lib/catalog";
+import {
+  type Catalog,
+  planScope,
+  planSummary,
+  commonFeatures,
+  delivery,
+  mailbox,
+  money,
+} from "@/lib/catalog";
 
 export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
+  const included = commonFeatures(plans);
   return (
     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
       {plans.map((plan) => (
@@ -18,7 +27,7 @@ export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
             {plan.isPopular && <Badge>Most Popular</Badge>}
           </div>
           <h3 className="text-2xl font-bold">{plan.name}</h3>
-          <p className="min-h-12">{plan.description}</p>
+          <p className="min-h-12">{planSummary(plan)}</p>
           <div className="border-y-2 border-ink py-4">
             <p className="text-sm font-semibold">
               {plan.isStartingFrom ? "Starting price" : "One-time price"}
@@ -35,7 +44,7 @@ export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
             <li>Mailbox setup · {mailbox(plan.mailboxes)}</li>
           </ul>
           <p className="mb-3 text-sm leading-relaxed">
-            {plan.scope || plan.features.join(" · ")}
+            {planScope(plan, included)}
           </p>
           <Button
             variant={plan.isPopular ? "secondary" : "default"}

@@ -1,0 +1,4 @@
+import { CatalogPage } from "@/components/admin/CatalogPage";
+export default function Page() {
+  return <CatalogPage kinds={["carePlan"]} />;
+}

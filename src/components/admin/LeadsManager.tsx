@@ -1,148 +1,241 @@
 "use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState, useTransition } from "react";
+import type { Lead } from "@prisma/client";
 import { updateLeadStatus } from "@/actions/leads";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Toast } from "@/components/ui/feedback";
+import { DataTable } from "./DataTable";
 
-interface LeadRow {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  company: string | null;
-  serviceInterest: string | null;
-  budget: string | null;
-  message: string;
-  status: "NEW" | "CONTACTED" | "WON" | "LOST";
-  source: string | null;
-  notes: string | null;
-  createdAt: string;
+const statuses = ["NEW", "CONTACTED", "WON", "LOST"] as const;
+function exportCsv(leads: Lead[]) {
+  const keys = [
+    "name",
+    "email",
+    "phone",
+    "company",
+    "businessType",
+    "serviceInterest",
+    "planSlug",
+    "budget",
+    "message",
+    "source",
+    "status",
+    "notes",
+    "createdAt",
+  ] as const;
+  const lines = [
+    keys,
+    ...leads.map((l) =>
+      keys.map((k) =>
+        k === "createdAt" ? l.createdAt.toISOString() : (l[k] ?? ""),
+      ),
+    ),
+  ];
+  const csv = lines
+    .map((line) =>
+      line
+        .map((value) => {
+          const safe = /^\s*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
+          return '"' + safe.replaceAll('"', '""') + '"';
+        })
+        .join(","),
+    )
+    .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "webspark360-leads.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
-  const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-
-  const filtered = initialLeads.filter((l) => {
-    const matchesStatus = statusFilter === "ALL" || l.status === statusFilter;
-    const q = search.toLowerCase();
-    const matchesSearch =
-      l.name.toLowerCase().includes(q) ||
-      l.email.toLowerCase().includes(q) ||
-      (l.serviceInterest || "").toLowerCase().includes(q);
-    return matchesStatus && matchesSearch;
-  });
-
-  async function handleStatusChange(id: string, status: LeadRow["status"]) {
-    await updateLeadStatus(id, { status });
-    router.refresh();
-  }
-
-  function exportCsv() {
-    const headers = ["Name", "Email", "Phone", "Company", "Service", "Budget", "Status", "Source", "CreatedAt"];
-    const rows = filtered.map((l) => [
-      l.name,
-      l.email,
-      l.phone || "",
-      l.company || "",
-      l.serviceInterest || "",
-      l.budget || "",
-      l.status,
-      l.source || "",
-      l.createdAt,
-    ]);
-    const csv = [headers, ...rows]
-      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "webspark360-leads.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
+export function LeadsManager({
+  leads,
+  initialStatus,
+}: {
+  leads: Lead[];
+  initialStatus: string;
+}) {
+  const [filter, setFilter] = useState(initialStatus);
+  const [query, setQuery] = useState("");
+  const [current, setCurrent] = useState("");
+  const [brief, setBrief] = useState(false);
+  const [pending, start] = useTransition();
+  const [notice, setNotice] = useState("");
+  const filtered = leads.filter(
+    (l) =>
+      (filter === "ALL" || l.status === filter) &&
+      [l.name, l.email, l.phone, l.company, l.serviceInterest, l.planSlug]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  useEffect(() => {
+    if (current) document.getElementById("lead-editor")?.focus();
+  }, [current]);
+  const lead = leads.find((l) => l.id === current);
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-navy">Leads</h1>
-          <p className="text-sm text-slate-600">Track quote requests and update pipeline status.</p>
-        </div>
-        <Button onClick={exportCsv} variant="outline">
-          <Download className="mr-2 h-4 w-4" /> Export CSV
+      <div className="flex flex-wrap justify-between gap-4">
+        <h1 className="section-title">Leads</h1>
+        <Button disabled={!filtered.length} onClick={() => exportCsv(filtered)}>
+          Export CSV ({filtered.length})
         </Button>
       </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <Input
+          label="Search leads"
           type="search"
-          placeholder="Search name, email, or service..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          placeholder="Name, phone, company, plan or service"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        <Select
+          label="Filter status"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
         >
-          <option value="ALL">All Statuses</option>
-          <option value="NEW">NEW</option>
-          <option value="CONTACTED">CONTACTED</option>
-          <option value="WON">WON</option>
-          <option value="LOST">LOST</option>
-        </select>
+          <option value="ALL">All statuses</option>
+          {statuses.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </Select>
       </div>
-
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-coolgray text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Service &amp; Budget</th>
-              <th className="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filtered.map((l) => (
-              <tr key={l.id}>
-                <td className="px-4 py-3">
-                  <p className="font-medium text-navy">{l.name}</p>
-                  {l.company && <p className="text-xs text-slate-500">{l.company}</p>}
-                </td>
-                <td className="px-4 py-3 text-slate-600">
-                  <p>{l.email}</p>
-                  {l.phone && <p className="text-xs">{l.phone}</p>}
-                </td>
-                <td className="px-4 py-3 text-slate-600">
-                  <p>{l.serviceInterest || "—"}</p>
-                  {l.budget && <p className="text-xs text-slate-500">{l.budget}</p>}
-                </td>
-                <td className="px-4 py-3">
-                  <select
-                    value={l.status}
-                    onChange={(e) =>
-                      handleStatusChange(l.id, e.target.value as LeadRow["status"])
-                    }
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium"
-                  >
-                    <option value="NEW">NEW</option>
-                    <option value="CONTACTED">CONTACTED</option>
-                    <option value="WON">WON</option>
-                    <option value="LOST">LOST</option>
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        headers={["Contact", "Request", "Status", "Actions"]}
+        rows={filtered.map((l) => ({
+          id: l.id,
+          cells: [
+            <div key="name">
+              <strong>{l.name}</strong>
+              <p>{l.email}</p>
+              <p>{l.phone}</p>
+            </div>,
+            <div key="service">
+              {l.serviceInterest}
+              <p>
+                {l.planSlug} {l.budget}
+              </p>
+            </div>,
+            <span
+              key="status"
+              className={
+                "rounded-full border border-ink px-2 py-1 text-xs font-semibold " +
+                (l.status === "NEW" ? "bg-sun" : "bg-white")
+              }
+            >
+              {l.status}
+            </span>,
+            <Button
+              key="open"
+              variant="ghost"
+              onClick={() => {
+                setCurrent(l.id);
+                setBrief(false);
+              }}
+            >
+              Review
+            </Button>,
+          ],
+        }))}
+      />
+      {lead && (
+        <section
+          id="lead-editor"
+          tabIndex={-1}
+          key={lead.id}
+          className="space-y-4 rounded-card border border-ink bg-white p-5 wrap-anywhere"
+        >
+          <div className="flex flex-wrap items-center justify-between">
+            <h2 className="text-2xl font-bold">{lead.name}</h2>
+            <Button variant="ghost" onClick={() => setCurrent("")}>
+              Close
+            </Button>
+          </div>
+          <p>
+            {[lead.company, lead.businessType, lead.email, lead.phone]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <p className="whitespace-pre-line">{lead.message}</p>
+          <p className="text-sm">
+            {lead.createdAt.toLocaleDateString("en-IN")} · {lead.source}
+          </p>
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              start(async () => {
+                const result = await updateLeadStatus(lead.id, {
+                  status: data.get("status") as Lead["status"],
+                  notes: String(data.get("notes") || ""),
+                });
+                setNotice(result.error || "Lead updated");
+              });
+            }}
+          >
+            <Select
+              label="Lead status"
+              name="status"
+              defaultValue={lead.status}
+            >
+              {statuses.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </Select>
+            <Textarea
+              label="Internal notes"
+              rows={4}
+              name="notes"
+              maxLength={8000}
+              defaultValue={lead.notes || ""}
+            />
+            <div className="flex flex-wrap gap-4">
+              <Button type="submit" disabled={pending}>
+                Save lead
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setBrief(!brief)}
+              >
+                Create quotation
+              </Button>
+            </div>
+          </form>
+          {brief && (
+            <div className="space-y-3 rounded-input bg-cream p-4">
+              <h3 className="text-xl font-bold">Quotation brief</h3>
+              <p>
+                Copy these details for a manual quotation. The quotation editor
+                is pending. No quotation has been issued.
+              </p>
+              <Textarea
+                label="Client requirements"
+                readOnly
+                rows={6}
+                value={[
+                  lead.company,
+                  lead.name,
+                  lead.email,
+                  lead.phone,
+                  lead.serviceInterest,
+                  lead.planSlug,
+                  lead.budget,
+                  lead.message,
+                ]
+                  .filter(Boolean)
+                  .join("\n")}
+              />
+            </div>
+          )}
+        </section>
+      )}
+      {notice && <Toast message={notice} dismiss={() => setNotice("")} />}
     </div>
   );
 }

@@ -36,3 +36,11 @@ npx prisma migrate deploy
 npx prisma db seed
 npx prisma studio
 ```
+
+## M5 content controls
+
+Migration 20261214110000_admin_order adds sortOrder to Post, PortfolioItem and Testimonial. PortfolioItem.isActive controls publication independently from homepage placement. Post.isPublished controls blog visibility. Existing portfolio records remain active.
+
+The application and seed default to the public schema. DATABASE_SCHEMA selects a separately provisioned PostgreSQL schema for isolated tests. Prisma CLI migrations still use DATABASE_URL.
+
+The four comparison columns use the plan slugs starter, professional, premium and elite. Changing these slugs also changes quote links and removes the renamed package from its original comparison column. Website plans must be active, one-time and associated with the active website-development service.

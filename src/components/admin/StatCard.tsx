@@ -9,13 +9,13 @@ interface StatCardProps {
 
 export function StatCard({ title, value, icon, subtitle }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-ink bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-600">{title}</p>
+        <p className="text-sm font-medium text-ink">{title}</p>
         {icon && <div className="text-electric">{icon}</div>}
       </div>
-      <p className="mt-2 text-2xl font-bold text-navy">{value}</p>
-      {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+      <p className="mt-2 text-2xl font-bold text-ink">{value}</p>
+      {subtitle && <p className="mt-1 text-xs text-ink/75">{subtitle}</p>}
     </div>
   );
 }

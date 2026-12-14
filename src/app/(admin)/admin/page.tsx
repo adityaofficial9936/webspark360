@@ -1,89 +1,105 @@
 import Link from "next/link";
-import { Role } from "@prisma/client";
-import { Users, UserPlus, FolderKanban, IndianRupee } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { money } from "@/lib/catalog";
 import { StatCard } from "@/components/admin/StatCard";
+import { DataTable } from "@/components/admin/DataTable";
 
-export const dynamic = "force-dynamic";
+export default async function Dashboard() {
+  const session = await requireRole(["ADMIN", "SALES", "DEVELOPER"]);
+  const active = await prisma.project.count({
+    where: { status: { in: ["DISCOVERY", "IN_PROGRESS", "REVIEW"] } },
+  });
+  const projects = <StatCard title="Active projects" value={active} />;
+  if (session.user.role === "DEVELOPER")
+    return (
+      <div className="space-y-6">
+        <h1 className="section-title">Project overview</h1>
+        {projects}
+        <Link href="/admin/projects" className="underline">
+          View projects
+        </Link>
+      </div>
+    );
 
-export default async function AdminDashboardPage() {
-  await requireRole([Role.ADMIN, Role.SALES, Role.DEVELOPER]);
-
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  const [newLeads, totalLeads, activeProjects, paidInvoices, recentLeads] =
-    await Promise.all([
-      prisma.lead.count({ where: { status: "NEW" } }),
-      prisma.lead.count(),
-      prisma.project.count({ where: { status: { in: ["DISCOVERY", "IN_PROGRESS", "REVIEW"] } } }),
-      prisma.invoice.aggregate({
-        where: { status: "PAID", paidAt: { gte: startOfMonth } },
-        _sum: { amount: true },
-      }),
-      prisma.lead.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
-    ]);
-
-  const revenue = paidInvoices._sum.amount || 0;
-
+  const indiaOffset = 330 * 60 * 1000;
+  const now = new Date();
+  const india = new Date(now.getTime() + indiaOffset);
+  const start = new Date(
+    Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), 1) - indiaOffset,
+  );
+  const [groups, paid, leads] = await Promise.all([
+    prisma.lead.groupBy({ by: ["status"], _count: true }),
+    prisma.invoice.aggregate({
+      where: { status: "PAID", paidAt: { gte: start, lte: now } },
+      _sum: { amount: true },
+    }),
+    prisma.lead.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 6,
+      select: {
+        id: true,
+        name: true,
+        planSlug: true,
+        serviceInterest: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+  const counts = Object.fromEntries(groups.map((g) => [g.status, g._count]));
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-navy">Admin Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-600">Overview of leads, projects, and revenue.</p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="New Leads" value={newLeads} icon={<UserPlus className="h-5 w-5" />} />
-        <StatCard title="Total Leads" value={totalLeads} icon={<Users className="h-5 w-5" />} />
-        <StatCard title="Active Projects" value={activeProjects} icon={<FolderKanban className="h-5 w-5" />} />
+      <h1 className="section-title">Business overview</h1>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Revenue This Month"
-          value={`₹${revenue.toLocaleString("en-IN")}`}
-          icon={<IndianRupee className="h-5 w-5" />}
+          title="Revenue this month"
+          value={money(paid._sum.amount || 0)}
+          subtitle="Paid invoices · IST"
         />
+        {projects}
+        {["Sent", "Accepted"].map((label) => (
+          <StatCard
+            key={label}
+            title={"Quotes " + label.toLowerCase()}
+            value="—"
+            subtitle="Quotation tracking pending"
+          />
+        ))}
       </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-navy">Recent Leads</h2>
-          <Link href="/admin/leads" className="text-sm font-medium text-electric hover:underline">
-            View all →
+      <section>
+        <h2 className="mb-4 text-2xl font-bold">Leads by status</h2>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {["NEW", "CONTACTED", "WON", "LOST"].map((status) => (
+            <Link key={status} href={"/admin/leads?status=" + status}>
+              <StatCard title={status} value={counts[status] || 0} />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold">Recent leads</h2>
+          <Link className="underline" href="/admin/leads">
+            All leads →
           </Link>
         </div>
-        {recentLeads.length === 0 ? (
-          <p className="text-sm text-slate-500">No leads yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="py-2 pr-4">Name</th>
-                  <th className="py-2 pr-4">Email</th>
-                  <th className="py-2 pr-4">Service</th>
-                  <th className="py-2 pr-4">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {recentLeads.map((lead) => (
-                  <tr key={lead.id}>
-                    <td className="py-3 pr-4 font-medium text-navy">{lead.name}</td>
-                    <td className="py-3 pr-4 text-slate-600">{lead.email}</td>
-                    <td className="py-3 pr-4 text-slate-600">{lead.serviceInterest || "—"}</td>
-                    <td className="py-3 pr-4">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        {lead.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        <DataTable
+          headers={["Name", "Service", "Plan", "Status", "Received"]}
+          rows={leads.map((l) => ({
+            id: l.id,
+            cells: [
+              l.name,
+              l.serviceInterest || "—",
+              l.planSlug || "—",
+              l.status,
+              l.createdAt.toLocaleDateString("en-IN", {
+                timeZone: "Asia/Kolkata",
+              }),
+            ],
+          }))}
+        />
+      </section>
     </div>
   );
 }

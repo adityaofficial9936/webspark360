@@ -1,45 +1,43 @@
 "use client";
-
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
-interface ConfirmDialogProps {
-  open: boolean;
-  title: string;
-  description: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-  loading?: boolean;
-}
-
 export function ConfirmDialog({
-  open,
   title,
   description,
   onConfirm,
   onCancel,
   loading,
-}: ConfirmDialogProps) {
-  if (!open) return null;
-
+}: {
+  title: string;
+  description: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h3 className="text-lg font-bold text-navy">{title}</h3>
-        <p className="mt-2 text-sm text-slate-600">{description}</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={onConfirm}
-            disabled={loading}
-            className="bg-red-600 text-white hover:bg-red-700"
-          >
-            {loading ? "Deleting..." : "Delete"}
-          </Button>
-        </div>
+    <dialog
+      ref={ref}
+      onCancel={onCancel}
+      aria-labelledby="confirm-title"
+      className="m-auto w-11/12 max-w-md rounded-card border-2 border-ink bg-white p-6 backdrop:bg-ink/60"
+    >
+      <h2 id="confirm-title" className="text-2xl font-bold">
+        {title}
+      </h2>
+      <p className="my-5">{description}</p>
+      <div className="flex justify-end gap-3">
+        <Button variant="ghost" disabled={loading} onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button disabled={loading} onClick={onConfirm}>
+          Confirm
+        </Button>
       </div>
-    </div>
+    </dialog>
   );
 }

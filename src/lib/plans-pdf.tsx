@@ -11,6 +11,8 @@ import {
 import {
   type Catalog,
   commonFeatures,
+  planSummary,
+  planScope,
   delivery,
   mailbox,
   money,
@@ -125,7 +127,7 @@ export function plansPDF(data: Catalog, name: string, email: string) {
               />
             </View>
             <Text style={{ marginVertical: 5 }}>
-              {p.description} {p.scope}
+              {planSummary(p)} {planScope(p, included)}
             </Text>
             <Text>
               {delivery(p)} | {p.supportDays} days support | {p.revisionRounds}{" "}

@@ -12,7 +12,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = await prisma.portfolioItem.findUnique({ where: { slug } });
+  const item = await prisma.portfolioItem.findUnique({
+    where: { slug, isActive: true },
+  });
   if (!item) return { title: "Project Not Found | WebSpark360" };
 
   return {
@@ -33,7 +35,7 @@ export default async function PortfolioDetailPage({
 }) {
   const { slug } = await params;
   const item = await prisma.portfolioItem.findUnique({
-    where: { slug },
+    where: { slug, isActive: true },
     include: { service: true },
   });
   if (!item) notFound();

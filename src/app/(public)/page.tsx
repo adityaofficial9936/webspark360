@@ -21,8 +21,16 @@ export default async function HomePage() {
     copy(),
     prisma.service.findMany({ ...active, take: 6 }),
     websitePlans(),
-    prisma.testimonial.findMany({ where: { isActive: true }, take: 3 }),
-    prisma.portfolioItem.findMany({ where: { isFeatured: true }, take: 3 }),
+    prisma.testimonial.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
+      take: 3,
+    }),
+    prisma.portfolioItem.findMany({
+      where: { isFeatured: true, isActive: true },
+      orderBy: { sortOrder: "asc" },
+      take: 3,
+    }),
   ]);
   const schema = {
     "@context": "https://schema.org",

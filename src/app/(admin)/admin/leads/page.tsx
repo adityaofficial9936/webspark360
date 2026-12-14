@@ -1,17 +1,22 @@
-import { Role } from "@prisma/client";
+import { z } from "zod";
+import { LeadStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { LeadsManager } from "@/components/admin/LeadsManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminLeadsPage() {
-  await requireRole([Role.ADMIN, Role.SALES]);
+export default async function Leads({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  await requireRole(["ADMIN", "SALES"]);
+  const status = z
+    .enum(LeadStatus)
+    .optional()
+    .catch(undefined)
+    .parse((await searchParams).status);
   const leads = await prisma.lead.findMany({ orderBy: { createdAt: "desc" } });
-  const serialized = leads.map((l) => ({
-    ...l,
-    createdAt: l.createdAt.toISOString(),
-  }));
-
-  return <LeadsManager initialLeads={serialized} />;
+  return (
+    <LeadsManager key={status} initialStatus={status || "ALL"} leads={leads} />
+  );
 }

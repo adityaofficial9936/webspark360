@@ -21,7 +21,8 @@ export function generateMetadata() {
 
 export default async function PortfolioPage() {
   const items = await prisma.portfolioItem.findMany({
-    orderBy: { createdAt: "desc" },
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
   return (

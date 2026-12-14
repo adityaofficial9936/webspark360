@@ -7,12 +7,12 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireRole([Role.ADMIN, Role.SALES, Role.DEVELOPER]);
+  const session = await requireRole([Role.ADMIN, Role.SALES, Role.DEVELOPER]);
 
   return (
-    <div className="flex min-h-screen bg-coolgray">
-      <AdminSidebar />
-      <main className="flex-1 p-6 sm:p-8">{children}</main>
+    <div className="min-h-screen bg-cream lg:flex">
+      <AdminSidebar role={session.user.role} />
+      <main className="min-w-0 flex-1 p-4 sm:p-8">{children}</main>
     </div>
   );
 }

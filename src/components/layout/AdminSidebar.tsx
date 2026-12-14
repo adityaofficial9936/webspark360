@@ -1,39 +1,113 @@
+"use client";
 import Link from "next/link";
-import { LayoutDashboard, Briefcase, CreditCard, Users, FileText, FolderKanban, MessageSquareQuote, Shield, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
+import { useState } from "react";
+import {
+  Menu,
+  PanelLeft,
+  LogOut,
+  LayoutDashboard,
+  Users,
+  FolderKanban,
+  Shield,
+  Settings,
+  Briefcase,
+  Layers,
+  PlusCircle,
+  Heart,
+  BookOpen,
+  Images,
+  MessageSquare,
+  Receipt,
+  LifeBuoy,
+  Scale,
+} from "lucide-react";
+import type { Role } from "@prisma/client";
 
-const ADMIN_LINKS = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Services", href: "/admin/services", icon: Briefcase },
-  { name: "Plans", href: "/admin/plans", icon: CreditCard },
-  { name: "Leads", href: "/admin/leads", icon: Users },
-  { name: "Blog", href: "/admin/blog", icon: FileText },
-  { name: "Portfolio", href: "/admin/portfolio", icon: FolderKanban },
-  { name: "Testimonials", href: "/admin/testimonials", icon: MessageSquareQuote },
-  { name: "Users", href: "/admin/users", icon: Shield },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
-];
-
-export function AdminSidebar() {
+const links = [
+  ["Dashboard", "", LayoutDashboard],
+  ["Leads", "leads", Users, "sales"],
+  ["Services", "services", Briefcase],
+  ["Plans", "plans", Layers, "sales"],
+  ["Add-ons", "add-ons", PlusCircle, "sales"],
+  ["Care plans", "care-plans", Heart, "sales"],
+  ["Terms", "terms", Scale, "admin"],
+  ["Blog", "blog", BookOpen],
+  ["Portfolio", "portfolio", Images],
+  ["Testimonials", "testimonials", MessageSquare, "sales"],
+  ["Projects", "projects", FolderKanban],
+  ["Invoices", "invoices", Receipt, "sales"],
+  ["Tickets", "tickets", LifeBuoy],
+  ["Users", "users", Shield, "admin"],
+  ["Settings", "settings", Settings, "admin"],
+] as const;
+export function AdminSidebar({ role }: { role: Role }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   return (
-    <aside className="w-64 shrink-0 border-r border-slate-200 bg-navy text-white min-h-screen p-5 hidden md:block">
-      <Link href="/" className="block text-xl font-bold mb-8">
-        WebSpark<span className="text-orange">360</span>
-        <span className="ml-2 text-xs font-normal text-slate-400">Admin</span>
-      </Link>
-      <nav className="space-y-1.5">
-        {ADMIN_LINKS.map((item) => {
-          const Icon = item.icon;
+    <aside
+      className={`shrink-0 border-ink bg-white p-3 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r max-lg:border-b ${compact ? "lg:w-20" : "lg:w-60"}`}
+    >
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className={`px-2 font-heading text-xl font-bold ${compact ? "lg:hidden" : ""}`}
+        >
+          WebSpark360
+        </Link>
+        <button
+          aria-label="Toggle sidebar"
+          className="hidden size-11 place-items-center lg:grid"
+          onClick={() => setCompact(!compact)}
+        >
+          <PanelLeft size={20} />
+        </button>
+        <button
+          aria-label="Admin menu"
+          aria-expanded={open}
+          className="grid size-11 place-items-center lg:hidden"
+          onClick={() => setOpen(!open)}
+        >
+          <Menu />
+        </button>
+      </div>
+      <nav
+        aria-label="Administration"
+        className={`mt-3 space-y-1 ${open ? "block" : "hidden"} lg:block`}
+      >
+        {links.map(([label, slug, Icon, permission]) => {
+          if (
+            (permission === "admin" && role !== "ADMIN") ||
+            (permission === "sales" && role === "DEVELOPER")
+          )
+            return null;
+          const href = slug ? "/admin/" + slug : "/admin";
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+              key={href}
+              prefetch={false}
+              href={href}
+              aria-label={label}
+              title={label}
+              aria-current={pathname === href ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center gap-3 rounded-input border border-transparent px-3 text-sm font-semibold hover:bg-cream aria-[current=page]:border-ink aria-[current=page]:bg-coral"
             >
-              <Icon className="h-4 w-4" />
-              {item.name}
+              <Icon size={18} />
+              <span className={compact ? "lg:hidden" : ""}>{label}</span>
             </Link>
           );
         })}
+        <button
+          className="flex min-h-11 items-center gap-3 px-3 text-sm"
+          aria-label="Sign out"
+          onClick={() => signOut({ redirectTo: "/login" })}
+        >
+          <LogOut size={18} />
+          <span className={compact ? "lg:hidden" : ""}>Sign out</span>
+        </button>
       </nav>
     </aside>
   );

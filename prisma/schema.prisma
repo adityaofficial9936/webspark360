@@ -198,6 +198,7 @@ model Ticket {
 }
 
 model Post {
+  sortOrder      Int       @default(0)
   id             String    @id @default(cuid())
   title          String
   slug           String    @unique
@@ -215,6 +216,8 @@ model Post {
 }
 
 model PortfolioItem {
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
   id         String   @id @default(cuid())
   title      String
   slug       String   @unique
@@ -232,6 +235,7 @@ model PortfolioItem {
 }
 
 model Testimonial {
+  sortOrder Int      @default(0)
   id        String   @id @default(cuid())
   name      String
   role      String

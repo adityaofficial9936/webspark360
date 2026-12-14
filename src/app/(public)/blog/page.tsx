@@ -23,7 +23,7 @@ export function generateMetadata() {
 export default async function BlogPage() {
   const items = await prisma.post.findMany({
     where: { isPublished: true },
-    orderBy: { publishedAt: "desc" },
+    orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
   });
 
   return (

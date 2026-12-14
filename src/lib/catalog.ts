@@ -147,3 +147,23 @@ export function commonFeatures(plans: Catalog["plans"]) {
     ) ?? []
   );
 }
+
+type Package = Catalog["plans"][number];
+
+export function planSummary(plan: Package) {
+  const audience = plan.bestFor ? "Best for " + plan.bestFor + "." : "";
+  return [audience, plan.description === audience ? "" : plan.description]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function planScope(plan: Package, included: string[]) {
+  return [
+    plan.scope,
+    ...plan.features.filter(
+      (feature) => feature !== plan.scope && !included.includes(feature),
+    ),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
