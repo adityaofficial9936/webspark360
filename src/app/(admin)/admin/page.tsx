@@ -28,7 +28,9 @@ export default async function Dashboard() {
   const start = new Date(
     Date.UTC(india.getUTCFullYear(), india.getUTCMonth(), 1) - indiaOffset,
   );
-  const [groups, paid, leads] = await Promise.all([
+  const [sent, accepted, groups, paid, leads] = await Promise.all([
+    prisma.quote.count({ where: { sentAt: { not: null } } }),
+    prisma.quote.count({ where: { status: "ACCEPTED" } }),
     prisma.lead.groupBy({ by: ["status"], _count: true }),
     prisma.invoice.aggregate({
       where: { status: "PAID", paidAt: { gte: start, lte: now } },
@@ -62,8 +64,7 @@ export default async function Dashboard() {
           <StatCard
             key={label}
             title={"Quotes " + label.toLowerCase()}
-            value="—"
-            subtitle="Quotation tracking pending"
+            value={label === "Sent" ? sent : accepted}
           />
         ))}
       </div>

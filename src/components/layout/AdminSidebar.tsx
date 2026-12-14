@@ -20,6 +20,7 @@ import {
   Images,
   MessageSquare,
   Receipt,
+  FileText,
   LifeBuoy,
   Scale,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import type { Role } from "@prisma/client";
 const links = [
   ["Dashboard", "", LayoutDashboard],
   ["Leads", "leads", Users, "sales"],
+  ["Quotations", "quotes", FileText, "sales"],
   ["Services", "services", Briefcase],
   ["Plans", "plans", Layers, "sales"],
   ["Add-ons", "add-ons", PlusCircle, "sales"],

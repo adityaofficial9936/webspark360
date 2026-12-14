@@ -44,3 +44,11 @@ Migration 20261214110000_admin_order adds sortOrder to Post, PortfolioItem and T
 The application and seed default to the public schema. DATABASE_SCHEMA selects a separately provisioned PostgreSQL schema for isolated tests. Prisma CLI migrations still use DATABASE_URL.
 
 The four comparison columns use the plan slugs starter, professional, premium and elite. Changing these slugs also changes quote links and removes the renamed package from its original comparison column. Website plans must be active, one-time and associated with the active website-development service.
+
+## M6 quotations
+
+QuoteSequence increments by India calendar year in the transaction that creates each Quote. The reference is unique. QuoteItem.amount is a unit price in whole INR. Quote.total is the sum of price times quantity. QuoteMilestone.amount stores the installment, with the final one taking the remainder. The split comes from Settings when saving a draft.
+
+Drafts retain their issue date across edits. A save snapshots active terms, infrastructure and business contact details. Saved scope, line items, delivery and milestones remain independent of later plan edits. Expiry runs on quotation list, detail, download and action access. Drafts and sent quotes expire after the final valid day in India. Accepted and rejected decisions are final.
+
+ADMIN and SALES may record an offline decision or send via Resend. The send action records the provider ID and timestamp on success. Check the provider log before retrying an uncertain send. Conversion is atomic and limited to one project per quote. It reuses an active client by email or creates one with an unshared random password hash. A staff or disabled account cannot be reused. Only the advance invoice is immediately due. The other two dates are unset pending their delivery milestones. Client onboarding belongs to M7.

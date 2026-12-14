@@ -9,7 +9,7 @@ export default async function AdminInvoicesPage() {
   await requireRole([Role.ADMIN, Role.SALES]);
 
   const [invoices, clients] = await Promise.all([
-    prisma.invoice.findMany({ include: { client: true }, orderBy: { createdAt: "desc" } }),
+    prisma.invoice.findMany({ include: { client: { select: {name:true} }, milestone:{select:{label:true,quote:{select:{ref:true}}}} }, orderBy: { createdAt: "desc" } }),
     prisma.user.findMany({ where: { role: "CLIENT" }, orderBy: { name: "asc" } }),
   ]);
 
@@ -55,8 +55,10 @@ export default async function AdminInvoicesPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {invoices.map((inv) => (
-              <tr key={inv.id}>
-                <td className="px-4 py-3 font-medium text-navy">{inv.client.name}</td>
+              <tr key={inv.id} id={inv.id} className="target:bg-sun">
+                <td className="px-4 py-3 font-medium text-navy">{inv.client.name}
+                  {inv.milestone && <p className="text-xs">{inv.milestone.quote.ref} · {inv.milestone.label}</p>}
+                </td>
                 <td className="px-4 py-3">₹{inv.amount.toLocaleString("en-IN")}</td>
                 <td className="px-4 py-3">{inv.status}</td>
                 <td className="px-4 py-3 text-right">

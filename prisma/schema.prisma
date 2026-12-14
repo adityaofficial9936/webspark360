@@ -54,6 +54,7 @@ enum TicketPriority {
 }
 
 model User {
+  quotes       Quote[]
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
@@ -95,6 +96,7 @@ model Service {
 }
 
 model Plan {
+  quotes            Quote[]
   slug              String      @unique @default(cuid())
   bestFor           String      @default("")
   scope             String      @default("")
@@ -124,6 +126,7 @@ model Plan {
 }
 
 model Lead {
+  quotes          Quote[]
   planSlug        String?
   businessType    String?
   id              String     @id @default(cuid())
@@ -144,6 +147,7 @@ model Lead {
 }
 
 model Project {
+  quote     Quote?
   id        String        @id @default(cuid())
   title     String
   clientId  String
@@ -165,19 +169,20 @@ model Project {
 }
 
 model Invoice {
-  id                String        @id @default(cuid())
+  milestone         QuoteMilestone?
+  id                String          @id @default(cuid())
   projectId         String?
-  project           Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  project           Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   clientId          String
-  client            User          @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Cascade)
+  client            User            @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Cascade)
   amount            Int
-  status            InvoiceStatus @default(PENDING)
+  status            InvoiceStatus   @default(PENDING)
   razorpayOrderId   String?
   razorpayPaymentId String?
   dueDate           DateTime?
   paidAt            DateTime?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   @@index([clientId, status])
 }
@@ -314,4 +319,87 @@ model InfrastructureTerm {
   updatedAt DateTime @updatedAt
 
   @@index([isActive, sortOrder])
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+model QuoteSequence {
+  year Int @id
+  last Int
+}
+
+model Quote {
+  id                String           @id @default(cuid())
+  ref               String           @unique
+  leadId            String?
+  lead              Lead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  planId            String?
+  plan              Plan?            @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planName          String
+  clientId          String?
+  client            User?            @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  projectId         String?          @unique
+  project           Project?         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  company           String
+  contact           String
+  title             String
+  address           String
+  phone             String
+  email             String
+  scope             String
+  structure         String
+  notes             String
+  issueDate         DateTime
+  validUntil        DateTime
+  deliveryMinDays   Int
+  deliveryMaxDays   Int
+  deliveryOpenEnded Boolean          @default(false)
+  total             Int
+  snapshot          Json
+  status            QuoteStatus      @default(DRAFT)
+  sendingAt         DateTime?
+  sentAt            DateTime?
+  emailId           String?
+  decidedAt         DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  items             QuoteItem[]
+  milestones        QuoteMilestone[]
+
+  @@index([status, validUntil])
+  @@index([leadId])
+  @@index([clientId])
+  @@index([email])
+}
+
+model QuoteItem {
+  id          String @id @default(cuid())
+  quoteId     String
+  quote       Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  description String
+  qty         Int
+  amount      Int
+  position    Int
+
+  @@unique([quoteId, position])
+}
+
+model QuoteMilestone {
+  id        String   @id @default(cuid())
+  quoteId   String
+  quote     Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  label     String
+  percent   Int
+  amount    Int
+  position  Int
+  invoiceId String?  @unique
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@unique([quoteId, position])
 }

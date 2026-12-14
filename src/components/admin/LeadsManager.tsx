@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import type { Lead } from "@prisma/client";
 import { updateLeadStatus } from "@/actions/leads";
@@ -62,7 +63,7 @@ export function LeadsManager({
   const [filter, setFilter] = useState(initialStatus);
   const [query, setQuery] = useState("");
   const [current, setCurrent] = useState("");
-  const [brief, setBrief] = useState(false);
+
   const [pending, start] = useTransition();
   const [notice, setNotice] = useState("");
   const filtered = leads.filter(
@@ -134,7 +135,6 @@ export function LeadsManager({
               variant="ghost"
               onClick={() => {
                 setCurrent(l.id);
-                setBrief(false);
               }}
             >
               Review
@@ -198,41 +198,15 @@ export function LeadsManager({
               <Button type="submit" disabled={pending}>
                 Save lead
               </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setBrief(!brief)}
-              >
-                Create quotation
+              <Button variant="secondary" asChild>
+                <Link
+                  href={`/admin/quotes/new?lead=${encodeURIComponent(lead.id)}`}
+                >
+                  Create quotation
+                </Link>
               </Button>
             </div>
           </form>
-          {brief && (
-            <div className="space-y-3 rounded-input bg-cream p-4">
-              <h3 className="text-xl font-bold">Quotation brief</h3>
-              <p>
-                Copy these details for a manual quotation. The quotation editor
-                is pending. No quotation has been issued.
-              </p>
-              <Textarea
-                label="Client requirements"
-                readOnly
-                rows={6}
-                value={[
-                  lead.company,
-                  lead.name,
-                  lead.email,
-                  lead.phone,
-                  lead.serviceInterest,
-                  lead.planSlug,
-                  lead.budget,
-                  lead.message,
-                ]
-                  .filter(Boolean)
-                  .join("\n")}
-              />
-            </div>
-          )}
         </section>
       )}
       {notice && <Toast message={notice} dismiss={() => setNotice("")} />}

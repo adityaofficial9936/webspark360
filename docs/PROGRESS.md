@@ -48,3 +48,11 @@ Applied the content ordering and portfolio visibility migration on Neon. Added s
 The production build, TypeScript and ESLint passed. In an isolated PostgreSQL schema, Chrome verified login, a price edit reflected on /pricing, add-on creation, activation, movement and deletion, lead status changes and payment split validation. The plans page fit 360, 768, 1024 and 1440px. Four-role route checks passed. Removed synthetic accounts and fixtures with the temporary schema. The normal site retained the original four prices.
 
 Run npm run dev and sign in at /login. Check /admin/plans, /admin/leads, /admin/settings and /admin/users. Comparison columns depend on the four original slugs as documented in DATABASE.md. Create quotation currently opens a manual brief. Sent and accepted counts and actual quotation creation await the M6 data model and editor. Awaiting M6 approval.
+
+## Section 13 · M6 · 14 December 2026
+
+Applied 20261214123000_quotations on Neon using a direct connection after releasing stale advisory locks on the reused pool session. Added the quote editor, lead handoff, dashboard counts, PDF download, Resend action, decisions and conversion to client, project and milestone invoices.
+
+Run npm run dev, sign in as ADMIN or SALES and open /admin/quotes or review a lead under /admin/leads. Save a draft and download its PDF before sending. Run node --experimental-strip-types --test tests/quotation.test.mjs for arithmetic and validity checks.
+
+The build, lint, TypeScript and three unit tests passed. Isolated Chrome tests covered editor sizing at 360, 768, 1024 and 1440px, Professional prefill, two added units, draft editing, simulated email, acceptance, conversion, rejection and expiry on access. Verified sequential 0001–0003 references, seven PDF pages, identical attachment and download bytes, role checks, a WON lead, one client project and three pending invoices totaling ₹15,997. The temporary QA schema and credentials were removed. Live Resend delivery remains unverified. Awaiting M7 approval.

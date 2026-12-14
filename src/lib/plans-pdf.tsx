@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
 });
 
 // The built-in Helvetica face lacks a rupee glyph.
-function Amount({ text }: { text: string }) {
+export function Amount({ text }: { text: string }) {
   const [prefix, amount] = text.split("₹");
   return (
     <View style={{ flexDirection: "row", alignItems: "center" }}>
