@@ -3,10 +3,16 @@ import { active } from "@/lib/catalog";
 import { Intro, meta } from "@/components/sections/Public";
 import { CTA } from "@/components/sections/CTA";
 
-export const metadata = meta(
-  "Terms of service",
-  "Project scope, payment schedule, delivery, ownership and cancellation.",
-);
+export function generateMetadata() {
+  return {
+    ...meta(
+      "Terms of service",
+      "Project scope, payment schedule, delivery, ownership and cancellation.",
+    ),
+    alternates: { canonical: "/terms" },
+  };
+}
+
 export default async function Terms() {
   const terms = await prisma.termsSection.findMany(active);
   return (

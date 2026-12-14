@@ -20,6 +20,7 @@ export async function generateMetadata({
   if (!service?.isActive) return { title: "Service Not Found | WebSpark360" };
 
   return {
+    alternates: { canonical: `/services/${encodeURIComponent(slug)}` },
     title: service.seoTitle || `${service.title} | WebSpark360`,
     description: service.seoDescription || service.shortDescription,
     openGraph: {
@@ -49,7 +50,11 @@ export default async function ServiceDetailPage({
     "@type": "Service",
     name: service.title,
     description: service.shortDescription,
-    provider: { "@type": "Organization", name: data.siteName },
+    provider: {
+      "@type": "Organization",
+      "@id": "https://" + data.primaryDomain + "/#business",
+      name: data.siteName,
+    },
   };
   return (
     <>

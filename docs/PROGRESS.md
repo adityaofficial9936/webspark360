@@ -32,3 +32,11 @@ The approved @react-pdf/renderer package generates a four-page download. The pub
 Verified npm run build, npm run lint, TypeScript, PDFKit page inspection, download headers and all four plan links. Chrome checked home, pricing, services, website development, chatbots, missing service, about, terms, both policies, blog and portfolio at 360, 768, 1024 and 1440px. No horizontal page overflow. No fake reviews or project records added. Populated blog and portfolio details still need real content checks.
 
 Next.js warns about the existing middleware convention. Use proxy.ts when adding M4 domain redirects. Quote form preselection, email delivery, analytics and SEO work are pending M4 approval.
+
+## Section 13 · M4 · 14 December 2026
+
+Implemented quote capture, campaign tracking, conditional GA4, Resend notifications, public metadata, JSON-LD, sitemap, robots and production domain redirects. The Next.js 16 proxy replaces middleware and retains protected route checks. The lead endpoint accepts visitors and recognized roles. It checks active services and plan compatibility, a honeypot, five attempts per IP per process per ten minutes, and three saved requests per email in ten minutes across instances.
+
+Production build, TypeScript and ESLint passed. Chrome tested /contact at 360, 768, 1024 and 1440px. The Professional selection, website service, business type and campaign details persisted in Neon. Removed the single temporary lead after verification. Invalid combinations returned 400 and excess attempts returned 429. The local production server returned 301 for both aliases with path and query intact. Anonymous admin and portal requests redirected to login.
+
+Email and GA4 were simulated. Two outbound requests and one generate_lead event were observed. Live checks require RESEND_API_KEY, a verified RESEND_FROM_EMAIL, NEXT_PUBLIC_GA_ID at build time and deployed domain routing. The general email Setting receives enquiries. Mail errors are logged and do not undo saved leads. No live messages sent. Awaiting M5 approval.

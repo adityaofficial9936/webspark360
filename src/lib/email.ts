@@ -1,54 +1,72 @@
+import type { Lead } from "@prisma/client";
 import { Resend } from "resend";
+import { z } from "zod";
 
-const resend = process.env.RESEND_API_KEY
-  ? new Resend(process.env.RESEND_API_KEY)
-  : null;
-
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "WebSpark360 <hello@webspark360.com>";
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "hello@webspark360.com";
-
-export async function sendLeadEmails(lead: {
-  name: string;
-  email: string;
-  phone?: string | null;
-  company?: string | null;
-  serviceInterest?: string | null;
-  budget?: string | null;
-  message: string;
-}) {
-  if (!resend) {
-    console.warn("RESEND_API_KEY not set; skipping lead emails.");
+export async function sendLeadEmails(
+  lead: Lead,
+  inbox: string,
+  planName?: string,
+) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !z.email().safeParse(inbox).success) {
+    console.warn(
+      "Quote saved without email. Check Resend and the enquiry inbox.",
+      lead.id,
+    );
     return;
   }
-
-  await Promise.allSettled([
-    resend.emails.send({
-      from: FROM_EMAIL,
+  const resend = new Resend(key);
+  const from = process.env.RESEND_FROM_EMAIL || "WebSpark360 <" + inbox + ">";
+  const messages = [
+    {
+      from,
       to: lead.email,
+      replyTo: inbox,
       subject: "We received your quote request | WebSpark360",
-      html: `
-        <p>Hi ${lead.name},</p>
-        <p>Thank you for reaching out to <strong>WebSpark360</strong>. We have received your inquiry${
-          lead.serviceInterest ? ` regarding <strong>${lead.serviceInterest}</strong>` : ""
-        } and will get back to you within 24 hours.</p>
-        <p>Best regards,<br/>Team WebSpark360</p>
-      `,
-    }),
-    resend.emails.send({
-      from: FROM_EMAIL,
-      to: ADMIN_EMAIL,
-      subject: `New Lead: ${lead.name} (${lead.serviceInterest || "General"})`,
-      html: `
-        <h2>New Quote Request</h2>
-        <p><strong>Name:</strong> ${lead.name}</p>
-        <p><strong>Email:</strong> ${lead.email}</p>
-        <p><strong>Phone:</strong> ${lead.phone || "—"}</p>
-        <p><strong>Company:</strong> ${lead.company || "—"}</p>
-        <p><strong>Service:</strong> ${lead.serviceInterest || "—"}</p>
-        <p><strong>Budget:</strong> ${lead.budget || "—"}</p>
-        <p><strong>Message:</strong></p>
-        <p>${lead.message}</p>
-      `,
-    }),
-  ]);
+      text: [
+        "Hi " + lead.name + ",",
+        "Thank you for contacting WebSpark360. We received your request" +
+          (planName ? " for the " + planName + " plan" : "") +
+          ".",
+        "We’ll review your requirements and contact you about next steps. If you have anything to add, reply to this email.",
+        "Team WebSpark360",
+      ].join("\n\n"),
+    },
+    {
+      from,
+      to: inbox,
+      replyTo: lead.email,
+      subject: "New quote request | WebSpark360",
+      text: Object.entries({
+        Name: lead.name,
+        Email: lead.email,
+        Phone: lead.phone,
+        Company: lead.company,
+        "Business type": lead.businessType,
+        Service: lead.serviceInterest,
+        Plan: planName,
+        Budget: lead.budget,
+        Source: lead.source,
+        "Project details": lead.message,
+      })
+        .map(([label, value]) => label + " — " + (value || "Unspecified"))
+        .join("\n"),
+    },
+  ];
+  const results = await Promise.allSettled(
+    messages.map((message, i) =>
+      resend.emails.send(message, {
+        idempotencyKey: "lead-" + lead.id + "-" + i,
+      }),
+    ),
+  );
+  results.forEach((result, i) => {
+    if (result.status === "rejected" || result.value.error)
+      console.error(
+        "Quote email failed",
+        lead.id,
+        i === 0 ? "visitor" : "inbox",
+        result.status === "rejected" ? "transport" : result.value.error?.name,
+      );
+  });
 }

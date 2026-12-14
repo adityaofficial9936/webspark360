@@ -3,10 +3,13 @@ import { active } from "@/lib/catalog";
 import { Intro, Services, meta } from "@/components/sections/Public";
 import { CTA } from "@/components/sections/CTA";
 
-export const metadata = meta(
-  "Services",
-  "Explore our development, design and growth services.",
-);
+export function generateMetadata() {
+  return {
+    ...meta("Services", "Explore our development, design and growth services."),
+    alternates: { canonical: "/services" },
+  };
+}
+
 export default async function ServicesPage() {
   const services = await prisma.service.findMany(active);
   return (

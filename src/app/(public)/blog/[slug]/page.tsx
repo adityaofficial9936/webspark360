@@ -16,6 +16,7 @@ export async function generateMetadata({
   if (!post?.isPublished) return { title: "Article Not Found | WebSpark360" };
 
   return {
+    alternates: { canonical: `/blog/${encodeURIComponent(slug)}` },
     title: post.seoTitle || `${post.title} | Blog | WebSpark360`,
     description: post.seoDescription || post.excerpt,
     openGraph: {

@@ -4,16 +4,21 @@ import { CTA } from "@/components/sections/CTA";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Blog | WebSpark360",
-  description:
-    "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
-  openGraph: {
-    title: "Blog | WebSpark360",
-    description:
-      "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
-  },
-};
+export function generateMetadata() {
+  return {
+    ...{
+      title: "Blog | WebSpark360",
+      description:
+        "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
+      openGraph: {
+        title: "Blog | WebSpark360",
+        description:
+          "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
+      },
+    },
+    alternates: { canonical: "/blog" },
+  };
+}
 
 export default async function BlogPage() {
   const items = await prisma.post.findMany({

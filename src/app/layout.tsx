@@ -1,3 +1,4 @@
+import { origin } from "@/lib/site";
 import type { Metadata } from "next";
 import { Fredoka, Inter } from "next/font/google";
 import Script from "next/script";
@@ -18,6 +19,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(origin),
   title: "WebSpark360 | Websites, Mobile Apps, Cloud & AI Solutions",
   description:
     "WebSpark360 builds high-impact websites, mobile apps, cloud services, and AI automation for growing businesses. Get a Free Quote today.",
@@ -34,10 +36,14 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const id = process.env.NEXT_PUBLIC_GA_ID;
+  const gaId = id && /^G-[A-Z0-9]+$/i.test(id) ? id : null;
 
   return (
-    <html lang="en" className={cn(inter.variable, fredoka.variable, "font-sans")}>
+    <html
+      lang="en"
+      className={cn(inter.variable, fredoka.variable, "font-sans")}
+    >
       <body className="min-h-screen bg-cream text-ink antialiased">
         {children}
         {gaId && (

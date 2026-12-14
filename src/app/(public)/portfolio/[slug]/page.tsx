@@ -16,6 +16,7 @@ export async function generateMetadata({
   if (!item) return { title: "Project Not Found | WebSpark360" };
 
   return {
+    alternates: { canonical: `/portfolio/${encodeURIComponent(slug)}` },
     title: `${item.title} | Portfolio | WebSpark360`,
     description: item.summary,
     openGraph: {

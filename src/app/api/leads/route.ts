@@ -1,76 +1,106 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { Role } from "@prisma/client";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendLeadEmails } from "@/lib/email";
+import { attribution, quoteSchema } from "@/lib/quote";
 
-const leadSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  email: z.string().email("Valid email is required"),
-  phone: z.string().optional(),
-  company: z.string().optional(),
-  serviceInterest: z.string().optional(),
-  budget: z.string().optional(),
-  message: z.string().min(10, "Please describe your project (min 10 chars)"),
-  source: z.string().optional(),
-  website: z.string().optional(), // honeypot
-});
-
-const ipRequests = new Map<string, { count: number; resetAt: number }>();
-
-function checkIpRateLimit(ip: string): boolean {
+const requestSchema = quoteSchema.extend({ campaign: attribution.optional() });
+const windowMs = 10 * 60 * 1000;
+const attempts = new Map<string, { count: number; until: number }>();
+function limited(ip: string) {
   const now = Date.now();
-  const entry = ipRequests.get(ip);
-  if (!entry || now > entry.resetAt) {
-    ipRequests.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
-    return true;
+  const hit = attempts.get(ip);
+  if (hit && hit.until > now) return ++hit.count > 5;
+  if (attempts.size >= 10000) {
+    for (const [key, value] of attempts)
+      if (value.until <= now) attempts.delete(key);
+    if (attempts.size >= 10000) return true;
   }
-  if (entry.count >= 5) return false;
-  entry.count += 1;
-  return true;
+  attempts.set(ip, { count: 1, until: now + windowMs });
+  return false;
+}
+
+function failure(error: string, status: number) {
+  return NextResponse.json({ error }, { status });
 }
 
 export async function POST(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (limited(ip))
+    return failure("Too many attempts. Please try again in ten minutes.", 429);
+  if (!req.headers.get("content-type")?.startsWith("application/json"))
+    return failure("Expected JSON.", 415);
+  if (Number(req.headers.get("content-length")) > 32768)
+    return failure("Request too large.", 413);
+  const parsed = requestSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return failure(parsed.error.issues[0].message, 400);
+  const { website, campaign, planSlug, serviceInterest, ...values } =
+    parsed.data;
+  if (website) return NextResponse.json({ success: true });
+
   try {
-    const ip = req.headers.get("x-forwarded-for") || "unknown";
-    if (!checkIpRateLimit(ip)) {
-      return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        { status: 429 }
+    // This public form accepts guests and all recognized signed-in roles.
+    const session = await auth();
+    if (session && !Object.values(Role).includes(session.user.role))
+      return failure("Invalid session.", 403);
+    const [plan, service, inbox, recent] = await Promise.all([
+      planSlug
+        ? prisma.plan.findFirst({
+            where: {
+              slug: planSlug,
+              isActive: true,
+              billingType: "ONE_TIME",
+              service: { isActive: true, slug: "website-development" },
+            },
+            select: { name: true, service: { select: { title: true } } },
+          })
+        : null,
+      serviceInterest
+        ? prisma.service.findFirst({
+            where: { title: serviceInterest, isActive: true },
+            select: { title: true },
+          })
+        : null,
+      prisma.setting.findUnique({ where: { key: "email" } }),
+      prisma.lead.count({
+        where: {
+          email: values.email,
+          createdAt: { gte: new Date(Date.now() - windowMs) },
+        },
+      }),
+    ]);
+    if (recent >= 3)
+      return failure(
+        "We already received several requests. Please try again in ten minutes.",
+        429,
       );
-    }
-
-    const body = await req.json();
-    const parsed = leadSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid input" },
-        { status: 400 }
+    if (
+      (planSlug && !plan) ||
+      (serviceInterest && !service) ||
+      (plan && service && plan.service?.title !== service.title)
+    )
+      return failure(
+        "Please choose an available plan and a matching service.",
+        400,
       );
-    }
-
-    // Honeypot check: silently succeed without saving
-    if (parsed.data.website && parsed.data.website.trim().length > 0) {
-      return NextResponse.json({ success: true });
-    }
 
     const lead = await prisma.lead.create({
       data: {
-        name: parsed.data.name.trim(),
-        email: parsed.data.email.trim().toLowerCase(),
-        phone: parsed.data.phone?.trim() || null,
-        company: parsed.data.company?.trim() || null,
-        serviceInterest: parsed.data.serviceInterest?.trim() || null,
-        budget: parsed.data.budget?.trim() || null,
-        message: parsed.data.message.trim(),
-        source: parsed.data.source?.trim() || "website",
+        ...values,
+        planSlug: planSlug || null,
+        serviceInterest: service?.title || plan?.service?.title || null,
+        source: JSON.stringify({ page: "/contact", ...campaign }),
       },
     });
-
-    await sendLeadEmails(lead);
-
-    return NextResponse.json({ success: true, id: lead.id }, { status: 201 });
-  } catch (error) {
-    console.error("POST /api/leads error:", error);
-    return NextResponse.json({ error: "Failed to submit inquiry" }, { status: 500 });
+    // A mail provider failure must never prompt the visitor to create a duplicate lead.
+    await sendLeadEmails(lead, inbox?.value || "", plan?.name).catch(() => {
+      console.error("Quote email unavailable", lead.id);
+    });
+    return NextResponse.json({ success: true }, { status: 201 });
+  } catch {
+    console.error("Unable to save quote request");
+    return failure("We couldn't save your request. Please try again.", 500);
   }
 }

@@ -4,15 +4,20 @@ import { CTA } from "@/components/sections/CTA";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Portfolio | WebSpark360",
-  description:
-    "Explore case studies and digital products built by WebSpark360.",
-  openGraph: {
-    title: "Portfolio | WebSpark360",
-    description: "Case studies and digital products built by WebSpark360.",
-  },
-};
+export function generateMetadata() {
+  return {
+    ...{
+      title: "Portfolio | WebSpark360",
+      description:
+        "Explore case studies and digital products built by WebSpark360.",
+      openGraph: {
+        title: "Portfolio | WebSpark360",
+        description: "Case studies and digital products built by WebSpark360.",
+      },
+    },
+    alternates: { canonical: "/portfolio" },
+  };
+}
 
 export default async function PortfolioPage() {
   const items = await prisma.portfolioItem.findMany({

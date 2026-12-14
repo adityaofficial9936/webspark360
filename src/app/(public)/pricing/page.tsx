@@ -6,10 +6,16 @@ import { NeoTable } from "@/components/ui/table";
 import { CTA } from "@/components/sections/CTA";
 import { Download } from "lucide-react";
 
-export const metadata = meta(
-  "Website pricing",
-  "Compare website packages, delivery, support and optional monthly care.",
-);
+export function generateMetadata() {
+  return {
+    ...meta(
+      "Website pricing",
+      "Compare website packages, delivery, support and optional monthly care.",
+    ),
+    alternates: { canonical: "/pricing" },
+  };
+}
+
 export default async function PricingPage() {
   const data = await catalog();
   const included = commonFeatures(data.plans);

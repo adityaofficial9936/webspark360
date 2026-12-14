@@ -2,10 +2,13 @@ import Link from "next/link";
 import { copy } from "@/lib/catalog";
 import { Intro, meta } from "@/components/sections/Public";
 
-export const metadata = meta(
-  "Privacy policy",
-  "Privacy policy for WebSpark360 services.",
-);
+export function generateMetadata() {
+  return {
+    ...meta("Privacy policy", "Privacy policy for WebSpark360 services."),
+    alternates: { canonical: "/privacy-policy" },
+  };
+}
+
 export default async function Policy() {
   const data = await copy();
   return (

@@ -1,42 +1,74 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { SectionHeading } from "@/components/sections/SectionHeading";
+import { active, copy, websitePlans } from "@/lib/catalog";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { meta } from "@/components/sections/Public";
 
-export const dynamic = "force-dynamic";
+export function generateMetadata() {
+  return {
+    ...meta(
+      "Get a Free Quote",
+      "Share your goals, preferred plan and budget for a personalized project quotation.",
+    ),
+    alternates: { canonical: "/contact" },
+  };
+}
 
-export const metadata: Metadata = {
-  title: "Contact & Get a Free Quote | WebSpark360",
-  description:
-    "Request a free quote for website development, mobile apps, cloud services, or AI automation from WebSpark360.",
-  openGraph: {
-    title: "Contact & Get a Free Quote | WebSpark360",
-    description: "Tell us about your project and get a clear roadmap within 24 hours.",
-  },
-};
-
-export default async function ContactPage() {
-  const services = await prisma.service.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-    select: { title: true },
-  });
-
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [query, services, packages, data] = await Promise.all([
+    searchParams,
+    prisma.service.findMany({
+      ...active,
+      select: { id: true, title: true, slug: true },
+    }),
+    websitePlans(),
+    copy(),
+  ]);
+  const param = z.string().trim().max(120).catch("");
+  const plans = packages.map((p) => ({
+    name: p.name,
+    slug: p.slug,
+    service: services.find((s) => s.id === p.serviceId)?.title || "",
+  }));
+  const selected = plans.find((p) => p.slug === param.parse(query.plan));
+  const requested = param.parse(query.service);
+  const service =
+    selected?.service ||
+    services.find((s) => s.title === requested || s.slug === requested)
+      ?.title ||
+    "";
   return (
-    <section className="bg-coolgray py-16 sm:py-24">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Get in Touch"
-          title="Get a Free Quote"
-          description="Share your project details and our team will reply within 24 hours with a tailored roadmap and estimate."
-        />
-        <div className="mt-10">
-          <Suspense fallback={<div className="h-96 rounded-2xl bg-white p-8" />}>
-            <ContactForm services={services.map((s) => s.title)} />
-          </Suspense>
+    <div className="wrap grid items-start gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
+      <header className="space-y-6">
+        <h1 className="headline">Get a Free Quote</h1>
+        <p className="text-lg">
+          Tell us what you want to build. We’ll prepare a personalized quotation
+          with deliverables, infrastructure costs and delivery milestones.
+        </p>
+        <div className="flex flex-col items-start border-t-2 border-ink pt-4 font-semibold">
+          <a className="py-3 underline" href={"mailto:" + data.email}>
+            {data.email}
+          </a>
+          <a
+            className="py-3 underline"
+            href={"tel:" + data.phone.replace(/[^+0-9]/g, "")}
+          >
+            {data.phone}
+          </a>
+          <p className="py-3">{data.address}</p>
         </div>
-      </div>
-    </section>
+      </header>
+      <ContactForm
+        key={service + ":" + selected?.slug}
+        services={services.map((s) => s.title)}
+        plans={plans}
+        initialPlan={selected?.slug || ""}
+        initialService={service}
+      />
+    </div>
   );
 }

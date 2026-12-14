@@ -2,10 +2,16 @@ import { copy } from "@/lib/catalog";
 import { Intro, Process, meta } from "@/components/sections/Public";
 import { CTA } from "@/components/sections/CTA";
 
-export const metadata = meta(
-  "About us",
-  "Meet WebSpark360 and learn how we take projects from discovery to launch.",
-);
+export function generateMetadata() {
+  return {
+    ...meta(
+      "About us",
+      "Meet WebSpark360 and learn how we take projects from discovery to launch.",
+    ),
+    alternates: { canonical: "/about" },
+  };
+}
+
 export default async function About() {
   const data = await copy();
   return (

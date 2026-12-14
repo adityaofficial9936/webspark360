@@ -2,10 +2,16 @@ import Link from "next/link";
 import { copy } from "@/lib/catalog";
 import { Intro, meta } from "@/components/sections/Public";
 
-export const metadata = meta(
-  "Refund and cancellation policy",
-  "Refund and cancellation policy for WebSpark360 services.",
-);
+export function generateMetadata() {
+  return {
+    ...meta(
+      "Refund and cancellation policy",
+      "Refund and cancellation policy for WebSpark360 services.",
+    ),
+    alternates: { canonical: "/refund-policy" },
+  };
+}
+
 export default async function Policy() {
   const data = await copy();
   return (

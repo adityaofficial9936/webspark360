@@ -10,7 +10,10 @@ import { CTA } from "@/components/sections/CTA";
 
 export async function generateMetadata() {
   const data = await copy();
-  return meta(data.tagline, data.heroSubtitle);
+  return {
+    ...meta(data.tagline, data.heroSubtitle),
+    alternates: { canonical: "/" },
+  };
 }
 
 export default async function HomePage() {
@@ -23,7 +26,15 @@ export default async function HomePage() {
   ]);
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "LocalBusiness"],
+    "@id": "https://" + data.primaryDomain + "/#business",
+    telephone: data.phone,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: data.address.split(",")[0]?.trim(),
+      addressRegion: data.address.split(",")[1]?.trim(),
+      addressCountry: "IN",
+    },
     name: data.siteName,
     url: "https://" + data.primaryDomain,
     email: data.email,
