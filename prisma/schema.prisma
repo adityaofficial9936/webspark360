@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SALES
+  DEVELOPER
+  CLIENT
+}
+
+enum BillingType {
+  ONE_TIME
+  MONTHLY
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  WON
+  LOST
+}
+
+enum ProjectStatus {
+  DISCOVERY
+  IN_PROGRESS
+  REVIEW
+  COMPLETED
+  ON_HOLD
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(CLIENT)
+  phone        String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  projects     Project[] @relation("ClientProjects")
+  invoices     Invoice[] @relation("ClientInvoices")
+  tickets      Ticket[]  @relation("ClientTickets")
+
+  @@index([role])
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  title            String
+  slug             String          @unique
+  shortDescription String
+  content          String          @db.Text
+  icon             String?
+  image            String?
+  startingPrice    Int?
+  isActive         Boolean         @default(true)
+  seoTitle         String?
+  seoDescription   String?
+  sortOrder        Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  plans            Plan[]
+  projects         Project[]
+  portfolioItems   PortfolioItem[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Plan {
+  id          String      @id @default(cuid())
+  name        String
+  price       Int
+  billingType BillingType @default(ONE_TIME)
+  description String
+  features    String[]
+  isPopular   Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  serviceId   String?
+  service     Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([isActive, billingType])
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  company         String?
+  serviceInterest String?
+  budget          String?
+  message         String     @db.Text
+  status          LeadStatus @default(NEW)
+  source          String?
+  notes           String?    @db.Text
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Project {
+  id        String        @id @default(cuid())
+  title     String
+  clientId  String
+  client    User          @relation("ClientProjects", fields: [clientId], references: [id], onDelete: Cascade)
+  serviceId String?
+  service   Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  status    ProjectStatus @default(DISCOVERY)
+  progress  Int           @default(0)
+  startDate DateTime?
+  deadline  DateTime?
+  notes     String?       @db.Text
+  files     String[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  invoices  Invoice[]
+
+  @@index([clientId, status])
+}
+
+model Invoice {
+  id                String        @id @default(cuid())
+  projectId         String?
+  project           Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  clientId          String
+  client            User          @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Cascade)
+  amount            Int
+  status            InvoiceStatus @default(PENDING)
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  dueDate           DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([clientId, status])
+}
+
+model Ticket {
+  id        String         @id @default(cuid())
+  clientId  String
+  client    User           @relation("ClientTickets", fields: [clientId], references: [id], onDelete: Cascade)
+  subject   String
+  message   String         @db.Text
+  status    TicketStatus   @default(OPEN)
+  priority  TicketPriority @default(MEDIUM)
+  replies   Json           @default("[]")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([clientId, status])
+}
+
+model Post {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  excerpt        String
+  content        String    @db.Text
+  coverImage     String?
+  isPublished    Boolean   @default(false)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isPublished, publishedAt])
+}
+
+model PortfolioItem {
+  id         String   @id @default(cuid())
+  title      String
+  slug       String   @unique
+  client     String
+  summary    String   @db.Text
+  results    String?  @db.Text
+  images     String[]
+  serviceId  String?
+  service    Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  isFeatured Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isFeatured])
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  company   String
+  text      String   @db.Text
+  rating    Int      @default(5)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

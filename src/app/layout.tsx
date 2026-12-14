@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { Fredoka, Inter } from "next/font/google";
+import Script from "next/script";
+import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-fredoka",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "WebSpark360 | Websites, Mobile Apps, Cloud & AI Solutions",
+  description:
+    "WebSpark360 builds high-impact websites, mobile apps, cloud services, and AI automation for growing businesses. Get a Free Quote today.",
+  openGraph: {
+    title: "WebSpark360 | Websites, Mobile Apps, Cloud & AI Solutions",
+    description:
+      "WebSpark360 builds high-impact websites, mobile apps, cloud services, and AI automation for growing businesses.",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
+  return (
+    <html lang="en" className={cn(inter.variable, fredoka.variable, "font-sans")}>
+      <body className="min-h-screen bg-cream text-ink antialiased">
+        {children}
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+          </>
+        )}
+      </body>
+    </html>
+  );
+}
