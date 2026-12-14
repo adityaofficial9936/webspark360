@@ -5,6 +5,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        white: "#FFFFFF",
         ink: "#111111",
         coral: "#E8694A",
         "coral-dark": "#C94F32",

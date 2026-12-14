@@ -20,3 +20,9 @@
 - **Headings:** `Fredoka` (`font-heading`)
 - **Body & UI:** `Inter` (`font-sans`)
 - **Motion:** Under 400ms, respects `prefers-reduced-motion`.
+
+## Shared layout
+Use cream navigation, an ink footer, a coral quote action and a sun WhatsApp button.
+Use 44px minimum controls and visible keyboard focus. Keep the preview at /design-system out of search results.
+Use Fredoka bold at 36px on mobile and 48–64px on desktop for primary headings, 36–44px for section headings and 24px for subheadings. Use Inter at 16–18px for body copy.
+Use the supplied logo without cropping. Reserve the cursor, sparks, marquee and squiggles for public pages. Keep admin and client interfaces quiet with compact tables and minimal shadows.

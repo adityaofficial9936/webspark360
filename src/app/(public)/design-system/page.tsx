@@ -1,7 +1,9 @@
 import { Code2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { FeedbackPreview } from "./FeedbackPreview";
+import { prisma } from "@/lib/prisma";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { IconHolder } from "@/components/ui/icon-holder";
 import { NeoTable } from "@/components/ui/table";
@@ -19,14 +21,22 @@ const COLORS = [
   { name: "navy", hex: "#1E2A4A", cls: "bg-navy text-cream" },
 ];
 
-export default function DesignSystemPage() {
+export const metadata = {
+  title: "Design system | WebSpark360",
+  description: "WebSpark360 typography, colors and interactive component previews.",
+  openGraph: { title: "WebSpark360 design system", description: "Brand and component preview" },
+  robots: { index: false, follow: false },
+};
+
+export default async function DesignSystemPage() {
+  const plans = await prisma.plan.findMany({ where: { isActive: true }, take: 3 }).catch(() => []);
   return (
     <div className="bg-cream py-12 sm:py-16 space-y-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-16">
         <header className="space-y-3">
           <Badge variant="sun">Design System</Badge>
           <h1 className="font-heading text-4xl font-bold sm:text-5xl">
-            WebSpark360 <SquiggleUnderline>Soft Neo-Brutalism</SquiggleUnderline>
+            WebSpark360 <SquiggleUnderline>UI kit</SquiggleUnderline>
           </h1>
           <p className="max-w-2xl text-base text-ink/80">
             Internal preview of color tokens, typography, buttons, cards, inputs, badges, pricing cards, and tables.
@@ -38,7 +48,7 @@ export default function DesignSystemPage() {
           <h2 className="font-heading text-2xl font-bold">Color Tokens</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
             {COLORS.map((c) => (
-              <div key={c.name} className={`rounded-[16px] border-2 border-ink p-4 shadow-hard ${c.cls}`}>
+              <div key={c.name} className={`rounded-card border-2 border-ink p-4 shadow-hard ${c.cls}`}>
                 <p className="font-heading text-sm font-bold">{c.name}</p>
                 <p className="mt-1 font-mono text-xs">{c.hex}</p>
               </div>
@@ -50,12 +60,13 @@ export default function DesignSystemPage() {
         <section className="space-y-4">
           <h2 className="font-heading text-2xl font-bold">Typography (Fredoka + Inter)</h2>
           <Card variant="white" className="space-y-3">
-            <h1 className="font-heading text-5xl font-bold">Heading 1 — 48–64px</h1>
+            <p className="font-heading text-4xl font-bold sm:text-5xl lg:text-[4rem]">Heading 1</p>
             <h2 className="font-heading text-4xl font-bold">Heading 2 — 36–44px</h2>
             <h3 className="font-heading text-2xl font-bold">Heading 3 — 24px</h3>
             <p className="text-base leading-relaxed">
-              Body text (Inter, 16–18px, line-height 1.6): Clear, friendly, high-contrast copy built for readability.
+              Body copy in Inter at 16px.
             </p>
+            <p className="text-lg">Lead copy in Inter at 18px.</p>
           </Card>
         </section>
 
@@ -69,6 +80,9 @@ export default function DesignSystemPage() {
             <Button variant="secondary">Secondary (White)</Button>
             <Button variant="sun">Sun Accent</Button>
             <Button variant="ghost">Ghost</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="destructive">Delete</Button>
+            <Button disabled>Disabled</Button>
             <Badge variant="sun">Most Popular</Badge>
             <Badge variant="coral">New</Badge>
             <IconHolder bg="sun">
@@ -95,6 +109,8 @@ export default function DesignSystemPage() {
         <section className="space-y-4">
           <h2 className="font-heading text-2xl font-bold">Inputs &amp; Error State</h2>
           <Card variant="white" className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <Select label="Priority"><option>Normal</option><option>High</option></Select>
+            <Textarea label="Notes" rows={3} placeholder="Add a note" />
             <Input label="Project Name" placeholder="WebSpark360 Redesign" />
             <Input label="Email Address" defaultValue="invalid-email" error="Please enter a valid email address." />
           </Card>
@@ -103,13 +119,18 @@ export default function DesignSystemPage() {
         {/* Pricing */}
         <section className="space-y-4">
           <h2 className="font-heading text-2xl font-bold">Pricing Cards</h2>
-          <PricingCards
-            plans={[
-              { id: "1", name: "Starter", price: 25000, billingType: "ONE_TIME", description: "Launch fast.", features: ["5 pages", "SEO setup"], isPopular: false },
-              { id: "2", name: "Growth", price: 55000, billingType: "ONE_TIME", description: "Scale with CMS.", features: ["15 pages", "Admin panel", "Analytics"], isPopular: true },
-              { id: "3", name: "Enterprise", price: 45000, billingType: "MONTHLY", description: "Dedicated team.", features: ["Custom apps", "AI & Cloud"], isPopular: false },
-            ]}
-          />
+          {plans.length ? <PricingCards plans={plans} /> : (
+            <Card variant="coral" featured className="max-w-sm space-y-4">
+              <Badge variant="sun">Most Popular</Badge>
+              <h3 className="text-2xl font-bold">Featured plan preview</h3>
+              <p>Active plans will appear here when available.</p>
+              <Button variant="secondary" disabled>Choose plan</Button>
+            </Card>
+          )}
+        </section>
+        <section className="space-y-4">
+          <h2 className="text-2xl font-bold">Dialogs and notifications</h2>
+          <FeedbackPreview />
         </section>
 
         {/* Table */}

@@ -89,4 +89,4 @@ webspark360/
 7. Every public page exports metadata (title, description, OpenGraph).
 8. Keep components small and reusable. No duplicated code.
 9. Do ONLY the current step. Do not build ahead.
-10. Brand: WebSpark360. Colors: deep navy, electric blue (primary), warm spark orange (accent), white and light gray backgrounds. Font: Inter or Poppins.
+10. Follow docs/MASTER_PROMPT.md for Section 13 and docs/THEME.md for every visual decision. These supersede earlier brand and pricing instructions.

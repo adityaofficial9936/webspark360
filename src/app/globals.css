@@ -22,6 +22,15 @@
 }
 
 @theme inline {
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-lg: 6px 6px 0 var(--ink);
+  --radius-input: 12px;
+  --radius-card: 16px;
+  /* Existing route classes inherit the new palette during migration. */
+  --color-coolgray: var(--cream);
+  --color-electric: var(--ink);
+  --color-cyan: var(--sun);
+
   --color-ink: var(--ink);
   --color-coral: var(--coral);
   --color-coral-dark: var(--coral-dark);
@@ -43,18 +52,6 @@
   --font-heading: var(--font-fredoka), system-ui, sans-serif;
 }
 
-@layer utilities {
-  .border-ink {
-    border: 2px solid var(--ink);
-  }
-  .shadow-hard {
-    box-shadow: 4px 4px 0 var(--ink);
-  }
-  .shadow-hard-lg {
-    box-shadow: 6px 6px 0 var(--ink);
-  }
-}
-
 body {
   background-color: var(--cream);
   color: var(--ink);
@@ -62,11 +59,32 @@ body {
   line-height: 1.6;
 }
 
+@layer base {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-fredoka), system-ui, sans-serif;
-  color: var(--ink);
+  color: inherit;
 }
 
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+}
+
+.spark-button { position: relative; }
+.spark-button::after {
+  content: "✳";
+  position: absolute;
+  right: -.45em;
+  top: -.85em;
+  font-size: 1.6em;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spark-button:hover::after, .spark-button:focus-visible::after { animation: spark 350ms; }
+  .spark-button:active::after { opacity: 1; transform: rotate(45deg); }
+}
+@keyframes spark {
+  50% { opacity: 1; transform: rotate(30deg) scale(1.25); }
+}
 @keyframes marquee {
   0% {
     transform: translateX(0%);

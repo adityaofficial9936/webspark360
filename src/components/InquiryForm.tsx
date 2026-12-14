@@ -6,13 +6,13 @@ const WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 
 export default function InquiryForm() {
   const [form, setForm] = useState({ name: "", phone: "", email: "", serviceCategory: "", plan: "Not Sure", budget: "", message: "" });
-  const [errors, setErrors] = useState<any>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [waUrl, setWaUrl] = useState("");
 
   const validate = () => {
-    const e: any = {};
+    const e: Record<string, string> = {};
     if (!form.name) e.name = "Required";
     if (!form.phone) e.phone = "Required";
     if (!form.email) e.email = "Required";
@@ -47,9 +47,9 @@ export default function InquiryForm() {
         {success && <p className="text-green-600 text-center mb-4">Saved! Opening WhatsApp...</p>}
         {errors.api && <p className="text-red-600 text-center mb-4">{errors.api}</p>}
         <div className="space-y-3">
-          {["name", "phone", "email"].map((f) => (
+          {(["name", "phone", "email"] as const).map((f) => (
             <div key={f}>
-              <input className="w-full p-3 rounded border" placeholder={f} value={(form as any)[f]} onChange={(e) => setForm({ ...form, [f]: e.target.value })} />
+              <input className="w-full p-3 rounded border" placeholder={f} value={form[f]} onChange={(e) => setForm({ ...form, [f]: e.target.value })} />
               {errors[f] && <span className="text-red-500 text-xs">{errors[f]}</span>}
             </div>
           ))}

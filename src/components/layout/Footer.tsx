@@ -1,80 +1,48 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Camera, BriefcaseBusiness, ThumbsUp } from "lucide-react";
+import type { ServiceLink } from "./Navbar";
 
-export function Footer() {
+const socials = { instagram: Camera, linkedin: BriefcaseBusiness, facebook: ThumbsUp };
+
+export function Footer({ settings, services }: { settings: Record<string,string>; services: ServiceLink[] }) {
   return (
-    <footer className="border-t-2 border-ink bg-navy text-cream">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-3 font-heading text-xl font-bold text-cream">
-              <Image
-                src="/logo/webspark360-logo.png"
-                alt="WebSpark360 logo"
-                width={38}
-                height={38}
-                className="h-9 w-9 rounded-[10px] border-2 border-cream object-cover"
-              />
-              <span>WebSpark360</span>
+    <footer className="bg-ink text-cream [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center hover:[&_a]:underline">
+      <div className="mx-auto max-w-7xl px-6 pt-12 pb-24 text-sm">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Link href="/" className="gap-3 font-heading text-xl font-bold text-white">
+              <Image src="/logo/webspark360-logo.png" alt="" width={44} height={44} className="rounded-input" />
+              WebSpark360
             </Link>
-            <p className="text-sm leading-relaxed text-cream/80">
-              Websites, mobile apps, cloud systems, and AI automation—built fast and managed transparently.
-            </p>
+            <p className="my-4">We design, build and support websites and apps for growing businesses.</p>
+            {Object.entries(socials).map(([name, Icon]) => /^https:\/\//i.test(settings[name]) &&
+              <a key={name} href={settings[name]} aria-label={name} className="w-11"><Icon /></a>)}
           </div>
-
           <div>
-            <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-sun">Quick Links</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li><Link href="/about" className="hover:text-sun transition-colors">About Us</Link></li>
-              <li><Link href="/pricing" className="hover:text-sun transition-colors">Pricing</Link></li>
-              <li><Link href="/portfolio" className="hover:text-sun transition-colors">Portfolio</Link></li>
-              <li><Link href="/blog" className="hover:text-sun transition-colors">Blog</Link></li>
-              <li><Link href="/contact" className="hover:text-sun transition-colors">Get a Free Quote</Link></li>
-            </ul>
+            <h2 className="text-xl font-bold text-sun">Explore</h2>
+            {["Pricing","Portfolio","Blog","About","Contact"].map(name =>
+              <div key={name}><Link href={`/${name.toLowerCase()}`}>{name}</Link></div>)}
           </div>
-
           <div>
-            <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-sun">Services</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li><Link href="/services/website-development" className="hover:text-sun transition-colors">Website Development</Link></li>
-              <li><Link href="/services/mobile-app-development" className="hover:text-sun transition-colors">Mobile Apps</Link></li>
-              <li><Link href="/services/ui-ux-design" className="hover:text-sun transition-colors">UI/UX Design</Link></li>
-              <li><Link href="/services/cloud-services" className="hover:text-sun transition-colors">Cloud Services</Link></li>
-              <li><Link href="/services/ai-and-automation" className="hover:text-sun transition-colors">AI &amp; Automation</Link></li>
-            </ul>
+            <h2 className="text-xl font-bold text-sun">Services</h2>
+            {services.slice(0, 4).map(service =>
+              <div key={service.slug}><Link href={`/services/${service.slug}`}>{service.title}</Link></div>)}
+            <Link href="/services">All services →</Link>
           </div>
-
-          <div>
-            <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-sun">Contact</h3>
-            <ul className="mt-4 space-y-3 text-sm">
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-coral shrink-0" />
-                <a href="mailto:hello@webspark360.com" className="hover:text-sun transition-colors">
-                  hello@webspark360.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-coral shrink-0" />
-                <a href="tel:+919876543210" className="hover:text-sun transition-colors">
-                  +91 98765 43210
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-coral shrink-0 mt-0.5" />
-                <span>India &amp; Global Remote</span>
-              </li>
-            </ul>
-          </div>
+          <address className="flex flex-col items-start not-italic">
+            <h2 className="text-xl font-bold text-sun">Get in touch</h2>
+            {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
+            {settings.phone && <a href={`tel:${settings.phone.replace(/[^+0-9]/g,"")}`}>{settings.phone}</a>}
+            {settings.address}
+          </address>
         </div>
-
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-cream/20 pt-8 text-xs text-cream/70 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} WebSpark360. All rights reserved.</p>
-          <div className="flex flex-wrap gap-6">
-            <Link href="/privacy-policy" className="hover:text-sun transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-sun transition-colors">Terms of Service</Link>
-            <Link href="/refund-policy" className="hover:text-sun transition-colors">Refund Policy</Link>
-          </div>
+        <div className="mt-8 flex flex-wrap gap-x-6 border-t border-cream pt-4">
+          {["com","in","online"].map(tld => <a key={tld} href={`https://webspark360.${tld}`}>webspark360.{tld}</a>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6">
+          <span>© {new Date().getFullYear()} WebSpark360</span>
+          <Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Refund Policy</Link>
         </div>
       </div>
     </footer>

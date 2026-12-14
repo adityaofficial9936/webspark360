@@ -1,18 +1,19 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { publicLayoutData } from "@/lib/public-settings";
 
-export default function PublicLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const dynamic = "force-dynamic";
+
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const { settings, services } = await publicLayoutData();
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
-      <WhatsAppButton />
+      <a className="sr-only focus:not-sr-only" href="#content">Skip to content</a>
+      <Navbar services={services} />
+      <main id="content" className="flex-1">{children}</main>
+      <Footer settings={settings} services={services} />
+      <WhatsAppButton number={settings.whatsapp} />
     </div>
   );
 }

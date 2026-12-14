@@ -31,7 +31,7 @@ export function PricingCards({ plans }: { plans: PlanItem[] }) {
               key={type}
               type="button"
               onClick={() => setBilling(type)}
-              className={`rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-11 rounded-input px-2 py-2 text-xs sm:px-4 sm:text-sm font-semibold transition-colors ${
                 billing === type
                   ? "bg-coral text-ink border-2 border-ink"
                   : "text-ink/70 hover:text-ink"
@@ -47,7 +47,7 @@ export function PricingCards({ plans }: { plans: PlanItem[] }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((plan) => (
           <div
             key={plan.id}
