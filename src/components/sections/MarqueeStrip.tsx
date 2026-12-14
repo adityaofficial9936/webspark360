@@ -1,29 +1,28 @@
-import { active } from "@/lib/catalog";
-import { prisma } from "@/lib/prisma";
+const ITEMS = [
+  "Websites",
+  "Mobile Apps",
+  "UI/UX",
+  "CRM",
+  "AI & Automation",
+  "SEO & Growth",
+  "Cloud",
+];
 
-export async function MarqueeStrip() {
-  const services = await prisma.service.findMany({
-    ...active,
-    select: { title: true },
-  });
-  const ITEMS = services.map((service) => service.title);
-  if (!ITEMS.length) return null;
+export function MarqueeStrip() {
   const repeated = [...ITEMS, ...ITEMS];
   return (
     <div
-      aria-hidden
-      className="overflow-hidden border-y-2 border-ink bg-sun py-3"
+      aria-hidden="true"
+      className="overflow-hidden border-b-2 border-ink bg-ink py-3.5 text-cream"
     >
       <div className="animate-marquee flex items-center gap-8 whitespace-nowrap">
         {repeated.map((item, idx) => (
           <span
             key={`${item}-${idx}`}
-            className="flex items-center gap-8 font-heading text-base font-bold uppercase tracking-wide text-ink"
+            className="flex items-center gap-8 font-mono text-sm font-semibold uppercase tracking-wider text-cream"
           >
             <span>{item}</span>
-            <span aria-hidden="true" className="text-coral-dark">
-              ★
-            </span>
+            <span className="text-sun">•</span>
           </span>
         ))}
       </div>

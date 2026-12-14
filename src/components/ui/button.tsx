@@ -4,27 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-input font-semibold transition-all duration-150 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-btn font-semibold transition-all duration-150 ease-out select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
   {
     variants: {
       variant: {
         default:
-          "spark-button bg-coral text-ink border-2 border-ink shadow-hard hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
+          "bg-accent text-white shadow-sm hover:bg-accent-hover hover:-translate-y-0.5 hover:shadow-md",
         secondary:
-          "bg-white text-ink border-2 border-ink shadow-hard hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
+          "bg-bg text-text border border-border shadow-sm hover:border-accent hover:text-accent hover:shadow-md",
         outline:
-          "bg-white text-ink border-2 border-ink shadow-hard hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
-        sun:
-          "bg-sun text-ink border-2 border-ink shadow-hard hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
+          "bg-bg text-text border border-border shadow-sm hover:border-accent hover:text-accent",
+        "ghost-on-dark":
+          "bg-transparent text-white border border-white/30 hover:bg-white/10",
         ghost:
-          "bg-transparent text-ink hover:bg-sun/30",
+          "bg-transparent text-text hover:text-accent",
         destructive:
-          "bg-coral-dark text-white border-2 border-ink shadow-hard hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg",
+          "bg-danger text-white shadow-sm hover:opacity-90",
       },
       size: {
-        default: "min-h-11 px-5 py-2.5 text-sm",
-        sm: "min-h-11 px-3.5 py-1.5 text-xs",
-        lg: "min-h-[48px] px-7 py-3 text-base",
+        default: "h-11 px-5 text-sm",
+        sm: "h-10 px-4 text-xs",
+        lg: "h-12 px-7 text-base",
         icon: "h-11 w-11",
       },
     },

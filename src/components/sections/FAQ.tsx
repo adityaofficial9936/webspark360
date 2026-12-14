@@ -16,7 +16,7 @@ export function FAQ({ items }: FAQProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="mx-auto max-w-3xl divide-y-2 divide-ink rounded-card border-2 border-ink shadow-hard bg-white">
+    <div className="max-w-3xl divide-y divide-border rounded-card border border-border bg-surface shadow-sm">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
@@ -25,17 +25,17 @@ export function FAQ({ items }: FAQProps) {
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : idx)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 text-left font-semibold min-h-11 text-ink"
+              className="flex min-h-11 w-full items-center justify-between gap-4 text-left font-heading text-base font-bold text-ink-950 sm:text-lg"
             >
-              <span className="text-base sm:text-lg">{item.question}</span>
+              <span>{item.question}</span>
               <ChevronDown
-                className={`h-5 w-5 shrink-0 text-ink transition-transform ${
-                  isOpen ? "rotate-180 text-electric" : ""
+                className={`h-5 w-5 shrink-0 text-muted transition-transform duration-150 ${
+                  isOpen ? "rotate-180 text-coral-700" : ""
                 }`}
               />
             </button>
             {isOpen && (
-              <p className="mt-3 text-sm leading-relaxed text-ink sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                 {item.answer}
               </p>
             )}

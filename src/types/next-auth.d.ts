@@ -3,6 +3,7 @@ import "next-auth";
 
 declare module "next-auth" {
   interface User {
+    accessVersion: number;
     role: Role;
   }
   interface Session {

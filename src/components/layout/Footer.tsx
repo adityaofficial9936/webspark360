@@ -1,48 +1,137 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Camera, BriefcaseBusiness, ThumbsUp } from "lucide-react";
+import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
+import { FooterContactForm } from "@/components/forms/FooterContactForm";
 import type { ServiceLink } from "./Navbar";
 
-const socials = { instagram: Camera, linkedin: BriefcaseBusiness, facebook: ThumbsUp };
+export function Footer({
+  settings,
+  services,
+}: {
+  settings: Record<string, string>;
+  services: ServiceLink[];
+}) {
+  const email = settings.email || "hello@webspark360.com";
+  const phone = settings.phone || "+91 99367 06276";
+  const whatsapp = (settings.whatsapp || "919936706276").replace(/[^0-9]/g, "");
+  const address = settings.address || "Noida, Uttar Pradesh, India";
 
-export function Footer({ settings, services }: { settings: Record<string,string>; services: ServiceLink[] }) {
   return (
-    <footer className="bg-ink text-cream [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center hover:[&_a]:underline">
-      <div className="mx-auto max-w-7xl px-6 pt-12 pb-24 text-sm">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Link href="/" className="gap-3 font-heading text-xl font-bold text-white">
-              <Image src="/logo/webspark360-logo.png" alt="" width={44} height={44} className="rounded-input" />
-              WebSpark360
-            </Link>
-            <p className="my-4">We design, build and support websites and apps for growing businesses.</p>
-            {Object.entries(socials).map(([name, Icon]) => /^https:\/\//i.test(settings[name]) &&
-              <a key={name} href={settings[name]} aria-label={name} className="w-11"><Icon /></a>)}
+    <footer id="site-footer">
+      {/* Part A: Get in Touch with Our Experts */}
+      <section className="border-t border-border bg-bg-soft py-16 lg:py-20">
+        <div className="wrap grid items-start gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-5">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+              GET IN TOUCH
+            </p>
+            <h2 className="section-title text-text">
+              Get in Touch with Our Experts
+            </h2>
+            <p className="text-base text-muted">
+              Share your requirements and our team in Noida will prepare a clear roadmap and quotation.
+            </p>
+            <div className="space-y-3 pt-2 text-sm text-text">
+              <a href={`mailto:${email}`} className="flex items-center gap-2.5 font-medium hover:text-accent">
+                <Mail className="h-4 w-4 text-accent" />
+                {email}
+              </a>
+              <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`} className="flex items-center gap-2.5 font-medium hover:text-accent">
+                <Phone className="h-4 w-4 text-accent" />
+                {phone}
+              </a>
+              <a
+                href={`https://wa.me/${whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 font-medium hover:text-accent"
+              >
+                <MessageCircle className="h-4 w-4 text-accent" />
+                WhatsApp Chat
+              </a>
+              <p className="flex items-center gap-2.5 text-muted">
+                <MapPin className="h-4 w-4 text-accent" />
+                {address}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-sun">Explore</h2>
-            {["Pricing","Portfolio","Blog","About","Contact"].map(name =>
-              <div key={name}><Link href={`/${name.toLowerCase()}`}>{name}</Link></div>)}
+
+          <div className="lg:col-span-7">
+            <FooterContactForm services={services.map((s) => s.title)} />
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-sun">Services</h2>
-            {services.slice(0, 4).map(service =>
-              <div key={service.slug}><Link href={`/services/${service.slug}`}>{service.title}</Link></div>)}
-            <Link href="/services">All services →</Link>
-          </div>
-          <address className="flex flex-col items-start not-italic">
-            <h2 className="text-xl font-bold text-sun">Get in touch</h2>
-            {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
-            {settings.phone && <a href={`tel:${settings.phone.replace(/[^+0-9]/g,"")}`}>{settings.phone}</a>}
-            {settings.address}
-          </address>
         </div>
-        <div className="mt-8 flex flex-wrap gap-x-6 border-t border-cream pt-4">
-          {["com","in","online"].map(tld => <a key={tld} href={`https://webspark360.${tld}`}>webspark360.{tld}</a>)}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6">
-          <span>© {new Date().getFullYear()} WebSpark360</span>
-          <Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Refund Policy</Link>
+      </section>
+
+      {/* Part B: Dark Link Footer */}
+      <div className="bg-footer-bg text-white/80 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center hover:[&_a]:text-white">
+        <div className="wrap py-12 text-sm">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <Link href="/" className="gap-2.5 font-heading text-xl font-bold text-white">
+                <span className="inline-flex rounded-lg bg-white p-1">
+                  <Image
+                    src="/logo/webspark360-logo.png"
+                    alt="WebSpark360 logo"
+                    width={30}
+                    height={30}
+                    className="rounded"
+                  />
+                </span>
+                WebSpark360
+              </Link>
+              <p className="mt-3 text-xs leading-relaxed text-white/65">
+                IT services company in Noida building websites, mobile apps, cloud systems, and AI automation.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-white/50">
+                Company
+              </h3>
+              <div className="mt-2 flex flex-col items-start">
+                <Link href="/about">About Us</Link>
+                <Link href="/portfolio">Our Work</Link>
+                <Link href="/pricing">Plans</Link>
+                <Link href="/blog">Blog</Link>
+                <Link href="/contact">Contact</Link>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-white/50">
+                Services
+              </h3>
+              <div className="mt-2 flex flex-col items-start">
+                {services.slice(0, 5).map((s) => (
+                  <Link key={s.slug} href={`/services/${s.slug}`}>
+                    {s.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-white/50">
+                Industries &amp; Contact
+              </h3>
+              <div className="mt-2 flex flex-col items-start text-xs text-white/70">
+                <Link href="/#industries">Retail &amp; Manufacturing</Link>
+                <Link href="/#industries">Engineering &amp; Healthcare</Link>
+                <a href={`mailto:${email}`}>{email}</a>
+                <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`}>{phone}</a>
+                <span className="pt-1 text-white/55">{address}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/55">
+            <p>© 2026 WebSpark360. All rights reserved.</p>
+            <div className="flex flex-wrap gap-6">
+              <Link href="/privacy-policy">Privacy Policy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/refund-policy">Refund Policy</Link>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

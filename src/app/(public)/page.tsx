@@ -1,11 +1,27 @@
 import Link from "next/link";
+import {
+  Layers,
+  ShieldCheck,
+  Zap,
+  Headphones,
+  Bot,
+  CheckCircle2,
+  Store,
+  Factory,
+  Compass,
+  Stethoscope,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
 import { Hero } from "@/components/sections/Hero";
-import { MarqueeStrip } from "@/components/sections/MarqueeStrip";
+import { StatsRow } from "@/components/sections/StatsRow";
 import { Services, Stories, Process, meta } from "@/components/sections/Public";
+import { TechStackTabs } from "@/components/sections/TechStackTabs";
 import { PricingCards } from "@/components/sections/PricingCards";
 import { Testimonials } from "@/components/sections/Testimonials";
+import { SectionHeading } from "@/components/sections/SectionHeading";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { CTA } from "@/components/sections/CTA";
 
 export async function generateMetadata() {
@@ -16,10 +32,24 @@ export async function generateMetadata() {
   };
 }
 
+const WHY_ITEMS = [
+  { icon: ShieldCheck, title: "Transparent pricing", body: "Clear one-time packages and 40/30/30 milestones with no hidden fees." },
+  { icon: Zap, title: "Structured delivery", body: "Defined timelines from 5–7 working days for Starter to 15–20 days for Professional." },
+  { icon: Headphones, title: "Ongoing support", body: "30–90 days post-launch bug-fix support included, plus optional monthly care." },
+  { icon: Layers, title: "One team end to end", body: "Design, engineering, DNS, SSL, and deployment handled in one place." },
+];
+
+const INDUSTRIES = [
+  { title: "Retail & Shops", desc: "Product showcases, catalogues, and local SEO.", icon: Store },
+  { title: "Manufacturing", desc: "B2B websites, enquiry pipelines, and CRM.", icon: Factory },
+  { title: "Engineering Firms", desc: "Technical portfolios and quotation workflows.", icon: Compass },
+  { title: "Healthcare & Clinics", desc: "Appointment booking and patient portals.", icon: Stethoscope },
+];
+
 export default async function HomePage() {
   const [data, services, plans, testimonials, portfolio] = await Promise.all([
     copy(),
-    prisma.service.findMany({ ...active, take: 6 }),
+    prisma.service.findMany({ ...active, take: 8 }),
     websitePlans(),
     prisma.testimonial.findMany({
       where: { isActive: true },
@@ -32,6 +62,10 @@ export default async function HomePage() {
       take: 3,
     }),
   ]);
+
+  const projectsNum = parseInt(String(data.projectsDelivered || "50"), 10) || 50;
+  const customersNum = parseInt(String(data.happyCustomers || "30"), 10) || 30;
+
   const schema = {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
@@ -47,6 +81,7 @@ export default async function HomePage() {
     url: "https://" + data.primaryDomain,
     email: data.email,
   };
+
   return (
     <>
       <script
@@ -55,47 +90,159 @@ export default async function HomePage() {
           __html: JSON.stringify(schema).replaceAll("<", "\\u003c"),
         }}
       />
+
+      {/* 1. Hero */}
       <Hero />
+
+      {/* 2. Stats row */}
+      <StatsRow projects={projectsNum} customers={customersNum} />
+
+      {/* 3. Services (8 hover cards) */}
       {!!services.length && (
         <section className="wrap block-space">
-          <h2 className="section-title">Our services</h2>
+          <SectionHeading
+            eyebrow="SERVICES"
+            title="Everything you need to go digital"
+            description="Eight core IT services designed, built, and supported for growing businesses."
+          />
           <Services items={services} />
+        </section>
+      )}
+
+      {/* 4. Why WebSpark360 */}
+      <section className="border-y border-border bg-bg-soft">
+        <div className="wrap block-space">
+          <SectionHeading
+            eyebrow="WHY WEBSPARK360"
+            title="Built for businesses that want reliable delivery"
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY_ITEMS.map(({ icon: Icon, title, body }) => (
+              <Card key={title} hoverable>
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
+                <p className="mt-2 text-sm text-muted">{body}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Software development block (Discover, Design, Develop, Deploy) */}
+      <Process />
+
+      {/* 6. AI & Automation block */}
+      <section className="border-y border-border bg-bg-soft">
+        <div className="wrap block-space grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-4">
+            <SectionHeading
+              eyebrow="AI & AUTOMATION"
+              title="Automate workflows and customer support"
+              description="Practical AI chatbots, lead-routing automation, and CRM integrations tailored to your operations."
+            />
+            <ul className="space-y-2.5 pt-2 text-sm text-text">
+              {[
+                "24/7 AI chatbots for website & WhatsApp enquiries",
+                "Automated lead capture and CRM pipeline routing",
+                "Custom internal workflow & reporting automation",
+              ].map((point) => (
+                <li key={point} className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2">
+              <Button asChild variant="secondary">
+                <Link href="/services/ai-and-automation">Learn more →</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <Card className="space-y-4">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-btn bg-accent/10 text-accent">
+                <Bot className="h-6 w-6" />
+              </div>
+              <h3 className="font-heading text-xl font-bold text-text">
+                CRM &amp; Chatbot Solutions
+              </h3>
+              <p className="text-sm text-muted">
+                Connect your website forms, WhatsApp, and sales team into one trackable system.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Technology stack tabs */}
+      <section className="wrap block-space">
+        <SectionHeading
+          eyebrow="TECHNOLOGY STACK"
+          title="Modern, proven technologies"
+          description="Every project is built on maintainable, production-tested tools."
+        />
+        <TechStackTabs />
+      </section>
+
+      {/* 8. Industries grid */}
+      <section id="industries" className="border-y border-border bg-bg-soft">
+        <div className="wrap block-space">
+          <SectionHeading
+            eyebrow="INDUSTRIES"
+            title="Industries we serve"
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {INDUSTRIES.map(({ title, desc, icon: Icon }) => (
+              <Card key={title} hoverable>
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
+                <p className="mt-1.5 text-sm text-muted">{desc}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Plans preview */}
+      {!!plans.length && (
+        <section className="wrap block-space">
+          <SectionHeading
+            eyebrow="PLANS"
+            title="Transparent website plans"
+            description="One-time packages with clear deliverables, timelines, and post-launch support."
+          />
+          <PricingCards plans={plans} />
           <Link
-            className="inline-block py-3 font-bold underline"
-            href="/services"
+            className="inline-block text-sm font-semibold text-accent hover:underline"
+            href="/pricing"
           >
-            View all services →
+            Compare all features →
           </Link>
         </section>
       )}
-      <MarqueeStrip />
-      <Process />
-      {!!plans.length && (
-        <div className="border-y-2 border-ink bg-white">
-          <section className="wrap block-space">
-            <h2 className="section-title">Website plans</h2>
-            <PricingCards plans={plans} />
-            <Link
-              className="inline-block py-3 font-bold underline"
-              href="/pricing"
-            >
-              Compare all features →
-            </Link>
-          </section>
-        </div>
-      )}
+
+      {/* 10. Success stories & testimonials (hidden if empty) */}
       {!!portfolio.length && (
-        <section className="wrap block-space">
-          <h2 className="section-title">Featured projects</h2>
-          <Stories items={portfolio} />
+        <section className="border-t border-border bg-bg-soft">
+          <div className="wrap block-space">
+            <SectionHeading eyebrow="OUR WORK" title="Success stories" />
+            <Stories items={portfolio} />
+          </div>
         </section>
       )}
+
       {!!testimonials.length && (
         <section className="wrap block-space">
-          <h2 className="section-title">What clients say</h2>
+          <SectionHeading eyebrow="TESTIMONIALS" title="What clients say" />
           <Testimonials items={testimonials} />
         </section>
       )}
+
+      {/* 11. Final CTA */}
       <CTA />
     </>
   );

@@ -19,9 +19,11 @@ export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
       {plans.map((plan) => (
         <Card
           key={plan.id}
-          featured={plan.isPopular}
-          variant={plan.isPopular ? "coral" : "white"}
-          className="flex flex-col gap-4"
+          hoverable={!plan.isPopular}
+          variant={plan.isPopular ? "white" : "white"}
+          className={`flex flex-col gap-4 ${
+            plan.isPopular ? "border-accent ring-1 ring-accent shadow-md" : ""
+          }`}
         >
           <div className="min-h-7">
             {plan.isPopular && <Badge>Most Popular</Badge>}

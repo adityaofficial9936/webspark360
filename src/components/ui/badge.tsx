@@ -3,26 +3,23 @@ import { cn } from "@/lib/utils";
 
 interface BadgeProps {
   children: ReactNode;
-  variant?: "sun" | "coral" | "white" | "cream";
+  variant?: "default" | "dark" | "sun" | "white";
   className?: string;
 }
 
-const badgeVariants = {
-  sun: "bg-sun text-ink",
-  coral: "bg-coral text-ink",
-  white: "bg-white text-ink",
-  cream: "bg-cream text-ink",
-};
-
-export function Badge({ children, variant = "sun", className }: BadgeProps) {
+export function Badge({ children, variant = "default", className }: BadgeProps) {
+  const isDark = variant === "dark";
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border-2 border-ink px-3 py-0.5 text-xs font-bold uppercase tracking-wide",
-        badgeVariants[variant],
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider",
+        isDark
+          ? "bg-white/10 text-white"
+          : "bg-accent/10 text-accent",
         className
       )}
     >
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
       {children}
     </span>
   );

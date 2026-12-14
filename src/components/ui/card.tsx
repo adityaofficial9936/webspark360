@@ -3,30 +3,30 @@ import { cn } from "@/lib/utils";
 
 interface CardProps {
   children: ReactNode;
-  variant?: "white" | "cream" | "sun" | "coral";
+  variant?: "white" | "soft" | "dark";
+  hoverable?: boolean;
   featured?: boolean;
   className?: string;
 }
 
-const variantClasses = {
-  white: "bg-white text-ink",
-  cream: "bg-cream text-ink",
-  sun: "bg-sun text-ink",
-  coral: "bg-coral text-ink",
-};
-
 export function Card({
   children,
   variant = "white",
+  hoverable = false,
   featured = false,
   className,
 }: CardProps) {
+  const isDark = variant === "dark" || featured;
   return (
     <div
       className={cn(
-        "rounded-[18px] border-2 border-ink p-6",
-        featured ? "shadow-hard-lg" : "shadow-hard",
-        variantClasses[variant],
+        "rounded-card border p-6 transition-all duration-150 ease-out",
+        isDark
+          ? "border-white/10 bg-footer-bg text-white shadow-md"
+          : variant === "soft"
+          ? "border-border bg-bg-soft text-text shadow-sm"
+          : "border-border bg-bg text-text shadow-sm",
+        hoverable && !isDark && "hover:-translate-y-[3px] hover:border-accent hover:shadow-md",
         className
       )}
     >

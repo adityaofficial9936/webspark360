@@ -1,20 +1,28 @@
 import { origin } from "@/lib/site";
 import type { Metadata } from "next";
-import { Fredoka, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const fredoka = Fredoka({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-fredoka",
+  weight: ["700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -42,9 +50,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(inter.variable, fredoka.variable, "font-sans")}
+      className={cn(inter.variable, jakarta.variable, jetbrainsMono.variable, "font-sans")}
     >
-      <body className="min-h-screen bg-cream text-ink antialiased">
+      <body className="min-h-screen bg-canvas text-ink-950 antialiased">
         {children}
         {gaId && (
           <>

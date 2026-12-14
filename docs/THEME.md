@@ -1,28 +1,27 @@
-# WebSpark360 Visual Theme Guide
+# WebSpark360 Visual Theme — Precision Warm
 
 ## Style Direction
-**Soft Neo-Brutalism**: friendly, bold, playful, and trustworthy.
-- Thick `2px solid #111111` (`border-ink`) outlines.
-- Hard offset shadows (`shadow-hard`: `4px 4px 0 #111111`, `shadow-hard-lg`: `6px 6px 0 #111111`).
-- Rounded corners (`12px` for inputs/buttons, `16–20px` for cards).
-- Flat colors only—no heavy gradients, no glassmorphism.
+Enterprise-tech clarity (Stripe / Linear / Vercel caliber) with WebSpark360's warm brand signature.
+- **Borders:** `1px solid #E7E3DA` on light surfaces; `1px solid rgba(255,255,255,0.10)` on dark surfaces. **No 2px+ outlines or hard offset shadows.**
+- **Shadows:** Soft layered depth (`shadow-sm`, `shadow-md`, `shadow-lg`, `shadow-coral-glow`).
+- **Color Ratio:** ~70% `canvas`/`surface`, ~20% `ink-950`/`navy-900`, ~8% `coral`, ~2% `sun-400`. Yellow is never a section background.
 
 ## Color Tokens
-- `ink`: `#111111` (text, borders, shadows)
-- `coral`: `#E8694A` (primary CTA fill—always pair with `ink` text)
-- `coral-dark`: `#C94F32` (error text / dark coral accent)
-- `sun`: `#EBBD6C` (hero & accent highlights—pair with `ink` text)
-- `cream`: `#FFF7E6` (page background)
-- `white`: `#FFFFFF` (cards, inputs)
-- `navy`: `#1E2A4A` (footer & dark sections)
+- `ink-950`: `#0A0E1A` (dark hero, footer, primary text)
+- `navy-900`: `#0F1629` (dark cards & panels)
+- `canvas`: `#FAF8F4` (warm off-white page background)
+- `surface`: `#FFFFFF` (cards, inputs)
+- `subtle`: `#F3F0E9` (soft secondary surface)
+- `border`: `#E7E3DA` (1px light hairline)
+- `border-dark`: `rgba(255,255,255,0.10)` (1px dark hairline)
+- `muted`: `#5B6475` (secondary text)
+- `coral-500`: `#E8694A` (primary CTA fill with `ink-950` text)
+- `coral-600`: `#D9552F` (primary CTA hover)
+- `coral-700`: `#C84A28` (coral text & links on light, WCAG AA 4.7:1)
+- `sun-400`: `#EBBD6C` (tiny highlights only)
+- `success`: `#16A34A` | `danger`: `#DC2626`
 
 ## Typography
-- **Headings:** `Fredoka` (`font-heading`)
-- **Body & UI:** `Inter` (`font-sans`)
-- **Motion:** Under 400ms, respects `prefers-reduced-motion`.
-
-## Shared layout
-Use cream navigation, an ink footer, a coral quote action and a sun WhatsApp button.
-Use 44px minimum controls and visible keyboard focus. Keep the preview at /design-system out of search results.
-Use Fredoka bold at 36px on mobile and 48–64px on desktop for primary headings, 36–44px for section headings and 24px for subheadings. Use Inter at 16–18px for body copy.
-Use the supplied logo without cropping. Reserve the cursor, sparks, marquee and squiggles for public pages. Keep admin and client interfaces quiet with compact tables and minimal shadows.
+- **Headings:** `Plus Jakarta Sans` (700/800)
+- **Body:** `Inter` (400/500/600, 17px/28px)
+- **Mono:** `JetBrains Mono` (12px uppercase tracking `0.08em` for labels, IDs, tech tags)

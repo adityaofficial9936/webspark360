@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { GridBackground } from "@/components/sections/GridBackground";
 import { FAQ } from "@/components/sections/FAQ";
 import { CTA } from "@/components/sections/CTA";
 
@@ -64,16 +66,19 @@ export default async function ServiceDetailPage({
           __html: JSON.stringify(schema).replaceAll("<", "\\u003c"),
         }}
       />
-      <header className="border-b-2 border-ink bg-sun">
-        <div className="wrap space-y-6 py-16">
-          <h1 className="headline">{service.title}</h1>
-          <p className="max-w-2xl text-lg">{service.shortDescription}</p>
+      <GridBackground theme="light" className="border-b-2 border-ink">
+        <header className="wrap space-y-6 py-16">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-coral-dark">
+            {"// SERVICE"}
+          </p>
+          <h1 className="headline text-ink">{service.title}</h1>
+          <p className="max-w-2xl text-lg text-ink/85">{service.shortDescription}</p>
           <div className="flex flex-wrap items-center gap-5">
             <Button asChild>
               <Link
                 href={`/contact?service=${encodeURIComponent(service.title)}`}
               >
-                Get a Free Quote
+                Get Free Quote
               </Link>
             </Button>
             {website && (
@@ -81,10 +86,12 @@ export default async function ServiceDetailPage({
                 <Link href="/pricing">View Plans</Link>
               </Button>
             )}
-            {price != null && <strong>Starting at {money(price)}</strong>}
+            {price != null && (
+              <Badge variant="sun">Starting at {money(price)}</Badge>
+            )}
           </div>
-        </div>
-      </header>
+        </header>
+      </GridBackground>
       <section className="wrap space-y-6 pt-14">
         <h2 className="section-title">What we build</h2>
         <p className="max-w-3xl whitespace-pre-line">{service.content}</p>
@@ -110,7 +117,17 @@ export default async function ServiceDetailPage({
           <Process />
           <section className="mx-auto max-w-3xl space-y-6 px-5">
             <h2 className="section-title">Technologies</h2>
-            <p>{data.websiteTech}</p>
+            <div className="flex flex-wrap gap-2">
+              {data.websiteTech
+                .split(/[,•|]/)
+                .map((t) => t.trim())
+                .filter(Boolean)
+                .map((tech) => (
+                  <Badge key={tech} variant="white">
+                    {tech}
+                  </Badge>
+                ))}
+            </div>
             <h2 className="section-title pt-6">Common questions</h2>
             <FAQ items={data.faq} />
           </section>

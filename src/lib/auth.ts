@@ -24,6 +24,8 @@ function checkRateLimit(email: string): boolean {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
+  secret: process.env.AUTH_SECRET,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
@@ -49,7 +51,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         }
 
         const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !user.isActive) return null;
+        if (!user || !user.isActive || (user.role==="CLIENT" && !user.verifiedAt)) return null;
 
         const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) return null;
@@ -59,7 +61,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           id: user.id,
           name: user.name,
           email: user.email,
-          role: user.role,
+          role:user.role, accessVersion:user.accessVersion,
         };
       },
     }),
@@ -67,15 +69,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
+        token.id = user.id; token.accessVersion = user.accessVersion;
         token.role = user.role;
       } else {
         if (typeof token.id !== "string") return null;
         const current = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { isActive: true, role: true },
+          select: { isActive:true, role:true, verifiedAt:true,accessVersion:true },
         });
-        if (!current?.isActive) return null;
+        if (!current?.isActive || current.accessVersion !== token.accessVersion || current.role!==token.role || (current.role==="CLIENT" && !current.verifiedAt)) return null;
         token.role = current.role;
       }
       return token;

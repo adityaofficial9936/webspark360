@@ -50,7 +50,7 @@ export default async function QuotePage({
               IST
             </p>
           )}
-          {q.decidedAt && <p>Decision recorded {dateLabel(q.decidedAt)}</p>}
+          {q.decidedAt && <p>{q.acceptedName ? "Accepted by "+q.acceptedName : "Decision recorded"} · {q.decidedAt.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</p>}
         </div>
       </div>
       <div className="flex flex-wrap gap-4">

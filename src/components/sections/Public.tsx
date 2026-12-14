@@ -15,6 +15,7 @@ import {
 import type { Service } from "@prisma/client";
 import { Card } from "@/components/ui/card";
 import { IconHolder } from "@/components/ui/icon-holder";
+import { GridBackground } from "@/components/sections/GridBackground";
 import { copy } from "@/lib/catalog";
 
 export function meta(title: string, description: string) {
@@ -28,33 +29,56 @@ export function meta(title: string, description: string) {
 export function Intro({
   title,
   description,
+  eyebrow = "WEBSPARK360",
 }: {
   title: string;
   description?: string;
+  eyebrow?: string;
 }) {
   return (
-    <header className="border-b-2 border-ink bg-sun">
-      <div className="wrap py-12 sm:py-16">
-        <h1 className="headline">{title}</h1>
-        {description && <p className="mt-4 max-w-2xl text-lg">{description}</p>}
-      </div>
-    </header>
+    <GridBackground theme="light" className="border-b border-border">
+      <header className="wrap py-10 sm:py-12">
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-coral-dark">
+          {"// " + eyebrow}
+        </p>
+        <h1 className="mt-2 headline text-ink">{title}</h1>
+        {description && <p className="mt-4 max-w-2xl text-lg text-ink/85">{description}</p>}
+      </header>
+    </GridBackground>
   );
 }
 
+const STEPS = [
+  { num: "01", title: "Discover", body: "Audit goals, users, and technical scope." },
+  { num: "02", title: "Design", body: "Wireframes, UI system, and architecture." },
+  { num: "03", title: "Develop", body: "Clean TypeScript, Next.js, and database builds." },
+  { num: "04", title: "Deploy", body: "SSL, DNS, SEO, analytics, and ongoing care." },
+];
+
 export async function Process() {
-  const { process } = await copy();
   return (
     <section className="wrap block-space">
-      <h2 className="section-title">How we work</h2>
-      <ol className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-        {process.map(([title, body], i) => (
-          <li key={title} className="border-t-2 border-ink pt-5">
-            <IconHolder bg="sun">
-              <strong>0{i + 1}</strong>
-            </IconHolder>
-            <h3 className="my-3 text-2xl font-bold">{title}</h3>
-            {body}
+      <div className="max-w-2xl text-left">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-500/10 px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-coral-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
+          PROCESS
+        </span>
+        <h2 className="mt-4 section-title text-ink-950">From idea to production</h2>
+      </div>
+      <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute top-5 left-5 right-5 border-t border-border"
+        />
+        {STEPS.map((step) => (
+          <li key={step.num} className="relative z-10 flex flex-col">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface font-mono text-xs font-semibold text-coral-700 shadow-sm">
+              {step.num}
+            </div>
+            <h3 className="mt-4 font-heading text-[22px] font-bold text-ink-950">
+              {step.title}
+            </h3>
+            <p className="mt-1.5 text-sm text-muted">{step.body}</p>
           </li>
         ))}
       </ol>
@@ -73,30 +97,32 @@ const icons = {
   MessagesSquare,
   TrendingUp,
 };
-const colors = ["white", "sun", "coral", "cream"] as const;
 export function Services({ items }: { items: Service[] }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map(({ slug, title, shortDescription, icon }, i) => {
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {items.slice(0, 8).map(({ slug, title, shortDescription, icon }) => {
         const Icon =
           icon && Object.hasOwn(icons, icon)
             ? icons[icon as keyof typeof icons]
             : Code2;
         return (
-          <Link
-            key={slug}
-            href={`/services/${slug}`}
-            className="transition-transform hover:-translate-y-1"
-          >
-            <Card variant={colors[i % 4]} className="h-full">
-              <div className="flex justify-between">
-                <IconHolder bg={i % 4 === 0 ? "sun" : "white"}>
-                  <Icon />
-                </IconHolder>
-                <ArrowUpRight />
+          <Link key={slug} href={`/services/${slug}`} className="group block">
+            <Card hoverable className="flex h-full flex-col justify-between">
+              <div>
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-btn bg-accent/10 text-accent">
+                  <Icon className="h-5 w-5 stroke-[1.75]" />
+                </div>
+                <h3 className="mt-4 font-heading text-lg font-bold text-text">
+                  {title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-sm text-muted">{shortDescription}</p>
               </div>
-              <h3 className="mt-6 mb-2 text-2xl font-bold">{title}</h3>
-              {shortDescription}
+              <p className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                Learn more{" "}
+                <span className="transition-transform duration-150 group-hover:translate-x-1">
+                  →
+                </span>
+              </p>
             </Card>
           </Link>
         );

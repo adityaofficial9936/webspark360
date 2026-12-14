@@ -46,8 +46,8 @@ export function PayInvoiceButton({ invoiceId, amount }: { invoiceId: string; amo
         name: "WebSpark360",
         description: `Invoice Payment (₹${amount.toLocaleString("en-IN")})`,
         order_id: data.orderId,
-        handler: async (response: Record<string, string>) => {
-          const verifyRes = await fetch("/api/payments/verify", {
+        modal:{ondismiss:()=>setLoading(false)},handler: async (response: Record<string, string>) => {
+          try{const verifyRes = await fetch("/api/payments/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ invoiceId, ...response }),
@@ -55,19 +55,19 @@ export function PayInvoiceButton({ invoiceId, amount }: { invoiceId: string; amo
           if (verifyRes.ok) {
             router.refresh();
           } else {
-            alert("Payment verification failed.");
-          }
+            throw Error()
+          }}catch{alert("Payment unconfirmed. Contact support with your payment ID before retrying. "+response.razorpay_payment_id)}finally{setLoading(false)}
         },
       });
       rzp.open();
-    } finally {
+    } catch { alert("Checkout unavailable. Try again later.")
       setLoading(false);
     }
   }
 
   return (
-    <Button onClick={handlePay} disabled={loading} size="sm" className="bg-electric text-white">
-      {loading ? "Processing..." : "Pay Now"}
+    <Button onClick={handlePay} disabled={loading} >
+      {loading ? "Processing..." : "Test payment"}
     </Button>
   );
 }

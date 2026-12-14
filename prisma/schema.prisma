@@ -54,16 +54,19 @@ enum TicketPriority {
 }
 
 model User {
-  quotes       Quote[]
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(CLIENT)
-  phone        String?
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  verifiedAt    DateTime?
+  accessVersion Int            @default(0)
+  invites       ClientInvite[]
+  quotes        Quote[]
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(CLIENT)
+  phone         String?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   projects Project[] @relation("ClientProjects")
   invoices Invoice[] @relation("ClientInvoices")
@@ -177,8 +180,8 @@ model Invoice {
   client            User            @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Cascade)
   amount            Int
   status            InvoiceStatus   @default(PENDING)
-  razorpayOrderId   String?
-  razorpayPaymentId String?
+  razorpayOrderId   String?         @unique
+  razorpayPaymentId String?         @unique
   dueDate           DateTime?
   paidAt            DateTime?
   createdAt         DateTime        @default(now())
@@ -188,16 +191,17 @@ model Invoice {
 }
 
 model Ticket {
-  id        String         @id @default(cuid())
+  messages  TicketMessage[]
+  id        String          @id @default(cuid())
   clientId  String
-  client    User           @relation("ClientTickets", fields: [clientId], references: [id], onDelete: Cascade)
+  client    User            @relation("ClientTickets", fields: [clientId], references: [id], onDelete: Cascade)
   subject   String
-  message   String         @db.Text
-  status    TicketStatus   @default(OPEN)
-  priority  TicketPriority @default(MEDIUM)
-  replies   Json           @default("[]")
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  message   String          @db.Text
+  status    TicketStatus    @default(OPEN)
+  priority  TicketPriority  @default(MEDIUM)
+  replies   Json            @default("[]")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 
   @@index([clientId, status])
 }
@@ -335,6 +339,7 @@ model QuoteSequence {
 }
 
 model Quote {
+  acceptedName      String?
   id                String           @id @default(cuid())
   ref               String           @unique
   leadId            String?
@@ -402,4 +407,27 @@ model QuoteMilestone {
   invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@unique([quoteId, position])
+}
+
+model ClientInvite {
+  digest    String   @id
+  clientId  String
+  client    User     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    String
+  staff     Boolean
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId, createdAt])
 }

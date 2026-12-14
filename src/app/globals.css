@@ -2,42 +2,48 @@
 @import "shadcn/tailwind.css";
 
 :root {
-  --ink: #111111;
-  --coral: #E8694A;
-  --coral-dark: #C94F32;
-  --sun: #EBBD6C;
-  --cream: #FFF7E6;
-  --white: #FFFFFF;
-  --navy: #1E2A4A;
+  --bg: #FFFFFF;
+  --bg-soft: #F5F8FC;
+  --text: #0F172A;
+  --muted: #64748B;
+  --accent: #1B67B2;
+  --accent-hover: #14528F;
+  --footer-bg: #0B1220;
+  --border: #E2E8F0;
+  --danger: #DC2626;
+  --success: #16A34A;
 
-  --background: #FFF7E6;
-  --foreground: #111111;
-  --primary: #E8694A;
-  --primary-foreground: #111111;
-  --secondary: #FFFFFF;
-  --secondary-foreground: #111111;
-  --border: #111111;
-  --ring: #E8694A;
-  --radius: 12px;
+  --background: var(--bg);
+  --foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--bg);
+  --secondary-foreground: var(--text);
+  --ring: var(--accent);
+  --radius: 10px;
 }
 
 @theme inline {
-  --shadow-hard: 4px 4px 0 var(--ink);
-  --shadow-hard-lg: 6px 6px 0 var(--ink);
-  --radius-input: 12px;
-  --radius-card: 16px;
-  /* Existing route classes inherit the new palette during migration. */
-  --color-coolgray: var(--cream);
-  --color-electric: var(--ink);
-  --color-cyan: var(--sun);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-footer-bg: var(--footer-bg);
+  --color-border: var(--border);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
 
-  --color-ink: var(--ink);
-  --color-coral: var(--coral);
-  --color-coral-dark: var(--coral-dark);
-  --color-sun: var(--sun);
-  --color-cream: var(--cream);
-  --color-white: var(--white);
-  --color-navy: var(--navy);
+  /* Compatibility aliases during milestone rollout */
+  --color-ink-950: var(--text);
+  --color-navy-900: var(--footer-bg);
+  --color-canvas: var(--bg);
+  --color-surface: var(--bg);
+  --color-subtle: var(--bg-soft);
+  --color-coral-500: var(--accent);
+  --color-coral-600: var(--accent-hover);
+  --color-coral-700: var(--accent);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -45,59 +51,73 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-border: var(--border);
   --color-ring: var(--ring);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-heading: var(--font-fredoka), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
 }
 
 body {
-  background-color: var(--cream);
-  color: var(--ink);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
   line-height: 1.6;
 }
 
 @layer base {
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-fredoka), system-ui, sans-serif;
-  color: inherit;
-}
-
-  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-}
-
-.spark-button { position: relative; }
-.spark-button::after {
-  content: "✳";
-  position: absolute;
-  right: -.45em;
-  top: -.85em;
-  font-size: 1.6em;
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .spark-button:hover::after, .spark-button:focus-visible::after { animation: spark 350ms; }
-  .spark-button:active::after { opacity: 1; transform: rotate(45deg); }
-}
-@keyframes spark {
-  50% { opacity: 1; transform: rotate(30deg) scale(1.25); }
-}
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    color: inherit;
   }
-  100% {
-    transform: translateX(-50%);
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-.animate-marquee {
+@layer components {
+  .wrap {
+    @apply mx-auto max-w-[1200px] px-5 sm:px-8;
+  }
+  .block-space {
+    @apply space-y-8 py-14 lg:py-20;
+  }
+  .headline {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+  }
+  .section-title {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+}
+
+@keyframes marquee-slow {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee-slow {
   display: flex;
   width: max-content;
-  animation: marquee 22s linear infinite;
+  animation: marquee-slow 30s linear infinite;
+}
+
+.animate-marquee-slow:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -106,18 +126,4 @@ h1, h2, h3, h4, h5, h6 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-pointer { animation: click-preview 360ms ease-out both; }
-  @keyframes click-preview {
-    from { transform: translate(35%, 30%); }
-    80% { transform: scale(.86); }
-  }
-}
-@layer components {
-  .wrap { @apply mx-auto max-w-7xl px-5 sm:px-8; }
-  .block-space { @apply space-y-8 py-14 sm:py-20; }
-  .headline { @apply text-4xl leading-tight font-bold tracking-tight sm:text-5xl; }
-  .section-title { @apply text-3xl font-bold sm:text-4xl; }
 }

@@ -1,30 +1,31 @@
+import { Badge } from "@/components/ui/badge";
+
 interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
   description?: string;
-  align?: "left" | "center";
+  theme?: "light" | "dark";
 }
 
 export function SectionHeading({
   eyebrow,
   title,
   description,
-  align = "center",
+  theme = "light",
 }: SectionHeadingProps) {
-  const alignClass = align === "center" ? "text-center mx-auto" : "text-left";
+  const titleColor = theme === "dark" ? "text-white" : "text-text";
+  const descColor = theme === "dark" ? "text-white/75" : "text-muted";
 
   return (
-    <div className={`max-w-2xl ${alignClass}`}>
+    <div className="max-w-2xl text-left">
       {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-wider text-electric">
-          {eyebrow}
-        </p>
+        <Badge variant={theme === "dark" ? "dark" : "default"}>
+          {eyebrow.replace(/^\/\/\s*/, "")}
+        </Badge>
       )}
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-        {title}
-      </h2>
+      <h2 className={`mt-3 section-title ${titleColor}`}>{title}</h2>
       {description && (
-        <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+        <p className={`mt-3 text-base leading-relaxed ${descColor}`}>
           {description}
         </p>
       )}

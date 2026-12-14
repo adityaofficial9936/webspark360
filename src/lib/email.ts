@@ -1,3 +1,5 @@
+import {copy} from "./catalog";
+import {origin} from "./site";
 import type { Lead } from "@prisma/client";
 import { Resend } from "resend";
 import { z } from "zod";
@@ -55,7 +57,7 @@ export async function sendLeadEmails(
   ];
   const results = await Promise.allSettled(
     messages.map((message, i) =>
-      resend.emails.send(message, {
+      resend.emails.send({...message,html:branded(message.subject,message.text)}, {
         idempotencyKey: "lead-" + lead.id + "-" + i,
       }),
     ),
@@ -69,4 +71,26 @@ export async function sendLeadEmails(
         result.status === "rejected" ? "transport" : result.value.error?.name,
       );
   });
+}
+
+function escapeHtml(text:string){
+return text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")
+}
+export function branded(title:string,text:string){
+return '<div style="background:#fff7e6;padding:24px;color:#111;font:16px/1.6 Arial"><div style="max-width:580px;margin:auto;border:2px solid #111;border-radius:16px;padding:24px;background:white"><strong style="font-size:22px">WebSpark<span style="color:#c94f32">360</span></strong><h2>'+escapeHtml(title)+'</h2>'+escapeHtml(text).replaceAll("\n","<br>")+'</div></div>'
+}
+export const siteUrl=process.env.NEXT_PUBLIC_SITE_URL || origin
+export async function notify(to:string|null,title:string,body:string,path:string,key:string){
+try{
+if(!process.env.RESEND_API_KEY)return false
+const {email}=await copy()
+const url=new URL(path,siteUrl).href
+const text=body+"\n\n"+url
+const result=await new Resend(process.env.RESEND_API_KEY).emails.send({
+from:process.env.RESEND_FROM_EMAIL || "WebSpark360 <"+email+">",to:to||email,replyTo:email,
+subject:title+" | WebSpark360",text,html:branded(title,body).replace("</div></div>",'<p><a style="background:#ebbd6c;color:#111;padding:10px;display:inline-block" href="'+escapeHtml(url)+'">Open WebSpark360</a></p></div></div>')
+},{idempotencyKey:key})
+if(result.data)return true
+}catch{}
+console.warn("Notification unavailable",key.split("-")[0]);return false
 }

@@ -1,6 +1,7 @@
 "use server";
-import { randomBytes } from "node:crypto";
-import bcrypt from "bcryptjs";
+import {clientAccount,invite} from "@/lib/clients"
+import {branded,siteUrl} from "@/lib/email"
+import {acceptedMail,invoiceMail} from "@/lib/billing"
 import { z } from "zod";
 import { Resend } from "resend";
 import { revalidatePath } from "next/cache";
@@ -120,7 +121,22 @@ async function send(q: FullQuote) {
   if (!key)
     return "Configure Resend before sending. You can still download the PDF.";
   const business = snapshotSchema.parse(q.snapshot);
+  const client=await clientAccount(q.email,q.contact,q.phone)
+  if(!client)return "This address belongs to a disabled or staff account."
   const pdf = await quotePDF(q);
+        const text= [
+          `Dear ${q.contact},`,
+          `Thank you for considering ${business.siteName}. Please find your personalized ${q.planName} quotation attached.`,
+          `Investment: ${formatINR(q.total)}\nDelivery: ${timeline(q)} after the advance and receipt of required materials\nValid through: ${dateLabel(q.validUntil)} (India time)`,
+          q.milestones
+            .map(
+              (m) => m.label + " · " + m.percent + "% · " + formatINR(m.amount),
+            )
+            .join("\n"),
+          "Please review the scope and payment schedule. To proceed, sign in and accept online or return the signed acceptance page.",siteUrl+"/portal/quotes",
+          business.siteName + "\n" + business.phone + " · " + business.email,
+        ].join("\n\n");
+
   const now = new Date();
   const locked = await prisma.quote.updateMany({
     where: {
@@ -147,18 +163,7 @@ async function send(q: FullQuote) {
         replyTo: business.email,
         subject:
           q.ref + " · " + q.planName + " quotation from " + business.siteName,
-        text: [
-          `Dear ${q.contact},`,
-          `Thank you for considering ${business.siteName}. Please find your personalized ${q.planName} quotation attached.`,
-          `Investment: ${formatINR(q.total)}\nDelivery: ${timeline(q)} after the advance and receipt of required materials\nValid through: ${dateLabel(q.validUntil)} (India time)`,
-          q.milestones
-            .map(
-              (m) => m.label + " · " + m.percent + "% · " + formatINR(m.amount),
-            )
-            .join("\n"),
-          "Please review the scope and payment schedule. To proceed, return the signed acceptance page or reply with any questions.",
-          business.siteName + "\n" + business.phone + " · " + business.email,
-        ].join("\n\n"),
+text,html:branded(q.ref+" · Quotation",text),
         attachments: [{ filename: q.ref + ".pdf", content: pdf }],
       },
       { idempotencyKey: "quotation-" + q.ref + "-" + q.id },
@@ -168,7 +173,7 @@ async function send(q: FullQuote) {
       where,
       data: {
         status: "SENT",
-        sentAt: new Date(),
+clientId:client.id, sentAt: new Date(),
         emailId: response.data.id,
         sendingAt: null,
       },
@@ -177,25 +182,13 @@ async function send(q: FullQuote) {
     await prisma.quote.updateMany({ where, data: { sendingAt: null } });
     return "Send could not be confirmed. Check Resend before retrying.";
   }
+  if(!client.verifiedAt)await invite(client)
 }
 
 async function convert(q: FullQuote) {
-  const passwordHash = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.user.findUnique({ where: { email: q.email } });
-    if (existing && (existing.role !== "CLIENT" || !existing.isActive))
-      return "This address belongs to a disabled or staff account. Check the client email.";
-    const client =
-      existing ??
-      (await tx.user.create({
-        data: {
-          email: q.email,
-          name: q.contact,
-          phone: q.phone || null,
-          role: "CLIENT",
-          passwordHash,
-        },
-      }));
+  const client=await clientAccount(q.email,q.contact,q.phone)
+  if(!client || (q.clientId && q.clientId!==client.id))return "Check the active client email."
+  const invoices=await prisma.$transaction(async (tx) => {
     const plan = q.planId
       ? await tx.plan.findUnique({
           where: { id: q.planId },
@@ -235,7 +228,10 @@ async function convert(q: FullQuote) {
         where: { id: q.leadId },
         data: { status: "WON" },
       });
+  return tx.invoice.findMany({where:{projectId:project.id}})
   }, transaction);
+  if(!client.verifiedAt&&!q.sentAt)await invite(client)
+  for(const invoice of invoices)await invoiceMail(invoice,client.email)
 }
 
 export async function quoteAction(payload: unknown) {
@@ -267,7 +263,7 @@ export async function quoteAction(payload: unknown) {
       if (error) return { error };
     } else {
       const now = new Date();
-      await prisma.quote.update({
+      const updated=await prisma.quote.update({
         where: {
           id,
           status: { in: ["DRAFT", "SENT"] },
@@ -280,6 +276,7 @@ export async function quoteAction(payload: unknown) {
           decidedAt: now,
         },
       });
+    if(op==="accept")await acceptedMail(updated)
     }
     refresh();
     return { success: true };

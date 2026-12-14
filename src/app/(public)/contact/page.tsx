@@ -43,25 +43,38 @@ export default async function ContactPage({
     "";
   return (
     <div className="wrap grid items-start gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
-      <header className="space-y-6">
-        <h1 className="headline">Get a Free Quote</h1>
-        <p className="text-lg">
-          Tell us what you want to build. We’ll prepare a personalized quotation
-          with deliverables, infrastructure costs and delivery milestones.
-        </p>
-        <div className="flex flex-col items-start border-t-2 border-ink pt-4 font-semibold">
-          <a className="py-3 underline" href={"mailto:" + data.email}>
+      <aside className="space-y-6 rounded-card border border-border-dark bg-ink-950 p-6 text-white shadow-lg sm:p-8">
+        <div>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-coral-500">
+            CONTACT &amp; QUOTE
+          </p>
+          <h1 className="mt-2 font-heading text-3xl font-bold text-white sm:text-4xl">
+            Get a Free Quote
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-white/75">
+            Tell us what you want to build. We&apos;ll prepare a personalized quotation
+            with deliverables, infrastructure costs, and delivery milestones.
+          </p>
+        </div>
+        <div className="flex flex-col items-start space-y-2 border-t border-border-dark pt-4 font-mono text-xs sm:text-sm">
+          <a className="py-2 text-coral-500 hover:underline" href={"mailto:" + data.email}>
             {data.email}
           </a>
+          <a className="py-2 text-white/85 hover:text-coral-500 hover:underline" href="mailto:support@webspark360.com">
+            support@webspark360.com
+          </a>
+          <a className="py-2 text-white/85 hover:text-coral-500 hover:underline" href="mailto:tech@webspark360.com">
+            tech@webspark360.com
+          </a>
           <a
-            className="py-3 underline"
+            className="py-2 text-white/85 hover:text-coral-500 hover:underline"
             href={"tel:" + data.phone.replace(/[^+0-9]/g, "")}
           >
             {data.phone}
           </a>
-          <p className="py-3">{data.address}</p>
+          <p className="pt-2 text-white/60">{data.address}</p>
         </div>
-      </header>
+      </aside>
       <ContactForm
         key={service + ":" + selected?.slug}
         services={services.map((s) => s.title)}
