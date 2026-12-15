@@ -512,14 +512,14 @@ export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
           >
             {/* Top visual banner — expands upward on hover/active */}
             <div
-              className={`relative w-full overflow-hidden rounded-[16px] border border-border/70 bg-bg-soft transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`relative w-full overflow-hidden rounded-[16px] border border-border/70 bg-bg-soft transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isActive ? "h-52 lg:h-60" : "h-40 lg:h-44"
               }`}
             >
               <img
                 src={imgSrc}
                 alt={`${plan.name} plan visual`}
-                className={`h-full w-full object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive ? "scale-105" : "scale-100"
                 }`}
               />
@@ -532,7 +532,7 @@ export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
 
             {/* Overlapping white card with clear plan details */}
             <div
-              className={`relative z-10 mx-2.5 -mt-10 flex flex-1 flex-col rounded-[16px] border bg-bg p-5 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`relative z-10 mx-2.5 -mt-10 flex flex-1 flex-col rounded-[16px] border bg-bg p-5 transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isActive
                   ? "border-accent/40 shadow-lg"
                   : "border-border shadow-md"
@@ -569,7 +569,7 @@ export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
 
               {/* Revealed Learn More / Get this plan link */}
               <div
-                className={`overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`overflow-hidden transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
                     ? "mt-4 max-h-10 opacity-100"
                     : "mt-4 max-h-10 opacity-100 lg:mt-0 lg:max-h-0 lg:opacity-0"
