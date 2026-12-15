@@ -3,6 +3,8 @@ import { Campaign } from "@/components/forms/Campaign";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { FloatingSocials } from "@/components/layout/FloatingSocials";
+import { LeadPopup } from "@/components/layout/LeadPopup";
 import { publicLayoutData } from "@/lib/public-settings";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,8 @@ export default async function PublicLayout({
       </main>
       <Footer settings={settings} services={services} />
       <WhatsAppButton number={settings.whatsapp} />
+      <FloatingSocials />
+      <LeadPopup />
     </div>
   );
 }

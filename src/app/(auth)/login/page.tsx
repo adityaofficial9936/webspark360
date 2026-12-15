@@ -92,7 +92,7 @@ export default function LoginPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-electric text-white hover:bg-electric/90"
+            className="w-full"
           >
             {isSubmitting ? "Signing in..." : "Sign In"}
           </Button>
