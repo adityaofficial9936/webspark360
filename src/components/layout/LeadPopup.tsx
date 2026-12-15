@@ -37,7 +37,7 @@ export function LeadPopup() {
         >
           <X className="h-4 w-4" />
         </button>
-        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
           GET IN TOUCH
         </p>
         <h2 className="mt-2 font-heading text-2xl font-bold text-text">

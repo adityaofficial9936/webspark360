@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const SLIDES = [
   {
@@ -91,8 +90,10 @@ function SlideContent({
   return (
     <div className="grid w-full items-center gap-10 lg:grid-cols-12">
       <div className="lg:col-span-7">
-        <Badge variant="dark">{slide.badge}</Badge>
-        <HeadingTag className="mt-4 max-w-[18ch] headline text-white">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
+          {slide.badge}
+        </p>
+        <HeadingTag className="mt-3 max-w-[18ch] headline text-white">
           {slide.title}
         </HeadingTag>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">

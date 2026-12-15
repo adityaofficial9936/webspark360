@@ -18,9 +18,8 @@ export function SectionHeading({
   return (
     <div className="max-w-2xl text-left">
       {eyebrow && (
-        <p className={`inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] ${eyebrowColor}`}>
-          <span aria-hidden="true" className="h-[2px] w-5 bg-accent" />
-          <span>{eyebrow.replace(/^\/\/\s*/, "")}</span>
+        <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${eyebrowColor}`}>
+          {eyebrow.replace(/^\/\/\s*/, "")}
         </p>
       )}
       <h2 className={`mt-3 section-title ${titleColor}`}>{title}</h2>
