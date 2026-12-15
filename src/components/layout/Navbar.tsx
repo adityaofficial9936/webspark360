@@ -76,7 +76,15 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
   void services;
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function handleEnter(key: MenuKey) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -99,9 +107,20 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 h-[72px] border-b border-border bg-bg/95 backdrop-blur">
+    <header
+      className={`sticky top-0 z-50 h-[72px] transition-colors duration-150 ${
+        scrolled
+          ? "border-b border-border bg-bg/95 text-text backdrop-blur"
+          : "border-b border-white/15 bg-accent text-white"
+      }`}
+    >
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 font-heading text-xl font-bold text-text">
+        <Link
+          href="/"
+          className={`flex items-center gap-2.5 font-heading text-xl font-bold ${
+            scrolled ? "text-text" : "text-white"
+          }`}
+        >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-bg p-1.5 shadow-sm">
             <Image
               src="/logo/webspark360-logo.png"
@@ -131,10 +150,16 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
                   aria-expanded={isOpen}
                   onClick={() => setOpenMenu(isOpen ? null : key)}
                   onFocus={() => handleEnter(key)}
-                  className="flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium text-text hover:text-accent"
+                  className={`flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium ${
+                    scrolled ? "text-text hover:text-accent" : "text-white/90 hover:text-white"
+                  }`}
                 >
                   {key}
-                  <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180 text-accent" : ""}`} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${
+                      isOpen ? (scrolled ? "rotate-180 text-accent" : "rotate-180 text-white") : ""
+                    }`}
+                  />
                 </button>
 
                 {isOpen && key === "Services" && (
@@ -189,7 +214,7 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Button asChild size="default">
+          <Button asChild size="default" variant={scrolled ? "default" : "secondary"}>
             <Link href="/contact">Contact Us</Link>
           </Button>
         </div>
@@ -197,7 +222,7 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
         <Button
           className="lg:hidden"
           size="icon"
-          variant="secondary"
+          variant={scrolled ? "secondary" : "ghost-on-dark"}
           aria-label="Open navigation"
           onClick={() => setMobileOpen(true)}
         >
