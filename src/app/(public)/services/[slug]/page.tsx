@@ -68,9 +68,6 @@ export default async function ServiceDetailPage({
       />
       <GridBackground theme="light" className="border-b-2 border-ink">
         <header className="wrap space-y-6 py-16">
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-coral-dark">
-            {"// SERVICE"}
-          </p>
           <h1 className="headline text-ink">{service.title}</h1>
           <p className="max-w-2xl text-lg text-ink/85">{service.shortDescription}</p>
           <div className="flex flex-wrap items-center gap-5">

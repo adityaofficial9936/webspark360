@@ -29,7 +29,6 @@ export function meta(title: string, description: string) {
 export function Intro({
   title,
   description,
-  eyebrow = "WEBSPARK360",
 }: {
   title: string;
   description?: string;
@@ -38,10 +37,7 @@ export function Intro({
   return (
     <GridBackground theme="light" className="border-b border-border">
       <header className="wrap py-10 sm:py-12">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-coral-dark">
-          {"// " + eyebrow}
-        </p>
-        <h1 className="mt-2 headline text-ink">{title}</h1>
+        <h1 className="headline text-ink">{title}</h1>
         {description && <p className="mt-4 max-w-2xl text-lg text-ink/85">{description}</p>}
       </header>
     </GridBackground>
