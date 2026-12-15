@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { type Catalog, money } from "@/lib/catalog";
+import type { Catalog } from "@/lib/catalog";
+import { money } from "@/lib/plan-utils";
 import { PlanCarousel } from "@/components/sections/PricingCards";
 
 export function PricingTabs({

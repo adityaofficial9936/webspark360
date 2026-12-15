@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Clock, Shield, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type Catalog, delivery, mailbox, money } from "@/lib/catalog";
+import type { Catalog } from "@/lib/catalog";
+import { delivery, mailbox, money } from "@/lib/plan-utils";
 
 function ScopeMeter({ level, dark }: { level: number; dark: boolean }) {
   return (
