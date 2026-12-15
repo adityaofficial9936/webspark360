@@ -31,3 +31,8 @@ Enterprise-tech clarity (Stripe / Linear / Vercel caliber) with WebSpark360's wa
 - **Cards:** Equal-height compact cards (`~540–580px` desktop), single hairline divider above the concise 6-bullet checklist, 3 equal `64px` spec tiles (`DAYS`, `DAYS SUPPORT`, `REVISIONS`), and a pinned primary CTA.
 - **Single Active Focus:** Only one plan is active at a time (`activeIndex`, defaulting to `Professional`), receiving the `--primary` glow, radial halo, `scale(1.03)`, and a `2px` top progress bar (`3500ms`). Inactive cards dim (`opacity: 0.75`, `scale(0.97)`).
 - **Auto-advance & Controls:** Advances every `3.5s` on desktop/tablet, pauses on hover/focus/hidden tab/out-of-viewport (resumes `1.2s` after pointer leave), supports Left/Right arrow keys and the segmented plan tabs below, and disables auto-advance on `<768px` (82% width scroll-snap carousel) and `prefers-reduced-motion`.
+
+## Hero Slider (`Hero`)
+- **Transition:** Infinite `5.5s` horizontal slide transition with no prev/next arrow buttons; first slide renders visible at SSR with a fixed `min-height`.
+- **Progress Indicators:** Thin segment bars below the hero content fill left-to-right over `5.5s` (`--primary` fill).
+- **Pause & Reduced Motion:** Pauses on hover, keyboard focus, and hidden browser tab (`visibilitychange`), resuming `1s` after pointer leave. Under `prefers-reduced-motion`, switches to an `8s` opacity crossfade.

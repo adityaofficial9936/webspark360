@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -77,104 +77,226 @@ const SLIDES = [
   },
 ];
 
+const SLIDE_INTERVAL_MS = 5500;
+const REDUCED_INTERVAL_MS = 8000;
+
+function SlideContent({
+  slide,
+  isFirst,
+}: {
+  slide: (typeof SLIDES)[number];
+  isFirst: boolean;
+}) {
+  const HeadingTag = isFirst ? "h1" : "h2";
+  return (
+    <div className="grid w-full items-center gap-10 lg:grid-cols-12">
+      <div className="lg:col-span-7">
+        <Badge variant="dark">{slide.badge}</Badge>
+        <HeadingTag className="mt-4 max-w-[18ch] headline text-white">
+          {slide.title}
+        </HeadingTag>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+          {slide.subtitle}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-4">
+          <Button asChild size="lg">
+            <Link href={slide.ctaHref}>
+              {slide.ctaText}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          <Button variant="ghost-on-dark" size="lg" asChild>
+            <Link href={slide.secondaryHref}>{slide.secondaryText}</Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Right Slide Visual Card */}
+      <div className="lg:col-span-5">
+        <div className="rounded-card border border-white/15 bg-white/5 p-6 shadow-lg backdrop-blur">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+            {slide.cardTitle}
+          </p>
+          <ul className="mt-4 space-y-3">
+            {slide.cardItems.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-sm text-white/90">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Hero() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [enableTransition, setEnableTransition] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || paused) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
+  useEffect(() => {
+    const onVis = () => setIsTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const isPaused = isHovered || isFocused || !isTabVisible;
+  const activeSlideIndex = trackIndex % SLIDES.length;
+  const intervalMs = reducedMotion ? REDUCED_INTERVAL_MS : SLIDE_INTERVAL_MS;
+
+  useEffect(() => {
+    if (isPaused) return;
     const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 5000);
+      if (reducedMotion) {
+        setTrackIndex((prev) => (prev + 1) % SLIDES.length);
+      } else {
+        setEnableTransition(true);
+        setTrackIndex((prev) => prev + 1);
+      }
+    }, intervalMs);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [isPaused, reducedMotion, intervalMs]);
 
-  const slide = SLIDES[index];
+  function handleTransitionEnd() {
+    if (!reducedMotion && trackIndex >= SLIDES.length) {
+      setEnableTransition(false);
+      setTrackIndex(0);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setEnableTransition(true);
+        });
+      });
+    }
+  }
+
+  function handlePointerEnter() {
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+    setIsHovered(true);
+  }
+
+  function handlePointerLeave() {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsHovered(false);
+    }, 1000);
+  }
+
+  function goToSlide(idx: number) {
+    setEnableTransition(true);
+    setTrackIndex(idx);
+  }
+
+  const extendedSlides = [...SLIDES, SLIDES[0]];
 
   return (
     <section
+      aria-roledescription="carousel"
+      aria-label="WebSpark360 highlights"
       className="border-b border-border bg-footer-bg py-12 text-white lg:py-16"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={handlePointerEnter}
+      onMouseLeave={handlePointerLeave}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsFocused(false);
+        }
+      }}
     >
       <div className="wrap">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <Badge variant="dark">{slide.badge}</Badge>
-            <h1 className="mt-4 max-w-[18ch] headline text-white">
-              {slide.title}
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              {slide.subtitle}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-4">
-              <Button asChild size="lg">
-                <Link href={slide.ctaHref}>
-                  {slide.ctaText}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button variant="ghost-on-dark" size="lg" asChild>
-                <Link href={slide.secondaryHref}>{slide.secondaryText}</Link>
-              </Button>
+        {reducedMotion ? (
+          <div className="relative min-h-[420px] lg:min-h-[380px]">
+            {SLIDES.map((s, idx) => (
+              <div
+                key={s.badge}
+                aria-hidden={activeSlideIndex !== idx}
+                className={`transition-opacity duration-500 ${
+                  activeSlideIndex === idx
+                    ? "relative z-10 opacity-100"
+                    : "pointer-events-none absolute inset-0 z-0 opacity-0"
+                }`}
+              >
+                <SlideContent slide={s} isFirst={idx === 0} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="overflow-hidden">
+            <div
+              onTransitionEnd={handleTransitionEnd}
+              className={`flex min-h-[420px] items-center lg:min-h-[380px] ${
+                enableTransition ? "transition-transform duration-500 ease-out" : ""
+              }`}
+              style={{ transform: `translateX(-${trackIndex * 100}%)` }}
+            >
+              {extendedSlides.map((s, idx) => (
+                <div
+                  key={`${s.badge}-${idx}`}
+                  aria-hidden={idx !== trackIndex}
+                  className="w-full shrink-0"
+                >
+                  <SlideContent slide={s} isFirst={idx === 0} />
+                </div>
+              ))}
             </div>
           </div>
+        )}
 
-          {/* Right Slide Visual Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-card border border-white/15 bg-white/5 p-6 shadow-lg backdrop-blur">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                {slide.cardTitle}
-              </p>
-              <ul className="mt-4 space-y-3">
-                {slide.cardItems.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-white/90">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Carousel Controls & Pagination Dots */}
-        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-5">
-          <div className="flex items-center gap-2">
-            {SLIDES.map((s, i) => (
+        {/* Thin Progress Segment Indicators */}
+        <div
+          role="tablist"
+          aria-label="Hero slides"
+          className="mt-10 flex items-center gap-3 border-t border-white/10 pt-5"
+        >
+          {SLIDES.map((s, i) => {
+            const isCurrent = i === activeSlideIndex;
+            const isCompleted = i < activeSlideIndex;
+            return (
               <button
                 key={s.badge}
                 type="button"
-                aria-label={`Go to slide ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2.5 rounded-full transition-all ${
-                  i === index ? "w-8 bg-accent" : "w-2.5 bg-white/30 hover:bg-white/60"
-                }`}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-btn border border-white/20 text-white hover:bg-white/10"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-btn border border-white/20 text-white hover:bg-white/10"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+                role="tab"
+                aria-selected={isCurrent}
+                aria-label={`Slide ${i + 1}: ${s.badge}`}
+                onClick={() => goToSlide(i)}
+                className="group flex h-6 items-center focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="relative block h-1 w-12 overflow-hidden rounded-full bg-white/20 sm:w-16">
+                  {isCompleted && (
+                    <span className="absolute inset-0 bg-white/45" />
+                  )}
+                  {isCurrent && (
+                    <span
+                      key={`hero-seg-${activeSlideIndex}-${isPaused ? "p" : "r"}-${reducedMotion ? "rm" : "full"}`}
+                      className="absolute inset-0 origin-left bg-primary"
+                      style={
+                        isPaused
+                          ? { transform: "scaleX(1)" }
+                          : { animation: `planProgress ${intervalMs}ms linear forwards` }
+                      }
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
