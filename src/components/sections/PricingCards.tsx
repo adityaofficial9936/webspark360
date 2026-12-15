@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, Shield, RotateCcw } from "lucide-react";
+import { Check, Clock, Shield, RotateCcw, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
@@ -481,6 +481,116 @@ export function PlanStage({
   );
 }
 
+const PLAN_IMAGES: Record<string, string> = {
+  starter: "/images/plans/starter.jpg",
+  professional: "/images/plans/professional.svg",
+  premium: "/images/plans/premium.svg",
+  elite: "/images/plans/elite.jpg",
+};
+
+export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
+  const defaultSlug = plans.find((p) => p.isPopular)?.slug ?? plans[0]?.slug ?? null;
+  const [activeSlug, setActiveSlug] = useState<string | null>(defaultSlug);
+
+  return (
+    <div
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:min-h-[540px] lg:grid-cols-4 lg:items-end"
+      onMouseLeave={() => setActiveSlug(defaultSlug)}
+    >
+      {plans.map((plan) => {
+        const isActive = activeSlug === plan.slug;
+        const imgSrc = PLAN_IMAGES[plan.slug] ?? "/images/plans/professional.svg";
+        const bullets = (CONCISE_FEATURES[plan.slug] ?? plan.features).slice(0, 5);
+        const deliveryShort = `${plan.deliveryMin}-${plan.deliveryMax}${plan.deliveryOpenEnded ? "+" : ""}d`;
+
+        return (
+          <div
+            key={plan.id}
+            onMouseEnter={() => setActiveSlug(plan.slug)}
+            onFocusCapture={() => setActiveSlug(plan.slug)}
+            className="group flex flex-col"
+          >
+            {/* Top visual banner — expands upward on hover/active */}
+            <div
+              className={`relative w-full overflow-hidden rounded-[16px] border border-border/70 bg-bg-soft transition-all duration-300 ease-out ${
+                isActive ? "h-52 lg:h-60" : "h-40 lg:h-44"
+              }`}
+            >
+              <img
+                src={imgSrc}
+                alt={`${plan.name} plan visual`}
+                className={`h-full w-full object-cover transition-transform duration-500 ease-out ${
+                  isActive ? "scale-105" : "scale-100"
+                }`}
+              />
+              {plan.isPopular && (
+                <span className="absolute left-3 top-3 rounded-full bg-footer-bg/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
+                  MOST POPULAR
+                </span>
+              )}
+            </div>
+
+            {/* Overlapping white card with clear plan details */}
+            <div
+              className={`relative z-10 mx-2.5 -mt-10 flex flex-1 flex-col rounded-[16px] border bg-bg p-5 transition-all duration-300 ease-out ${
+                isActive
+                  ? "border-accent/40 shadow-lg"
+                  : "border-border shadow-md"
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-heading text-xl font-bold text-text">{plan.name}</h3>
+                <span className="rounded bg-bg-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                  {plan.isStartingFrom ? "STARTING" : "ONE-TIME"}
+                </span>
+              </div>
+
+              <p className="mt-1.5 font-heading text-2xl font-bold tabular-nums text-accent">
+                {money(plan.price)}
+                {plan.isStartingFrom ? "+" : ""}
+              </p>
+
+              <p className="mt-1.5 text-sm text-muted">{plan.bestFor}</p>
+
+              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px] text-muted">
+                <span className="rounded bg-bg-soft px-2 py-0.5">{deliveryShort} delivery</span>
+                <span className="rounded bg-bg-soft px-2 py-0.5">{plan.supportDays}d support</span>
+                <span className="rounded bg-bg-soft px-2 py-0.5">{plan.revisionRounds}x rev</span>
+              </div>
+
+              <ul className="mt-3.5 space-y-1.5 border-t border-border pt-3 text-xs leading-relaxed text-text">
+                {bullets.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Revealed Learn More / Get this plan link */}
+              <div
+                className={`overflow-hidden transition-all duration-300 ease-out ${
+                  isActive
+                    ? "mt-4 max-h-10 opacity-100"
+                    : "mt-4 max-h-10 opacity-100 lg:mt-0 lg:max-h-0 lg:opacity-0"
+                }`}
+              >
+                <Link
+                  href={`/contact?plan=${encodeURIComponent(plan.slug)}`}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                >
+                  Get this plan
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function PlanCarousel({
   plans,
   highlightedSlug,
@@ -492,5 +602,5 @@ export function PlanCarousel({
 }
 
 export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
-  return <PlanStage plans={plans} />;
+  return <PlanShowcase plans={plans} />;
 }

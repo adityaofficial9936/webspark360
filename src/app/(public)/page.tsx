@@ -10,6 +10,7 @@ import {
   Factory,
   Compass,
   Stethoscope,
+  ArrowUpRight,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
@@ -210,18 +211,24 @@ export default async function HomePage() {
       {/* 9. Plans preview */}
       {!!plans.length && (
         <section className="wrap block-space">
-          <SectionHeading
-            eyebrow="PLANS"
-            title="Transparent website plans"
-            description="One-time packages with clear deliverables, timelines, and post-launch support."
-          />
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="font-heading text-3xl font-bold tracking-tight text-text sm:text-4xl">
+              Transparent <span className="text-accent">Website Plans</span>
+            </h2>
+            <p className="mt-3 text-base text-muted">
+              One-time packages with clear deliverables, timelines, and post-launch support.
+            </p>
+            <div className="mt-5">
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-btn bg-footer-bg px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-footer-bg/90"
+              >
+                Compare All Plans
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
           <PricingCards plans={plans} />
-          <Link
-            className="inline-block text-sm font-semibold text-accent hover:underline"
-            href="/pricing"
-          >
-            Compare all features →
-          </Link>
         </section>
       )}
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg-pro" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF4FF"/>
+      <stop offset="50%" stop-color="#DCE8FF"/>
+      <stop offset="100%" stop-color="#C7D8FE"/>
+    </linearGradient>
+    <linearGradient id="wave-1" x1="0" y1="100" x2="800" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B67B2" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="wave-2" x1="800" y1="50" x2="0" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#93C5FD" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1E40AF" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="wave-3" x1="100" y1="0" x2="700" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-pro)"/>
+  <path d="M-40 340 C 140 160, 310 430, 520 250 C 660 130, 740 200, 840 120 L 840 520 L -40 520 Z" fill="url(#wave-1)"/>
+  <path d="M-40 260 C 160 390, 360 120, 560 280 C 690 380, 760 220, 840 250 L 840 520 L -40 520 Z" fill="url(#wave-2)"/>
+  <path d="M-40 190 C 180 60, 390 320, 610 150 C 710 70, 780 140, 840 90" stroke="url(#wave-3)" stroke-width="28" stroke-linecap="round" fill="none"/>
+  <path d="M-40 225 C 180 95, 390 355, 610 185 C 710 105, 780 175, 840 125" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M-40 260 C 180 130, 390 390, 610 220 C 710 140, 780 210, 840 160" stroke="#DBEAFE" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g fill="#FFFFFF" fill-opacity="0.7">
+    <circle cx="180" cy="180" r="2.5"/><circle cx="220" cy="165" r="1.8"/><circle cx="265" cy="195" r="2.2"/>
+    <circle cx="340" cy="240" r="2.8"/><circle cx="385" cy="255" r="1.6"/><circle cx="430" cy="230" r="2.4"/>
+    <circle cx="510" cy="175" r="2.5"/><circle cx="560" cy="155" r="2"/><circle cx="620" cy="140" r="3"/>
+    <circle cx="680" cy="125" r="1.8"/><circle cx="480" cy="295" r="2.2"/><circle cx="535" cy="315" r="1.7"/>
+  </g>
+</svg>
