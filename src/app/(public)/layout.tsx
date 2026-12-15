@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { FloatingSocials } from "@/components/layout/FloatingSocials";
 import { LeadPopup } from "@/components/layout/LeadPopup";
+import { CookieConsent } from "@/components/layout/CookieConsent";
 import { publicLayoutData } from "@/lib/public-settings";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function PublicLayout({
       <WhatsAppButton number={settings.whatsapp} />
       <FloatingSocials />
       <LeadPopup />
+      <CookieConsent />
     </div>
   );
 }
