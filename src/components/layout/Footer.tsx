@@ -21,8 +21,9 @@ export function Footer({
       <section className="border-t border-border bg-bg-soft py-16 lg:py-20">
         <div className="wrap grid items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-5">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-              GET IN TOUCH
+            <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+              <span aria-hidden="true" className="h-[2px] w-5 bg-accent" />
+              <span>GET IN TOUCH</span>
             </p>
             <h2 className="section-title text-text">
               Get in Touch with Our Experts

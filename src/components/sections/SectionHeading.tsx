@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-
 interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
@@ -15,13 +13,15 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const titleColor = theme === "dark" ? "text-white" : "text-text";
   const descColor = theme === "dark" ? "text-white/75" : "text-muted";
+  const eyebrowColor = theme === "dark" ? "text-white/80" : "text-accent";
 
   return (
     <div className="max-w-2xl text-left">
       {eyebrow && (
-        <Badge variant={theme === "dark" ? "dark" : "default"}>
-          {eyebrow.replace(/^\/\/\s*/, "")}
-        </Badge>
+        <p className={`inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] ${eyebrowColor}`}>
+          <span aria-hidden="true" className="h-[2px] w-5 bg-accent" />
+          <span>{eyebrow.replace(/^\/\/\s*/, "")}</span>
+        </p>
       )}
       <h2 className={`mt-3 section-title ${titleColor}`}>{title}</h2>
       {description && (

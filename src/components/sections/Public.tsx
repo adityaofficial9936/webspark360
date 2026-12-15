@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { SectionHeading } from "@/components/sections/SectionHeading";
 import {
   ArrowUpRight,
   Code2,
@@ -54,13 +55,7 @@ const STEPS = [
 export async function Process() {
   return (
     <section className="wrap block-space">
-      <div className="max-w-2xl text-left">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-coral-500/10 px-3 py-1 font-mono text-xs font-medium uppercase tracking-[0.08em] text-coral-700">
-          <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-          PROCESS
-        </span>
-        <h2 className="mt-4 section-title text-ink-950">From idea to production</h2>
-      </div>
+      <SectionHeading eyebrow="PROCESS" title="From idea to production" />
       <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div
           aria-hidden="true"
@@ -68,10 +63,10 @@ export async function Process() {
         />
         {STEPS.map((step) => (
           <li key={step.num} className="relative z-10 flex flex-col">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface font-mono text-xs font-semibold text-coral-700 shadow-sm">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg font-mono text-xs font-semibold text-accent shadow-sm">
               {step.num}
             </div>
-            <h3 className="mt-4 font-heading text-[22px] font-bold text-ink-950">
+            <h3 className="mt-4 font-heading text-[22px] font-bold text-text">
               {step.title}
             </h3>
             <p className="mt-1.5 text-sm text-muted">{step.body}</p>
