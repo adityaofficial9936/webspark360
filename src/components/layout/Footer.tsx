@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { FooterContactForm } from "@/components/forms/FooterContactForm";
 import type { ServiceLink } from "./Navbar";
@@ -67,16 +66,7 @@ export function Footer({
         <div className="wrap py-12 text-sm">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <Link href="/" className="gap-2.5 font-heading text-xl font-bold text-white">
-                <span className="inline-flex rounded-lg bg-white p-1">
-                  <Image
-                    src="/logo/webspark360-logo.png"
-                    alt="WebSpark360 logo"
-                    width={30}
-                    height={30}
-                    className="rounded"
-                  />
-                </span>
+              <Link href="/" className="font-heading text-xl font-bold tracking-tight text-white">
                 WebSpark360
               </Link>
               <p className="mt-3 text-xs leading-relaxed text-white/65">

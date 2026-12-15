@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   X,
@@ -117,20 +116,10 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
-          className={`flex items-center gap-2.5 font-heading text-xl font-bold ${
+          className={`flex items-center font-heading text-xl font-bold tracking-tight ${
             scrolled ? "text-text" : "text-white"
           }`}
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-bg p-1.5 shadow-sm">
-            <Image
-              src="/logo/webspark360-logo.png"
-              alt="WebSpark360 logo"
-              width={28}
-              height={28}
-              className="h-full w-full object-contain"
-              priority
-            />
-          </span>
           <span>WebSpark360</span>
         </Link>
 
