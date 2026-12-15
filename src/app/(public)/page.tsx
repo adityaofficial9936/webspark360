@@ -92,9 +92,13 @@ export default async function HomePage() {
         }}
       />
 
-      {/* 1. Hero */}
-      <Hero />
+      {/* 1. Hero (pinned while remaining page slides over it) */}
+      <div className="sticky top-[72px] z-0">
+        <Hero />
+      </div>
 
+      {/* Foreground sheet that slides up to cover the Hero */}
+      <div className="relative z-10 bg-bg shadow-[0_-20px_50px_rgba(11,18,32,0.22)]">
       {/* 2. Stats row */}
       <StatsRow projects={projectsNum} customers={customersNum} />
 
@@ -251,6 +255,7 @@ export default async function HomePage() {
 
       {/* 11. Final CTA */}
       <CTA />
+      </div>
     </>
   );
 }

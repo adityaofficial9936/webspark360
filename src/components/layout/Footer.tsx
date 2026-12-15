@@ -16,7 +16,7 @@ export function Footer({
   const address = settings.address || "Noida, Uttar Pradesh, India";
 
   return (
-    <footer id="site-footer">
+    <footer id="site-footer" className="relative z-10">
       {/* Part A: Get in Touch with Our Experts */}
       <section className="border-t border-border bg-bg-soft py-16 lg:py-20">
         <div className="wrap grid items-start gap-10 lg:grid-cols-12">
