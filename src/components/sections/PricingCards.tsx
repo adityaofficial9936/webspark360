@@ -2,10 +2,45 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, Shield, RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, Clock, Shield, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
-import { delivery, mailbox, money } from "@/lib/plan-utils";
+import { money } from "@/lib/plan-utils";
+
+const CONCISE_FEATURES: Record<string, string[]> = {
+  starter: [
+    "1 page, up to 7 sections",
+    "Responsive design",
+    "Enquiry form",
+    "WhatsApp and call links",
+    "Basic SEO",
+    "Mailbox setup: add-on",
+  ],
+  professional: [
+    "Up to 5 pages",
+    "Customized UI/UX",
+    "Product and service showcase",
+    "Image gallery and enquiry form",
+    "Technical SEO, Analytics, Search Console",
+    "Speed optimization, 1 mailbox",
+  ],
+  premium: [
+    "Up to 10 pages",
+    "Everything in Professional",
+    "Database and admin dashboard",
+    "CMS for products, services, blog",
+    "Enquiry dashboard, email alerts",
+    "Admin training, up to 3 mailboxes",
+  ],
+  elite: [
+    "Everything in Premium",
+    "Agreed CRM modules",
+    "Role-based login, salesperson accounts",
+    "Lead assignment and reporting",
+    "Payment integration, custom workflows",
+    "Up to 5 mailboxes",
+  ],
+};
 
 function ScopeMeter({ level, dark }: { level: number; dark: boolean }) {
   return (
@@ -15,7 +50,7 @@ function ScopeMeter({ level, dark }: { level: number; dark: boolean }) {
           key={bar}
           className={`h-2 w-3.5 rounded-sm ${
             bar <= level
-              ? "bg-accent"
+              ? "bg-primary"
               : dark
               ? "bg-white/20"
               : "bg-border"
@@ -29,132 +64,418 @@ function ScopeMeter({ level, dark }: { level: number; dark: boolean }) {
 export function PlanCard({
   plan,
   index,
-  highlighted = false,
+  isActive = false,
+  isPaused = false,
+  reducedMotion = false,
+  onActivate,
 }: {
   plan: Catalog["plans"][number];
   index: number;
-  highlighted?: boolean;
+  isActive?: boolean;
+  isPaused?: boolean;
+  reducedMotion?: boolean;
+  onActivate?: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const dark = plan.isPopular;
   const scopeLevel = Math.min(4, Math.max(1, index + 1));
 
-  const rawFeatures = plan.features.length
-    ? plan.features
-    : [plan.scope, `Mailbox: ${mailbox(plan.mailboxes)}`];
-  const visibleFeatures = expanded ? rawFeatures : rawFeatures.slice(0, 5);
-  const hasMore = rawFeatures.length > 5;
+  const features = (CONCISE_FEATURES[plan.slug] ?? plan.features).slice(0, 6);
+  const deliveryShort = `${plan.deliveryMin}-${plan.deliveryMax}${plan.deliveryOpenEnded ? "+" : ""}`;
+  const deliveryTitle = `${plan.deliveryMin} to ${plan.deliveryMax}${plan.deliveryOpenEnded ? "+" : ""} working days`;
+
+  const activeGlowStyle = isActive
+    ? {
+        boxShadow:
+          "0 0 0 1px color-mix(in srgb, var(--primary) 70%, transparent), 0 0 28px color-mix(in srgb, var(--primary) 35%, transparent), 0 24px 64px -24px color-mix(in srgb, var(--primary) 55%, transparent)",
+      }
+    : undefined;
 
   return (
     <div
-      className={`flex h-full flex-col rounded-card border p-6 transition-all duration-150 ${
-        dark
-          ? "border-white/15 bg-footer-bg text-white shadow-lg ring-2 ring-accent/30 lg:-translate-y-2"
-          : highlighted
-          ? "border-border bg-bg text-text shadow-md ring-2 ring-accent/40 hover:-translate-y-0.5"
-          : "border-border bg-bg text-text shadow-sm hover:-translate-y-0.5 hover:shadow-md"
-      }`}
+      onMouseEnter={onActivate}
+      onFocusCapture={onActivate}
+      className="relative flex h-full"
     >
-      {/* Top row: PLAN 0X + ScopeMeter */}
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${
-            dark ? "text-white/70" : "text-muted"
-          }`}
-        >
-          PLAN 0{index + 1}
-        </span>
-        <ScopeMeter level={scopeLevel} dark={dark} />
-      </div>
-
-      {/* Popular badge */}
-      <div className="mt-3 min-h-6">
-        {plan.isPopular && (
-          <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
-            MOST POPULAR
-          </span>
-        )}
-      </div>
-
-      {/* Name & Tagline */}
-      <h3 className={`mt-2 font-heading text-xl font-bold ${dark ? "text-white" : "text-text"}`}>
-        {plan.name}
-      </h3>
-      <p className={`mt-1 min-h-10 text-sm ${dark ? "text-white/75" : "text-muted"}`}>
-        {plan.bestFor}
-      </p>
-
-      {/* Price block with 1px hairline */}
-      <div className={`my-5 border-y py-4 ${dark ? "border-white/10" : "border-border"}`}>
-        <span
-          className={`inline-block rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${
-            dark ? "bg-white/10 text-white/85" : "bg-bg-soft text-muted"
-          }`}
-        >
-          {plan.isStartingFrom ? "STARTING FROM" : "ONE-TIME"}
-        </span>
-        <p className={`mt-2 font-heading text-3xl font-bold tabular-nums ${dark ? "text-white" : "text-text"}`}>
-          {money(plan.price)}
-          {plan.isStartingFrom ? "+" : ""}
-        </p>
-      </div>
-
-      {/* 3 Equal SpecTiles */}
-      <div className="grid grid-cols-3 gap-2">
-        {[
-          { icon: Clock, val: delivery(plan).replace(" working days", "d"), label: "DELIVERY" },
-          { icon: Shield, val: `${plan.supportDays}d`, label: "SUPPORT" },
-          { icon: RotateCcw, val: `${plan.revisionRounds}x`, label: "REVISIONS" },
-        ].map(({ icon: Icon, val, label }) => (
-          <div
-            key={label}
-            className={`rounded-btn border p-2.5 text-center ${
-              dark ? "border-white/10 bg-white/5" : "border-border bg-bg-soft"
-            }`}
-          >
-            <Icon className={`mx-auto h-3.5 w-3.5 ${dark ? "text-white/75" : "text-accent"}`} />
-            <p className={`mt-1 text-xs font-bold ${dark ? "text-white" : "text-text"}`}>{val}</p>
-            <p className={`font-mono text-[10px] uppercase ${dark ? "text-white/60" : "text-muted"}`}>
-              {label}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Checklist */}
-      <ul className="mt-5 space-y-2.5 text-sm">
-        {visibleFeatures.map((f) => (
-          <li key={f} className="flex items-start gap-2">
-            <Check className={`mt-0.5 h-4 w-4 shrink-0 ${dark ? "text-accent" : "text-accent"}`} />
-            <span className={dark ? "text-white/85" : "text-text"}>{f}</span>
-          </li>
-        ))}
-      </ul>
-
-      {hasMore && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-          className={`mt-3 text-left text-xs font-semibold underline focus-visible:outline-2 focus-visible:outline-accent ${
-            dark ? "text-white/80 hover:text-white" : "text-accent hover:text-accent-hover"
-          }`}
-        >
-          {expanded ? "Show fewer features" : `Show all ${rawFeatures.length} features`}
-        </button>
+      {/* Soft radial gradient halo behind active card */}
+      {isActive && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-3 -z-10 rounded-[24px] opacity-50 blur-[40px]"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 70%)",
+          }}
+        />
       )}
 
-      {/* Pinned CTA */}
-      <div className="mt-auto pt-6">
-        <Button
-          variant={dark ? "default" : "secondary"}
-          asChild
-          className="w-full"
+      <div
+        style={activeGlowStyle}
+        className={`relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-[16px] border p-6 transition-[transform,opacity,box-shadow] duration-300 ease-out ${
+          dark
+            ? "border-white/15 bg-footer-bg text-white"
+            : "border-border bg-bg text-text"
+        } ${
+          isActive
+            ? `${reducedMotion ? "" : "scale-[1.03]"} opacity-100 z-10`
+            : `${reducedMotion ? "" : "scale-[0.97]"} opacity-75 saturate-[0.85] shadow-sm`
+        }`}
+      >
+        {/* Top 2px animated progress accent line on active card */}
+        {isActive && (
+          <div
+            key={`bar-${plan.id}-${isPaused ? "paused" : "run"}`}
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[2px] origin-left bg-primary"
+            style={
+              reducedMotion || isPaused
+                ? { transform: "scaleX(1)" }
+                : { animation: "planProgress 3500ms linear forwards" }
+            }
+          />
+        )}
+
+        {/* 1. Row: PLAN 0X + ScopeMeter */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${
+                dark ? "text-white/70" : "text-muted"
+              }`}
+            >
+              PLAN 0{index + 1}
+            </span>
+            {plan.isPopular && (
+              <span className="inline-flex items-center rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+                MOST POPULAR
+              </span>
+            )}
+          </div>
+          <ScopeMeter level={scopeLevel} dark={dark} />
+        </div>
+
+        {/* 2. Plan name + one-line tagline */}
+        <div>
+          <h3 className={`font-heading text-xl font-bold ${dark ? "text-white" : "text-text"}`}>
+            {plan.name}
+          </h3>
+          <p
+            title={plan.bestFor}
+            className={`mt-1 truncate text-sm ${dark ? "text-white/75" : "text-muted"}`}
+          >
+            {plan.bestFor}
+          </p>
+        </div>
+
+        {/* 3. Price block */}
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <p
+            className={`whitespace-nowrap font-heading text-3xl font-bold tabular-nums ${
+              dark ? "text-white" : "text-text"
+            }`}
+          >
+            {money(plan.price)}
+            {plan.isStartingFrom ? "+" : ""}
+          </p>
+          <span
+            className={`inline-block rounded px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${
+              dark ? "bg-white/10 text-white/85" : "bg-bg-soft text-muted"
+            }`}
+          >
+            {plan.isStartingFrom ? "STARTING FROM" : "ONE-TIME"}
+          </span>
+        </div>
+
+        {/* 4. Three spec tiles in one row, height 64px */}
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            {
+              icon: Clock,
+              val: deliveryShort,
+              label: "DAYS",
+              title: deliveryTitle,
+            },
+            {
+              icon: Shield,
+              val: `${plan.supportDays}`,
+              label: "DAYS SUPPORT",
+              title: `${plan.supportDays} days of post-launch support`,
+            },
+            {
+              icon: RotateCcw,
+              val: `${plan.revisionRounds}x`,
+              label: "REVISIONS",
+              title: `${plan.revisionRounds} revision rounds included`,
+            },
+          ].map(({ icon: Icon, val, label, title }) => (
+            <div
+              key={label}
+              title={title}
+              aria-label={title}
+              className={`flex h-16 flex-col items-center justify-center rounded-btn border px-1.5 text-center ${
+                dark ? "border-white/10 bg-white/5" : "border-border bg-bg-soft"
+              }`}
+            >
+              <div className="flex items-center gap-1">
+                <Icon className={`h-3 w-3 shrink-0 ${dark ? "text-white/75" : "text-primary"}`} />
+                <span
+                  className={`whitespace-nowrap text-sm font-bold tabular-nums ${
+                    dark ? "text-white" : "text-text"
+                  }`}
+                >
+                  {val}
+                </span>
+              </div>
+              <span
+                className={`mt-1 whitespace-nowrap font-mono text-[9px] uppercase tracking-wide ${
+                  dark ? "text-white/65" : "text-muted"
+                }`}
+              >
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* 5. Checklist with single hairline divider above */}
+        <div className={`border-t pt-4 ${dark ? "border-white/10" : "border-border"}`}>
+          <ul className="space-y-2 text-[14px] leading-snug">
+            {features.map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span className={dark ? "text-white/90" : "text-text"}>{f}</span>
+              </li>
+            ))}
+          </ul>
+          {plan.slug === "elite" && (
+            <p className={`mt-2.5 text-xs ${dark ? "text-white/65" : "text-muted"}`}>
+              Advanced integrations are scope-based.
+            </p>
+          )}
+        </div>
+
+        {/* 6. Full-width primary-style CTA pinned at bottom */}
+        <div className="mt-auto pt-2">
+          <Button variant="default" asChild className="w-full">
+            <Link href={`/contact?plan=${encodeURIComponent(plan.slug)}`}>
+              Get this plan
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PlanStage({
+  plans,
+  highlightedSlug,
+}: {
+  plans: Catalog["plans"];
+  highlightedSlug?: string | null;
+}) {
+  const popularIdx = Math.max(
+    0,
+    plans.findIndex((p) => (highlightedSlug ? p.slug === highlightedSlug : p.isPopular))
+  );
+
+  const [activeIndex, setActiveIndex] = useState(popularIdx);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (highlightedSlug) {
+      const idx = plans.findIndex((p) => p.slug === highlightedSlug);
+      if (idx >= 0) setActiveIndex(idx);
+    }
+  }, [highlightedSlug, plans]);
+
+  useEffect(() => {
+    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqMobile = window.matchMedia("(max-width: 767px)");
+    const update = () => {
+      setReducedMotion(mqMotion.matches);
+      setIsMobile(mqMobile.matches);
+    };
+    update();
+    mqMotion.addEventListener("change", update);
+    mqMobile.addEventListener("change", update);
+    return () => {
+      mqMotion.removeEventListener("change", update);
+      mqMobile.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setIsTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Mobile scroll-snap active tracking
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !isMobile) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            const idx = children.indexOf(entry.target as HTMLElement);
+            if (idx >= 0) setActiveIndex(idx);
+          }
+        }
+      },
+      { root: track, threshold: 0.6 }
+    );
+    children.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, [isMobile, plans.length]);
+
+  // Initial mobile snap to popular plan
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !isMobile) return;
+    const child = track.children[popularIdx] as HTMLElement | undefined;
+    if (child) {
+      track.scrollTo({ left: child.offsetLeft - 24, behavior: "auto" });
+    }
+  }, [isMobile, popularIdx]);
+
+  const isPaused = isHovered || isFocused || !isVisible || !isTabVisible || isMobile || reducedMotion;
+
+  useEffect(() => {
+    if (isPaused || plans.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % plans.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isPaused, plans.length]);
+
+  function handlePointerEnter() {
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+    setIsHovered(true);
+  }
+
+  function handlePointerLeave() {
+    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = setTimeout(() => {
+      setIsHovered(false);
+    }, 1200);
+  }
+
+  function selectPlan(idx: number) {
+    const clamped = (idx + plans.length) % plans.length;
+    setActiveIndex(clamped);
+    if (isMobile && trackRef.current) {
+      const child = trackRef.current.children[clamped] as HTMLElement | undefined;
+      child?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      selectPlan(activeIndex + 1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectPlan(activeIndex - 1);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onMouseEnter={handlePointerEnter}
+        onMouseLeave={handlePointerLeave}
+        onFocusCapture={() => setIsFocused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsFocused(false);
+          }
+        }}
+        aria-roledescription="carousel"
+        aria-label="Website plans stage"
+        className="relative rounded-[24px] border border-border bg-bg-soft/70 p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        style={{
+          backgroundImage:
+            "radial-gradient(color-mix(in srgb, var(--border) 90%, transparent) 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+      >
+        <div
+          ref={trackRef}
+          className="flex snap-x snap-mandatory gap-5 overflow-x-auto py-3 md:grid md:grid-cols-2 md:items-stretch md:overflow-visible md:py-2 min-[1100px]:grid-cols-4"
         >
-          <Link href={`/contact?plan=${encodeURIComponent(plan.slug)}`}>
-            Get this plan
-          </Link>
-        </Button>
+          {plans.map((plan, idx) => (
+            <div
+              key={plan.id}
+              className="w-[82%] shrink-0 snap-center md:w-auto"
+            >
+              <PlanCard
+                plan={plan}
+                index={idx}
+                isActive={activeIndex === idx}
+                isPaused={isPaused}
+                reducedMotion={reducedMotion}
+                onActivate={() => setActiveIndex(idx)}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Segmented plan indicator */}
+      <div className="flex justify-center">
+        <div
+          role="tablist"
+          aria-label="Select a plan to highlight"
+          className="inline-flex flex-wrap justify-center gap-1 rounded-[12px] border border-border bg-bg-soft p-1"
+        >
+          {plans.map((p, idx) => {
+            const selected = activeIndex === idx;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => selectPlan(idx)}
+                className={`min-h-10 rounded-[8px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-primary ${
+                  selected
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-muted hover:text-text"
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -167,81 +488,9 @@ export function PlanCarousel({
   plans: Catalog["plans"];
   highlightedSlug?: string | null;
 }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const popularIdx = Math.max(0, plans.findIndex((p) => p.isPopular));
-  const [active, setActive] = useState(popularIdx);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el || window.innerWidth >= 768) return;
-    const child = el.children[popularIdx] as HTMLElement | undefined;
-    if (child) {
-      el.scrollTo({ left: child.offsetLeft - 16, behavior: "auto" });
-    }
-  }, [popularIdx]);
-
-  function scrollTo(idx: number) {
-    const clamped = Math.max(0, Math.min(plans.length - 1, idx));
-    setActive(clamped);
-    const child = trackRef.current?.children[clamped] as HTMLElement | undefined;
-    child?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-  }
-
-  return (
-    <div aria-roledescription="carousel" aria-label="Website plans" className="pt-2">
-      <div
-        ref={trackRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-2 md:items-stretch md:overflow-visible md:pb-0 xl:grid-cols-4"
-      >
-        {plans.map((plan, idx) => (
-          <div key={plan.id} className="w-[85%] shrink-0 snap-start md:w-auto">
-            <PlanCard
-              plan={plan}
-              index={idx}
-              highlighted={highlightedSlug === plan.slug}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Mobile carousel dots & arrows */}
-      <div className="mt-4 flex items-center justify-between md:hidden">
-        <div className="flex gap-1.5">
-          {plans.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-label={`View ${p.name}`}
-              onClick={() => scrollTo(i)}
-              className={`h-2 rounded-full transition-all ${
-                i === active ? "w-6 bg-accent" : "w-2 bg-border"
-              }`}
-            />
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            aria-label="Previous plan"
-            onClick={() => scrollTo(active - 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-btn border border-border bg-bg text-text"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next plan"
-            onClick={() => scrollTo(active + 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-btn border border-border bg-bg text-text"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return <PlanStage plans={plans} highlightedSlug={highlightedSlug} />;
 }
 
 export function PricingCards({ plans }: { plans: Catalog["plans"] }) {
-  return <PlanCarousel plans={plans} />;
+  return <PlanStage plans={plans} />;
 }
