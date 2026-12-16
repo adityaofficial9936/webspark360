@@ -30,18 +30,24 @@ export function meta(title: string, description: string) {
 export function Intro({
   title,
   description,
+  eyebrow,
 }: {
   title: string;
   description?: string;
   eyebrow?: string;
 }) {
   return (
-    <GridBackground theme="light" className="border-b border-border">
-      <header className="wrap py-10 sm:py-12">
-        <h1 className="headline text-ink">{title}</h1>
-        {description && <p className="mt-4 max-w-2xl text-lg text-ink/85">{description}</p>}
-      </header>
-    </GridBackground>
+    <header className="hairline-b bg-paper py-12 sm:py-16">
+      <div className="container-swiss">
+        {eyebrow && <span className="eyebrow mb-3 block">{eyebrow}</span>}
+        <h1 className="headline max-w-4xl text-ink">{title}</h1>
+        {description && (
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            {description}
+          </p>
+        )}
+      </div>
+    </header>
   );
 }
 

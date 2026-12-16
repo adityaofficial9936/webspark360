@@ -2,28 +2,44 @@
 @import "shadcn/tailwind.css";
 
 :root {
-  --bg: #FFFFFF;
-  --bg-soft: #F5F8FC;
-  --text: #0F172A;
-  --muted: #64748B;
-  --accent: #1B67B2;
-  --accent-hover: #14528F;
-  --footer-bg: #0B1220;
-  --border: #E2E8F0;
+  /* Swiss-Editorial & Playful Studio Tokens */
+  --paper: #FAF9F6;
+  --surface: #F3F1EC;
+  --pill: #F0EEE9;
+  --pill-hover: #E6E3DC;
+  --ink: #111111;
+  --muted: #78756E;
+  --hairline: #EAE7E0;
+  --accent: #FF4D2A;
+  --accent-hover: #E03D1D;
+
+  /* Compatibility aliases for Admin, Portal & existing components */
+  --bg: var(--paper);
+  --bg-soft: var(--surface);
+  --text: var(--ink);
+  --footer-bg: #111111;
+  --border: var(--hairline);
   --danger: #DC2626;
   --success: #16A34A;
 
-  --background: var(--bg);
-  --foreground: var(--text);
-  --primary: var(--accent);
-  --primary-foreground: #FFFFFF;
-  --secondary: var(--bg);
-  --secondary-foreground: var(--text);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--pill);
+  --secondary-foreground: var(--ink);
   --ring: var(--accent);
-  --radius: 10px;
+  --radius: 20px;
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-stone-pill: var(--pill);
+  --color-stone-hover: var(--pill-hover);
+  --color-ink: var(--ink);
+  --color-hairline: var(--hairline);
+
   --color-bg: var(--bg);
   --color-bg-soft: var(--bg-soft);
   --color-text: var(--text);
@@ -35,12 +51,11 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
 
-  /* Compatibility aliases during milestone rollout */
-  --color-ink-950: var(--text);
+  /* Legacy compatibility aliases */
+  --color-ink-950: var(--ink);
   --color-navy-900: var(--footer-bg);
-  --color-canvas: var(--bg);
-  --color-surface: var(--bg);
-  --color-subtle: var(--bg-soft);
+  --color-canvas: var(--paper);
+  --color-subtle: var(--surface);
   --color-coral-500: var(--accent);
   --color-coral-600: var(--accent-hover);
   --color-coral-700: var(--accent);
@@ -53,21 +68,35 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-ring: var(--ring);
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
+  --radius-btn: 9999px;
+  --radius-card: 24px;
+
+  --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.04);
+  --shadow-md: 0 10px 25px -5px rgba(17, 17, 17, 0.07), 0 4px 10px -6px rgba(17, 17, 17, 0.03);
+  --shadow-lg: 0 20px 40px -15px rgba(17, 17, 17, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #FAF9F6;
 }
 
 @layer base {
@@ -83,26 +112,204 @@ body {
 }
 
 @layer components {
+  .container-swiss,
   .wrap {
-    @apply mx-auto max-w-[1200px] px-5 sm:px-8;
+    @apply mx-auto max-w-[1180px] px-5 sm:px-6;
   }
+
   .block-space {
     @apply space-y-8 py-14 lg:py-20;
   }
+
+  .hairline-t {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .hairline-b {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .eyebrow {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
   .headline {
     font-family: var(--font-jakarta), system-ui, sans-serif;
-    font-size: clamp(36px, 4.5vw, 56px);
-    line-height: 1.1;
-    letter-spacing: -0.025em;
+    font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
     font-weight: 800;
   }
+
   .section-title {
     font-family: var(--font-jakarta), system-ui, sans-serif;
-    font-size: clamp(28px, 3vw, 40px);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 800;
   }
+
+  /* Signature Borderless Warm-Stone Pill */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background-color: var(--pill);
+    color: var(--ink);
+    border-radius: 9999px;
+    border: none;
+    font-weight: 500;
+    transition:
+      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.2s ease,
+      color 0.2s ease,
+      filter 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pill:hover {
+    background-color: var(--pill-hover);
+    transform: translateY(-2px);
+  }
+
+  .pill:active {
+    transform: scale(0.95);
+  }
+
+  .pill-ink {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .pill-ink:hover {
+    background-color: #262626;
+    color: var(--paper);
+  }
+
+  .pill-accent {
+    background-color: var(--accent);
+    color: #FAF9F6;
+  }
+
+  .pill-accent:hover {
+    background-color: var(--accent);
+    filter: brightness(0.95);
+    color: #FAF9F6;
+  }
+
+  /* Hero Kinetic Word Lift */
+  .hero-word {
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .hero-word:hover {
+    transform: translateY(-5px);
+  }
+
+  /* Inline Hero Interactive Toy Pills */
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    background-color: var(--pill);
+    color: var(--ink);
+    border-radius: 9999px;
+    padding: 0.08em 0.48em 0.12em;
+    margin: 0 0.06em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .hero-pill:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+
+  .hero-pill:active {
+    transform: scale(0.92);
+  }
+
+  /* Work Row Smooth Drawer */
+  .work-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .work-row.is-open .work-drawer {
+    grid-template-rows: 1fr;
+  }
+
+  .work-drawer-inner {
+    overflow: hidden;
+  }
+
+  /* Giant Footer Wordmark Letters */
+  .footer-char {
+    display: inline-block;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 0.2s ease;
+    will-change: transform;
+  }
+}
+
+/* Physics Sandbox Pills */
+.phys-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.phys-pill:active {
+  cursor: grabbing;
+}
+
+@keyframes zipFlash {
+  0% { transform: translateX(0) skewX(0deg); }
+  35% { transform: translateX(10px) skewX(-12deg); background-color: var(--accent); color: #FAF9F6; }
+  70% { transform: translateX(-4px) skewX(6deg); }
+  100% { transform: translateX(0) skewX(0deg); }
+}
+
+.animate-zip {
+  animation: zipFlash 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.55); opacity: 0.35; }
+}
+
+.pulse-ring {
+  animation: softPulse 2s ease-in-out infinite;
 }
 
 @keyframes marquee-slow {
@@ -121,15 +328,39 @@ body {
 }
 
 @keyframes planProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Custom Range Input */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--hairline);
+  height: 4px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  background: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

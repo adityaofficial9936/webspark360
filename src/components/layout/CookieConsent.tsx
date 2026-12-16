@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Cookie } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "webspark360_cookie_consent";
 
@@ -13,9 +11,7 @@ export function CookieConsent() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        setVisible(true);
-      }
+      if (!saved) setVisible(true);
     } catch {
       setVisible(true);
     }
@@ -38,44 +34,34 @@ export function CookieConsent() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 z-50 rounded-[16px] border border-border bg-bg p-5 shadow-lg sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-lg"
+      className="fixed right-4 bottom-4 left-4 z-50 rounded-[24px] bg-surface p-5 shadow-lg sm:right-auto sm:bottom-5 sm:left-5 sm:max-w-md"
     >
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-btn bg-accent/10 text-accent">
-          <Cookie className="h-4 w-4" />
-        </div>
-        <div className="space-y-3">
-          <p className="text-sm leading-relaxed text-text">
-            We use cookies to give you the best possible experience while you browse through our
-            website. By pursuing the use of our website you implicitly agree to the usage of
-            cookies on this site.{" "}
-            <Link
-              href="/privacy-policy"
-              className="font-semibold text-accent underline underline-offset-2 hover:text-accent-hover"
-            >
-              Learn more
-            </Link>
-          </p>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              className="min-h-10 px-4"
-              onClick={() => handleChoice("accepted")}
-            >
-              Accept All
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="min-h-10 px-4"
-              onClick={() => handleChoice("rejected")}
-            >
-              Reject
-            </Button>
-          </div>
+      <div className="space-y-3">
+        <span className="eyebrow block">COOKIES &amp; TELEMETRY</span>
+        <p className="text-xs leading-relaxed text-muted sm:text-sm">
+          We use essential cookies for a smooth experience.{" "}
+          <Link
+            href="/privacy-policy"
+            className="font-semibold text-ink underline underline-offset-2 hover:opacity-75"
+          >
+            Learn more
+          </Link>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="pill pill-ink px-4 py-2 text-xs font-semibold"
+            onClick={() => handleChoice("accepted")}
+          >
+            Accept
+          </button>
+          <button
+            type="button"
+            className="pill bg-paper px-4 py-2 text-xs font-medium"
+            onClick={() => handleChoice("rejected")}
+          >
+            Decline
+          </button>
         </div>
       </div>
     </div>

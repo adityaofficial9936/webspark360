@@ -21,10 +21,12 @@ export function generateMetadata() {
 }
 
 export default async function BlogPage() {
-  const items = await prisma.post.findMany({
-    where: { isPublished: true },
-    orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
-  });
+  const items = await prisma.post
+    .findMany({
+      where: { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
+    })
+    .catch(() => []);
 
   return (
     <>

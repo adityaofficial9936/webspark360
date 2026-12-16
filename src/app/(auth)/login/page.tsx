@@ -45,62 +45,86 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-coolgray px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-12">
+      <div className="w-full max-w-md rounded-[28px] bg-surface p-8">
         <div className="text-center">
-          <Link href="/" className="text-2xl font-bold text-navy">
-            WebSpark<span className="text-orange">360</span>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-[-0.04em] text-ink"
+          >
+            <span>WebSpark360</span>
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: "var(--accent)" }}
+            />
           </Link>
-          <h1 className="mt-4 text-xl font-semibold text-navy">Sign in to your account</h1>
-          <p className="mt-1 text-sm text-slate-600">Access your client portal or admin dashboard</p>
+          <span className="eyebrow mt-4 block">CLIENT PORTAL</span>
+          <h1 className="mt-1 font-heading text-2xl font-extrabold tracking-[-0.03em] text-ink">
+            Sign in to your account
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Access your client portal or admin dashboard
+          </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           {error && (
-            <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700 border border-red-200">
+            <div className="rounded-[18px] bg-paper p-3 text-sm font-medium text-danger">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Email</label>
+            <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+              Email
+            </label>
             <input
               type="email"
               {...register("email")}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-electric focus:outline-none"
+              className="mt-1.5 h-11 w-full rounded-full bg-paper px-4 text-sm text-ink placeholder:text-muted/70 focus:ring-2 focus:ring-ink/15 focus:outline-none"
               placeholder="you@example.com"
             />
-            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+            {errors.email && (
+              <p className="mt-1 text-xs text-danger">{errors.email.message}</p>
+            )}
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label className="block text-sm font-medium text-slate-700">Password</label>
-              <Link href="/forgot-password" className="text-xs text-electric hover:underline">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="font-mono text-[11px] text-muted underline underline-offset-4 hover:text-ink"
+              >
                 Forgot password?
               </Link>
             </div>
             <input
               type="password"
               {...register("password")}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-electric focus:outline-none"
+              className="mt-1.5 h-11 w-full rounded-full bg-paper px-4 text-sm text-ink placeholder:text-muted/70 focus:ring-2 focus:ring-ink/15 focus:outline-none"
               placeholder="••••••••"
             />
-            {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+            {errors.password && (
+              <p className="mt-1 text-xs text-danger">
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full"
-          >
+          <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? "Signing in..." : "Sign In"}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-muted">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-electric hover:underline">
+          <Link
+            href="/register"
+            className="font-semibold text-ink underline underline-offset-4 hover:opacity-75"
+          >
             Register as a client
           </Link>
         </p>

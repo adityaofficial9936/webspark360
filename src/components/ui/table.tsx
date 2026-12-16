@@ -7,9 +7,9 @@ interface NeoTableProps {
 
 export function NeoTable({ headers, rows }: NeoTableProps) {
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-surface shadow-sm">
+    <div className="overflow-x-auto rounded-[24px] bg-surface">
       <table className="w-full text-left text-sm">
-        <thead className="sticky top-0 bg-ink-950 text-white">
+        <thead className="sticky top-0 bg-ink text-paper font-mono text-xs uppercase tracking-wider">
           <tr>
             {headers.map((h) => (
               <th key={h} className="px-4 py-3 font-medium">

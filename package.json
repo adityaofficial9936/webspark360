@@ -23,6 +23,7 @@
     "framer-motion": "^15.0.2",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.89.0",
+    "matter-js": "^0.20.0",
     "mongoose": "^9.13.4",
     "next": "16.5.1",
     "next-auth": "^5.0.0-beta.32",
@@ -40,6 +41,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",

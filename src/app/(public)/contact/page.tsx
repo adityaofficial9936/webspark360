@@ -21,10 +21,12 @@ export default async function ContactPage({
 }) {
   const [query, services, packages, data] = await Promise.all([
     searchParams,
-    prisma.service.findMany({
-      ...active,
-      select: { id: true, title: true, slug: true },
-    }),
+    prisma.service
+      .findMany({
+        ...active,
+        select: { id: true, title: true, slug: true },
+      })
+      .catch(() => []),
     websitePlans(),
     copy(),
   ]);

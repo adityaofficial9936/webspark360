@@ -18,7 +18,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({ where: { slug } });
+  const service = await prisma.service
+    .findUnique({ where: { slug } })
+    .catch(() => null);
   if (!service?.isActive) return { title: "Service Not Found | WebSpark360" };
 
   return {
@@ -38,7 +40,9 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({ where: { slug } });
+  const service = await prisma.service
+    .findUnique({ where: { slug } })
+    .catch(() => null);
   if (!service || !service.isActive) notFound();
 
   const website = slug === "website-development";

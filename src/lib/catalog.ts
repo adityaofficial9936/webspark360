@@ -7,34 +7,36 @@ export const active = {
   orderBy: { sortOrder: "asc" },
 } as const;
 export const copy = cache(async () => {
-  const rows = await prisma.setting.findMany({
-    where: {
-      key: {
-        in: [
-          "siteName",
-          "tagline",
-          "heroSubtitle",
-          "ctaTitle",
-          "ctaDescription",
-          "projectsDelivered",
-          "happyCustomers",
-          "trustMessage",
-          "about",
-          "address",
-          "phone",
-          "primaryDomain",
-          "email",
-          "privacyCopy",
-          "refundCopy",
-          "websiteTech",
-          "websiteProblem",
-          "websiteSolution",
-          "process",
-          "websiteFAQ",
-        ],
+  const rows = await prisma.setting
+    .findMany({
+      where: {
+        key: {
+          in: [
+            "siteName",
+            "tagline",
+            "heroSubtitle",
+            "ctaTitle",
+            "ctaDescription",
+            "projectsDelivered",
+            "happyCustomers",
+            "trustMessage",
+            "about",
+            "address",
+            "phone",
+            "primaryDomain",
+            "email",
+            "privacyCopy",
+            "refundCopy",
+            "websiteTech",
+            "websiteProblem",
+            "websiteSolution",
+            "process",
+            "websiteFAQ",
+          ],
+        },
       },
-    },
-  });
+    })
+    .catch(() => []);
   const values: Record<string, string> = Object.fromEntries(
     rows.map(({ key, value }) => [key, value]),
   );
@@ -67,23 +69,25 @@ export const copy = cache(async () => {
 });
 
 export const websitePlans = cache(() =>
-  prisma.plan.findMany({
-    ...active,
-    where: {
-      isActive: true,
-      billingType: "ONE_TIME",
-      service: { slug: "website-development", isActive: true },
-    },
-  }),
+  prisma.plan
+    .findMany({
+      ...active,
+      where: {
+        isActive: true,
+        billingType: "ONE_TIME",
+        service: { slug: "website-development", isActive: true },
+      },
+    })
+    .catch(() => []),
 );
 
 export async function catalog() {
   const [plans, comparison, extras, care, infrastructure] = await Promise.all([
     websitePlans(),
-    prisma.planFeatureRow.findMany(active),
-    prisma.addOn.findMany(active),
-    prisma.carePlan.findMany(active),
-    prisma.infrastructureTerm.findMany(active),
+    prisma.planFeatureRow.findMany(active).catch(() => []),
+    prisma.addOn.findMany(active).catch(() => []),
+    prisma.carePlan.findMany(active).catch(() => []),
+    prisma.infrastructureTerm.findMany(active).catch(() => []),
   ]);
   return { plans, comparison, extras, care, infrastructure };
 }

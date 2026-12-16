@@ -1,86 +1,89 @@
 import Link from "next/link";
-import {
-  Layers,
-  ShieldCheck,
-  Zap,
-  Headphones,
-  Bot,
-  CheckCircle2,
-  Store,
-  Factory,
-  Compass,
-  Stethoscope,
-  ArrowUpRight,
-} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
+import { meta } from "@/components/sections/Public";
+import { money, delivery } from "@/lib/plan-utils";
 import { Hero } from "@/components/sections/Hero";
-import { StatsRow } from "@/components/sections/StatsRow";
-import { Services, Stories, Process, meta } from "@/components/sections/Public";
-import { TechStackTabs } from "@/components/sections/TechStackTabs";
-import { PricingCards } from "@/components/sections/PricingCards";
-import { Testimonials } from "@/components/sections/Testimonials";
-import { SectionHeading } from "@/components/sections/SectionHeading";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CTA } from "@/components/sections/CTA";
+import { PillPlayground } from "@/components/studio/PillPlayground";
+import { SelectedWork, type WorkItem } from "@/components/studio/SelectedWork";
+import { ProcessDial } from "@/components/studio/ProcessDial";
+import { BriefBuilder } from "@/components/studio/BriefBuilder";
 
 export async function generateMetadata() {
   const data = await copy();
   return {
-    ...meta(data.tagline, data.heroSubtitle),
+    ...meta(
+      data.tagline || "Websites, Mobile Apps, Cloud & AI",
+      data.heroSubtitle ||
+        "WebSpark360 builds fast websites, mobile apps, UI/UX, cloud services, and AI automation."
+    ),
     alternates: { canonical: "/" },
   };
 }
 
-const WHY_ITEMS = [
-  { icon: ShieldCheck, title: "Transparent pricing", body: "Clear one-time packages and 40/30/30 milestones with no hidden fees." },
-  { icon: Zap, title: "Structured delivery", body: "Defined timelines from 5–7 working days for Starter to 15–20 days for Professional." },
-  { icon: Headphones, title: "Ongoing support", body: "30–90 days post-launch bug-fix support included, plus optional monthly care." },
-  { icon: Layers, title: "One team end to end", body: "Design, engineering, DNS, SSL, and deployment handled in one place." },
-];
-
-const INDUSTRIES = [
-  { title: "Retail & Shops", desc: "Product showcases, catalogues, and local SEO.", icon: Store },
-  { title: "Manufacturing", desc: "B2B websites, enquiry pipelines, and CRM.", icon: Factory },
-  { title: "Engineering Firms", desc: "Technical portfolios and quotation workflows.", icon: Compass },
-  { title: "Healthcare & Clinics", desc: "Appointment booking and patient portals.", icon: Stethoscope },
-];
-
 export default async function HomePage() {
   const [data, services, plans, testimonials, portfolio] = await Promise.all([
     copy(),
-    prisma.service.findMany({ ...active, take: 8 }),
+    prisma.service.findMany({ ...active, take: 8 }).catch(() => []),
     websitePlans(),
-    prisma.testimonial.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-      take: 3,
-    }),
-    prisma.portfolioItem.findMany({
-      where: { isFeatured: true, isActive: true },
-      orderBy: { sortOrder: "asc" },
-      take: 3,
-    }),
+    prisma.testimonial
+      .findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+        take: 3,
+      })
+      .catch(() => []),
+    prisma.portfolioItem
+      .findMany({
+        where: { isFeatured: true, isActive: true },
+        include: { service: { select: { title: true } } },
+        orderBy: { sortOrder: "asc" },
+        take: 6,
+      })
+      .catch(() => []),
   ]);
 
-  const projectsNum = parseInt(String(data.projectsDelivered || "50"), 10) || 50;
-  const customersNum = parseInt(String(data.happyCustomers || "30"), 10) || 30;
+  const workItems: WorkItem[] = portfolio.map((item, idx) => {
+    const cat = item.service?.title?.includes("AI")
+      ? "AI"
+      : item.service?.title?.includes("Mobile")
+      ? "Product"
+      : "Web";
+    return {
+      num: String(idx + 1).padStart(2, "0"),
+      slug: item.slug,
+      name: item.title,
+      summary: item.client ? `${item.client} — ${item.summary}` : item.summary,
+      cats: [cat],
+      pills: [cat, item.service?.title || "Digital", "2026"].slice(0, 3),
+      img: item.images?.[0] || "",
+      challenge: item.summary,
+      metrics: item.results
+        ? item.results
+            .split(/[,·|]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 3)
+        : ["Fast Delivery", "Source Handover", "Production Ready"],
+    };
+  });
 
+  const domain = data.primaryDomain || "webspark360.com";
+  const addr = data.address || "Noida, Uttar Pradesh, India";
   const schema = {
     "@context": "https://schema.org",
     "@type": ["Organization", "LocalBusiness"],
-    "@id": "https://" + data.primaryDomain + "/#business",
-    telephone: data.phone,
+    "@id": "https://" + domain + "/#business",
+    telephone: data.phone || "+91 99367 06276",
     address: {
       "@type": "PostalAddress",
-      addressLocality: data.address.split(",")[0]?.trim(),
-      addressRegion: data.address.split(",")[1]?.trim(),
+      addressLocality: addr.split(",")[0]?.trim(),
+      addressRegion: addr.split(",")[1]?.trim(),
       addressCountry: "IN",
     },
-    name: data.siteName,
-    url: "https://" + data.primaryDomain,
-    email: data.email,
+    name: data.siteName || "WebSpark360",
+    url: "https://" + domain,
+    email: data.email || "hello@webspark360.com",
   };
 
   return (
@@ -92,170 +95,157 @@ export default async function HomePage() {
         }}
       />
 
-      {/* 1. Hero (pinned while remaining page slides over it) */}
-      <div className="sticky top-[72px] z-0">
-        <Hero />
-      </div>
+      {/* 1. Editorial Kinetic Hero */}
+      <Hero email={data.email || "hello@webspark360.com"} />
 
-      {/* Foreground sheet that slides up to cover the Hero */}
-      <div className="relative z-10 bg-bg shadow-[0_-20px_50px_rgba(11,18,32,0.22)]">
-      {/* 2. Stats row */}
-      <StatsRow projects={projectsNum} customers={customersNum} />
+      {/* 2. Section 01 — Tactile 2D Pill Playground */}
+      <PillPlayground />
 
-      {/* 3. Services (8 hover cards) */}
-      {!!services.length && (
-        <section className="wrap block-space">
-          <SectionHeading
-            eyebrow="SERVICES"
-            title="Everything you need to go digital"
-            description="Eight core IT services designed, built, and supported for growing businesses."
-          />
-          <Services items={services} />
-        </section>
-      )}
+      {/* 3. Section 02 — Selected Work (Airy Rows + Hover Preview + Drawer) */}
+      <SelectedWork items={workItems} />
 
-      {/* 4. Why WebSpark360 */}
-      <section className="border-y border-border bg-bg-soft">
-        <div className="wrap block-space">
-          <SectionHeading
-            eyebrow="WHY WEBSPARK360"
-            title="Built for businesses that want reliable delivery"
-          />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_ITEMS.map(({ icon: Icon, title, body }) => (
-              <Card key={title} hoverable>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                  <Icon className="h-5 w-5" />
+      {/* 4. Section 03 — The 360° Process (Rotary Dial + Micro-Toys) */}
+      <ProcessDial />
+
+      {/* 5. Capabilities & Transparent INR Plans Strip */}
+      {(services.length > 0 || plans.length > 0) && (
+        <section className="hairline-t py-16 sm:py-24">
+          <div className="container-swiss space-y-16">
+            {services.length > 0 && (
+              <div>
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                  <h2 className="font-heading text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+                    Capabilities
+                  </h2>
+                  <Link
+                    href="/services"
+                    className="pill px-4 py-1.5 font-mono text-xs"
+                  >
+                    All services ↗
+                  </Link>
                 </div>
-                <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
-                <p className="mt-2 text-sm text-muted">{body}</p>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Software development block (Discover, Design, Develop, Deploy) */}
-      <Process />
-
-      {/* 6. AI & Automation block */}
-      <section className="border-y border-border bg-bg-soft">
-        <div className="wrap block-space grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-4">
-            <SectionHeading
-              eyebrow="AI & AUTOMATION"
-              title="Automate workflows and customer support"
-              description="Practical AI chatbots, lead-routing automation, and CRM integrations tailored to your operations."
-            />
-            <ul className="space-y-2.5 pt-2 text-sm text-text">
-              {[
-                "24/7 AI chatbots for website & WhatsApp enquiries",
-                "Automated lead capture and CRM pipeline routing",
-                "Custom internal workflow & reporting automation",
-              ].map((point) => (
-                <li key={point} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="pt-2">
-              <Button asChild variant="secondary">
-                <Link href="/services/ai-and-automation">Learn more →</Link>
-              </Button>
-            </div>
-          </div>
-          <div className="lg:col-span-5">
-            <Card className="space-y-4">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                <Bot className="h-6 w-6" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {services.map((s, i) => (
+                    <Link
+                      key={s.id}
+                      href={`/services/${s.slug}`}
+                      className="group flex flex-col justify-between rounded-[24px] bg-surface p-6 transition-transform duration-300 hover:-translate-y-1"
+                    >
+                      <div>
+                        <span className="font-mono text-[11px] text-muted">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <h3 className="mt-3 font-heading text-lg font-extrabold tracking-[-0.02em] text-ink">
+                          {s.title}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
+                          {s.shortDescription}
+                        </p>
+                      </div>
+                      <span className="mt-5 font-mono text-xs text-ink transition-transform group-hover:translate-x-1">
+                        Explore ↗
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
-              <h3 className="font-heading text-xl font-bold text-text">
-                CRM &amp; Chatbot Solutions
-              </h3>
-              <p className="text-sm text-muted">
-                Connect your website forms, WhatsApp, and sales team into one trackable system.
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
+            )}
 
-      {/* 7. Technology stack tabs */}
-      <section className="wrap block-space">
-        <SectionHeading
-          eyebrow="TECHNOLOGY STACK"
-          title="Modern, proven technologies"
-          description="Every project is built on maintainable, production-tested tools."
-        />
-        <TechStackTabs />
-      </section>
-
-      {/* 8. Industries grid */}
-      <section id="industries" className="border-y border-border bg-bg-soft">
-        <div className="wrap block-space">
-          <SectionHeading
-            eyebrow="INDUSTRIES"
-            title="Industries we serve"
-          />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRIES.map(({ title, desc, icon: Icon }) => (
-              <Card key={title} hoverable>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                  <Icon className="h-5 w-5" />
+            {plans.length > 0 && (
+              <div>
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                  <h2 className="font-heading text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+                    Website Plans
+                  </h2>
+                  <Link
+                    href="/pricing"
+                    className="pill pill-ink px-4 py-2 text-xs font-semibold"
+                  >
+                    Compare all plans ↗
+                  </Link>
                 </div>
-                <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
-                <p className="mt-1.5 text-sm text-muted">{desc}</p>
-              </Card>
-            ))}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {plans.slice(0, 4).map((plan) => (
+                    <Link
+                      key={plan.id}
+                      href={`/contact?plan=${plan.slug}`}
+                      className={`group flex flex-col justify-between rounded-[24px] p-6 transition-transform duration-300 hover:-translate-y-1 ${
+                        plan.isPopular
+                          ? "bg-ink text-paper"
+                          : "bg-surface text-ink"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`font-mono text-[11px] uppercase tracking-wider ${
+                              plan.isPopular ? "text-paper/70" : "text-muted"
+                            }`}
+                          >
+                            {plan.name}
+                          </span>
+                          {plan.isPopular && (
+                            <span
+                              className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-paper"
+                              style={{ backgroundColor: "var(--accent)" }}
+                            >
+                              Popular
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-3 font-heading text-2xl font-extrabold tracking-[-0.03em]">
+                          {money(plan.price)}
+                          {plan.isStartingFrom ? "+" : ""}
+                        </div>
+                        <p
+                          className={`mt-2 line-clamp-2 text-xs leading-relaxed ${
+                            plan.isPopular ? "text-paper/75" : "text-muted"
+                          }`}
+                        >
+                          {plan.bestFor || delivery(plan)}
+                        </p>
+                      </div>
+                      <span className="mt-5 font-mono text-xs transition-transform group-hover:translate-x-1">
+                        Select plan ↗
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* 9. Plans preview */}
-      {!!plans.length && (
-        <section className="wrap block-space">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
-            <h2 className="font-heading text-3xl font-bold tracking-tight text-text sm:text-4xl">
-              Transparent <span className="text-accent">Website Plans</span>
+      {/* 6. Client Voices (if present in DB) */}
+      {testimonials.length > 0 && (
+        <section className="hairline-t py-16 sm:py-20">
+          <div className="container-swiss">
+            <h2 className="mb-8 font-heading text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">
+              Client Voices
             </h2>
-            <p className="mt-3 text-base text-muted">
-              One-time packages with clear deliverables, timelines, and post-launch support.
-            </p>
-            <div className="mt-5">
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-1.5 rounded-btn bg-footer-bg px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-footer-bg/90"
-              >
-                Compare All Plans
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {testimonials.map((t) => (
+                <div
+                  key={t.id}
+                  className="flex flex-col justify-between rounded-[24px] bg-surface p-6"
+                >
+                  <p className="text-sm leading-relaxed text-ink">
+                    &ldquo;{t.text}&rdquo;
+                  </p>
+                  <div className="mt-5 font-mono text-xs text-muted">
+                    <span className="font-semibold text-ink">{t.name}</span>
+                    {t.company ? ` · ${t.company}` : ""}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-          <PricingCards plans={plans} />
         </section>
       )}
 
-      {/* 10. Success stories & testimonials (hidden if empty) */}
-      {!!portfolio.length && (
-        <section className="border-t border-border bg-bg-soft">
-          <div className="wrap block-space">
-            <SectionHeading eyebrow="OUR WORK" title="Success stories" />
-            <Stories items={portfolio} />
-          </div>
-        </section>
-      )}
-
-      {!!testimonials.length && (
-        <section className="wrap block-space">
-          <SectionHeading eyebrow="TESTIMONIALS" title="What clients say" />
-          <Testimonials items={testimonials} />
-        </section>
-      )}
-
-      {/* 11. Final CTA */}
-      <CTA />
-      </div>
+      {/* 7. Section 04 — Playful Interactive Brief Builder */}
+      <BriefBuilder />
     </>
   );
 }
