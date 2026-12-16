@@ -32,11 +32,13 @@ export function ServiceShowcase({
   service,
   index,
   total,
+  deliverables,
   startingPlanPriceFormatted,
 }: {
   service: ServiceConfig;
   index: number;
   total: number;
+  deliverables?: string[];
   startingPlanPriceFormatted?: string | null;
 }) {
   const reversed = index % 2 === 1;
@@ -84,8 +86,8 @@ export function ServiceShowcase({
 
         {/* 2-column checklist of 4 bullets */}
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {service.bullets.map((bullet) => (
-            <li key={bullet} className="flex items-start gap-2.5 text-sm text-text">
+          {(deliverables ?? service.bullets).map((bullet, index) => (
+            <li key={index} className="flex items-start gap-2.5 text-sm text-text">
               <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
                 <Check className="h-3.5 w-3.5" />
               </span>
@@ -116,17 +118,17 @@ export function ServiceShowcase({
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href={`/contact?service=${encodeURIComponent(service.slug)}`}
+            href={`/contact?service=${encodeURIComponent(service.title)}`}
             className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-accent hover:underline"
           >
             Get a quote →
           </Link>
         </div>
 
-        {service.slug === "website-development" && startingPlanPriceFormatted && (
+        {startingPlanPriceFormatted && (
           <p className="mt-3 text-xs text-muted">
-            <Link href="/pricing" className="font-medium text-accent hover:underline">
-              See website plans from {startingPlanPriceFormatted}
+            <Link href={service.slug === "website-development" ? "/pricing" : `/pricing#${service.slug}`} className="font-medium text-accent hover:underline">
+              View pricing from {startingPlanPriceFormatted}
             </Link>
           </p>
         )}

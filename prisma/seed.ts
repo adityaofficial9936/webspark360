@@ -1,3 +1,4 @@
+import servicePrices from "../src/config/service-prices.json" with { type: "json" };
 import "dotenv/config";
 import { PrismaClient, Role } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -528,7 +529,8 @@ async function main() {
         data: services.map((service, i) => ({
           ...service,
           sortOrder: i + 1,
-          startingPrice: i === 0 ? plans[0].price : null,
+          startingPrice: i === 0 ? plans[0].price :
+            servicePrices[service.title as keyof typeof servicePrices] ?? null,
         })),
       });
       const website = await db.service.findUniqueOrThrow({

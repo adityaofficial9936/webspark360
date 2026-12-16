@@ -110,6 +110,8 @@ export function CatalogManager({
               <div key="name" className="min-w-32">
                 <strong>{name}</strong>
                 <p className="text-xs">
+                  {row.startingPrice &&
+                    "From ₹" + Number(row.startingPrice).toLocaleString("en-IN") + " · "}
                   {row.price &&
                     "₹" + Number(row.price).toLocaleString("en-IN") + " "}
                   {row.slug || row.company || row.starter}

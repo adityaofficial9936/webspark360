@@ -1,3 +1,4 @@
+import { servicePlans } from "@/lib/service-plans";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { SERVICES, SERVICES_OVERVIEW } from "@/config/services";
@@ -25,7 +26,7 @@ export const metadata = {
 };
 
 export default async function ServicesPage() {
-  const plans = await websitePlans();
+  const [plans, specialized] = await Promise.all([websitePlans(), servicePlans()]);
   const lowestPlan = plans[0];
   const startingPrice = lowestPlan ? money(lowestPlan.price) : null;
 
@@ -116,9 +117,14 @@ export default async function ServicesPage() {
             <ServiceShowcase
               key={service.slug}
               service={service}
+              deliverables={specialized.find((plan) => plan.slug === service.slug)?.bullets}
               index={index}
               total={SERVICES.length}
-              startingPlanPriceFormatted={startingPrice}
+              startingPlanPriceFormatted={
+                service.slug === "website-development" && startingPrice
+                  ? startingPrice
+                  : money(specialized.find((plan) => plan.slug === service.slug)?.startingPrice ?? service.startingPrice)
+              }
             />
           ))}
         </div>

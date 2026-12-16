@@ -1,3 +1,4 @@
+import { servicePlans } from "@/lib/service-plans";
 import { copy, money, websitePlans } from "@/lib/catalog";
 import { getServiceBySlug } from "@/config/services";
 import { Process } from "@/components/sections/Public";
@@ -51,6 +52,7 @@ export default async function ServiceDetailPage({
   const cfgService = getServiceBySlug(slug);
   if ((!dbService || !dbService.isActive) && !cfgService) notFound();
 
+  const plan = (await servicePlans()).find((p) => p.slug === slug || p.title === dbService?.title);
   const service = dbService?.isActive
     ? dbService
     : {
@@ -65,7 +67,7 @@ export default async function ServiceDetailPage({
   const plans = website ? await websitePlans() : [];
   const price = plans.length
     ? Math.min(...plans.map((p) => p.price))
-    : service.startingPrice;
+    : plan?.startingPrice ?? service.startingPrice ?? cfgService?.startingPrice ?? null;
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -89,7 +91,7 @@ export default async function ServiceDetailPage({
         <header className="wrap grid items-center gap-10 py-14 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-6">
             <h1 className="headline text-ink">{service.title}</h1>
-            <p className="max-w-2xl text-lg text-ink/85">{service.shortDescription}</p>
+            <p className="max-w-2xl text-lg text-ink/85">{plan?.shortDescription ?? service.shortDescription}</p>
             <div className="flex flex-wrap items-center gap-5">
               <Button asChild>
                 <Link
@@ -125,7 +127,15 @@ export default async function ServiceDetailPage({
       </GridBackground>
       <section className="wrap space-y-6 pt-14">
         <h2 className="section-title">What we build</h2>
-        <p className="max-w-3xl whitespace-pre-line">{service.content}</p>
+        <p className="max-w-3xl whitespace-pre-line">{!dbService?.isActive && plan ? cfgService?.description : service.content}</p>
+        {plan && (
+          <div className="mt-6">
+            <h2 className="text-xl font-semibold">Plan deliverables</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              {plan.bullets.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          </div>
+        )}
         {website && (
           <div className="grid gap-6 md:grid-cols-2">
             {[

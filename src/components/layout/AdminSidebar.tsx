@@ -51,12 +51,12 @@ export function AdminSidebar({ role }: { role: Role }) {
   const [compact, setCompact] = useState(false);
   return (
     <aside
-      className={`shrink-0 border-border-dark bg-ink-950 text-white p-3 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r max-lg:border-b ${compact ? "lg:w-20" : "lg:w-60"}`}
+      className={`shrink-0 border-white/10 bg-footer-bg text-white p-3 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r max-lg:border-b ${compact ? "lg:w-20" : "lg:w-60"}`}
     >
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className={`px-2 font-heading text-xl font-bold text-cream ${compact ? "lg:hidden" : ""}`}
+          className={`px-2 font-heading text-xl font-bold text-white ${compact ? "lg:hidden" : ""}`}
         >
           WebSpark360
         </Link>
@@ -96,7 +96,7 @@ export function AdminSidebar({ role }: { role: Role }) {
               title={label}
               aria-current={pathname === href ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center gap-3 rounded-input border border-transparent px-3 text-sm font-semibold text-cream/85 hover:bg-night-soft hover:text-cream aria-[current=page]:border-ink aria-[current=page]:bg-coral aria-[current=page]:text-ink"
+              className="flex min-h-11 items-center gap-3 rounded-btn border border-transparent px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-white"
             >
               <Icon size={18} />
               <span className={compact ? "lg:hidden" : ""}>{label}</span>
@@ -104,7 +104,7 @@ export function AdminSidebar({ role }: { role: Role }) {
           );
         })}
         <button
-          className="flex min-h-11 items-center gap-3 px-3 text-sm text-cream/80 hover:text-sun"
+          className="flex min-h-11 w-full items-center gap-3 rounded-btn px-3 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Sign out"
           onClick={() => signOut({ redirectTo: "/login" })}
         >

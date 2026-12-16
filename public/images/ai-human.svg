@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" fill="none">
+  <defs>
+    <radialGradient id="ai-glow" cx="35%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#1B67B2" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1B67B2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wire-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B67B2"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="brain-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#1B67B2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft ambient neural glow behind floating AI brain -->
+  <circle cx="195" cy="140" r="135" fill="url(#ai-glow)"/>
+
+  <!-- Background neural network constellation -->
+  <g stroke="#94A3B8" stroke-width="1.2" stroke-opacity="0.45">
+    <line x1="250" y1="120" x2="340" y2="95"/>
+    <line x1="250" y1="120" x2="320" y2="175"/>
+    <line x1="340" y1="95" x2="415" y2="120"/>
+    <line x1="320" y1="175" x2="395" y2="205"/>
+    <line x1="320" y1="175" x2="265" y2="225"/>
+    <line x1="265" y1="225" x2="345" y2="265"/>
+  </g>
+  <g>
+    <circle cx="340" cy="95" r="5" fill="#A8B4EC"/>
+    <circle cx="320" cy="175" r="6" fill="#E8694A" opacity="0.85"/>
+    <circle cx="265" cy="225" r="4.5" fill="#1B67B2" opacity="0.7"/>
+    <circle cx="345" cy="265" r="5" fill="#A8B4EC"/>
+  </g>
+
+  <!-- Floating AI Brain -->
+  <g transform="translate(115 62)">
+    <path d="M52 24C34 24 20 38 20 56C10 62 6 75 10 88C13 98 22 105 34 106C38 118 50 126 64 126C72 126 78 123 82 119C86 123 92 126 100 126C114 126 126 118 130 106C142 105 151 98 154 88C158 75 154 62 144 56C144 38 130 24 112 24C104 14 93 10 82 10C71 10 60 14 52 24Z" fill="#EEF4FF" stroke="url(#brain-grad)" stroke-width="2.5"/>
+    <!-- Brain circuit folds -->
+    <path d="M82 12V118M45 48C56 48 64 56 64 68M119 48C108 48 100 56 100 68M36 82C48 82 58 90 62 100M128 82C116 82 106 90 102 100" stroke="#1B67B2" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="64" cy="68" r="3.5" fill="#1B67B2"/>
+    <circle cx="100" cy="68" r="3.5" fill="#1B67B2"/>
+    <circle cx="82" cy="48" r="4" fill="#E8694A"/>
+  </g>
+
+  <!-- Wireframe / Circuit Human Silhouette (Right side, extending palm under AI brain) -->
+  <g stroke="url(#wire-blue)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Head & Neck -->
+    <path d="M402 68C430 68 450 90 450 118C450 144 434 166 410 172V198C446 212 478 242 492 292L512 392H352L364 268" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.55"/>
+    <path d="M402 68C376 68 358 88 358 114C358 126 352 135 346 142C352 146 358 148 358 156C358 166 368 174 384 174C394 174 402 170 408 164" stroke-width="2.2"/>
+    <!-- Visor / Cybernetic head lines -->
+    <path d="M360 112H446M364 128H442M396 72V168M418 76V166" stroke-width="1.2" opacity="0.45"/>
+    <path d="M358 114C375 110 392 112 406 118" stroke="#1B67B2" stroke-width="2.2"/>
+
+    <!-- Extended Arm & Palm supporting the AI brain -->
+    <path d="M372 246L266 232L218 224C204 222 192 222 184 218C176 214 172 206 178 202C184 198 198 204 214 206L264 208L364 214" stroke-width="2.2" fill="#FFFFFF" fill-opacity="0.6"/>
+    <!-- Arm & Torso Wireframe Mesh -->
+    <path d="M396 206L412 390M436 214L464 390M366 266H482M360 314H496M356 356H504" stroke-width="1.15" opacity="0.4"/>
+    <path d="M235 210V226M275 210V232M315 212V238" stroke-width="1.2" opacity="0.5"/>
+  </g>
+
+  <!-- Accent nodes on human circuit -->
+  <circle cx="406" cy="118" r="4" fill="#1B67B2"/>
+  <circle cx="380" cy="232" r="5" fill="#1B67B2"/>
+  <circle cx="436" cy="276" r="4.5" fill="#A8B4EC"/>
+  <circle cx="468" cy="336" r="5" fill="#1B67B2" opacity="0.8"/>
+</svg>

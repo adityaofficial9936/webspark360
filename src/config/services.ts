@@ -1,3 +1,5 @@
+import servicePrices from "./service-prices.json" with { type: "json" };
+
 export type MenuGroup = "build" | "design-grow" | "automate-scale";
 
 export type ServiceIconName =
@@ -22,6 +24,7 @@ export interface ServiceConfig {
   imageAlt: string;
   menuGroup: MenuGroup;
   icon: ServiceIconName;
+  startingPrice: number;
   order: number;
 }
 
@@ -54,6 +57,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing a business website beside a mobile phone and floating browser window",
     menuGroup: "build",
     icon: "Globe",
+    startingPrice: servicePrices["Website Development"],
     order: 1,
   },
   {
@@ -73,6 +77,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Standing smartphone displaying an app dashboard with a secondary phone and floating app icon tile",
     menuGroup: "build",
     icon: "Smartphone",
+    startingPrice: servicePrices["Mobile App Development"],
     order: 2,
   },
   {
@@ -92,6 +97,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing an admin dashboard beside a client-portal tablet and floating glass gear cube",
     menuGroup: "build",
     icon: "Code2",
+    startingPrice: servicePrices["Custom Software"],
     order: 3,
   },
   {
@@ -111,6 +117,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing a UI design canvas with wireframe tablet and three colour-swatch circles",
     menuGroup: "design-grow",
     icon: "Palette",
+    startingPrice: servicePrices["UI/UX Design"],
     order: 4,
   },
   {
@@ -130,6 +137,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop displaying a rising analytics chart alongside a 3D bar chart and glass magnifying lens",
     menuGroup: "design-grow",
     icon: "TrendingUp",
+    startingPrice: servicePrices["SEO & Growth"],
     order: 5,
   },
   {
@@ -149,6 +157,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing an online storefront grid beside a shopping bag and shipping packages",
     menuGroup: "design-grow",
     icon: "ShoppingCart",
+    startingPrice: servicePrices["Shopify & E-commerce"],
     order: 6,
   },
   {
@@ -168,6 +177,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing a chatbot workflow beside a floating blue AI chip cube and lightning card",
     menuGroup: "automate-scale",
     icon: "Bot",
+    startingPrice: servicePrices["AI & Automation"],
     order: 7,
   },
   {
@@ -187,6 +197,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Laptop showing a CRM pipeline board with floating chat bubble and profile card",
     menuGroup: "automate-scale",
     icon: "MessageSquare",
+    startingPrice: servicePrices["CRM & Chatbots"],
     order: 8,
   },
   {
@@ -206,6 +217,7 @@ export const SERVICES: ServiceConfig[] = [
     imageAlt: "Glass cloud above a laptop connected to a server rack block and database cylinder",
     menuGroup: "automate-scale",
     icon: "Cloud",
+    startingPrice: servicePrices["Cloud Services"],
     order: 9,
   },
 ];

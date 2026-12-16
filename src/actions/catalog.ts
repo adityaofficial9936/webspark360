@@ -1,5 +1,6 @@
 "use server";
 
+import { servicePlans, planFields, planKey } from "@/lib/service-plans";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
@@ -196,6 +197,37 @@ export async function changeCatalog(request: unknown, form?: FormData) {
     return {
       error: "Could not apply this change. Refresh and check linked records.",
     };
+  }
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
+export async function saveServicePlan(form: FormData) {
+  await requireRole(editors("plan"));
+  const plan = (await servicePlans()).find((item) => item.slug === form.get("slug"));
+  const price = String(form.get("startingPrice"));
+  const result = planFields.safeParse({
+    startingPrice: /^\d+$/.test(price) ? Number(price) : NaN,
+    shortDescription: form.get("shortDescription"),
+    bullets: String(form.get("bullets") ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+  });
+  if (!plan || !result.success) {
+    return { error: "Enter a whole rupee amount, a description and 1–12 deliverables of up to 200 characters each." };
+  }
+  const key = planKey(plan.slug);
+  const value = JSON.stringify(result.data);
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (plan.serviceId) {
+        await tx.service.update({
+          where: { id: plan.serviceId },
+          data: { startingPrice: result.data.startingPrice },
+        });
+      }
+      await tx.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    });
+  } catch {
+    return { error: "Could not save this plan. Please try again." };
   }
   revalidatePath("/", "layout");
   return { success: true };

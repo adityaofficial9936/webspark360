@@ -1,8 +1,10 @@
-import { Download } from "lucide-react";
-import { catalog, tables } from "@/lib/catalog";
+import { servicePlans } from "@/lib/service-plans";
+import Link from "next/link";
+import { Download, Check, ArrowRight } from "lucide-react";
+import { catalog } from "@/lib/catalog";
+import { money } from "@/lib/plan-utils";
 import { Intro, meta } from "@/components/sections/Public";
 import { PricingTabs } from "@/components/sections/PricingTabs";
-import { CompareTable } from "@/components/sections/CompareTable";
 import { PlanFinder } from "@/components/sections/PlanFinder";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/components/sections/CTA";
@@ -10,32 +12,34 @@ import { CTA } from "@/components/sections/CTA";
 export function generateMetadata() {
   return {
     ...meta(
-      "Website pricing",
-      "Compare website packages, delivery, support and optional monthly care.",
+      "Service pricing",
+      "Compare website packages and starting prices for apps, software, design, SEO, e-commerce, automation, CRM and cloud services.",
     ),
     alternates: { canonical: "/pricing" },
   };
 }
 
 export default async function PricingPage() {
-  const data = await catalog();
-  const [compareTable] = tables(data);
+  const [data, specialized] = await Promise.all([catalog(), servicePlans()]);
 
   return (
     <>
       <Intro
-        title="Simple plans for every stage"
-        description="Compare one-time website costs, delivery timelines, and support. Choose a package to request a personalized quotation."
+        title="Plans and pricing"
+        description="Compare website packages or explore starting prices for our other services."
       />
       <div className="wrap block-space">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-xs text-muted">
             Domain &amp; hosting billed directly by provider · 40/30/30 milestone schedule · Source code handover after full payment
           </p>
+          <Link href="#service-plans" className="font-semibold text-accent hover:underline">
+            View other service plans ↓
+          </Link>
           <Button variant="secondary" asChild>
             <a href="/docs/WebSpark360_Website_Plans.pdf" download>
               <Download size={16} />
-              Download plans PDF
+              Website plans PDF
             </a>
           </Button>
         </div>
@@ -50,12 +54,54 @@ export default async function PricingPage() {
           <PlanFinder />
         </div>
 
-        {compareTable && (
-          <section className="space-y-4 pt-4">
-            <h2 className="section-title text-text">{compareTable.title}</h2>
-            <CompareTable headers={compareTable.headers} rows={compareTable.rows} />
-          </section>
-        )}
+        <section id="service-plans" className="scroll-mt-28 space-y-6 pt-4">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              SERVICE PLANS
+            </p>
+            <h2 className="mt-2 section-title text-text">
+              Beyond website development
+            </h2>
+            <p className="mt-2 text-sm text-muted sm:text-base">
+              Choose a service to request a quote. Your final price depends on the features and scope you need.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {specialized.map((service) => (
+              <div
+                key={service.slug} id={service.slug}
+                className="scroll-mt-28 flex h-full flex-col justify-between rounded-card border border-border bg-bg p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+              >
+                <div>
+                  <h3 className="font-heading text-lg font-bold text-text">
+                    <Link href={`/services/${service.slug}`} className="hover:underline">{service.title}</Link>
+                  </h3>
+                  <p className="mt-1 text-xs text-muted">{service.shortDescription}</p>
+                  <p className="mt-4 font-heading text-2xl font-bold tabular-nums text-accent">
+                    <span className="text-sm font-medium text-muted">From </span>{money(service.startingPrice)}
+                  </p>
+                  <ul className="mt-4 space-y-2 border-t border-border pt-3.5 text-xs text-text">
+                    {service.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-6">
+                  <Link
+                    href={`/contact?service=${encodeURIComponent(service.title)}`}
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-btn border border-border bg-bg-soft px-4 text-xs font-semibold text-text transition-colors hover:border-accent hover:bg-accent hover:text-white"
+                  >
+                    Request a quote
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {!!data.infrastructure.length && (
           <section className="rounded-card border border-border bg-bg-soft p-6">

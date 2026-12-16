@@ -1,3 +1,4 @@
+import { SERVICES } from "@/config/services";
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -76,10 +77,12 @@ export async function POST(req: NextRequest) {
         "We already received several requests. Please try again in ten minutes.",
         429,
       );
+    const selectedTitle = service?.title ??
+      SERVICES.find((item) => item.title === serviceInterest)?.title;
     if (
       (planSlug && !plan) ||
-      (serviceInterest && !service) ||
-      (plan && service && plan.service?.title !== service.title)
+      (serviceInterest && !selectedTitle) ||
+      (plan && selectedTitle && plan.service?.title !== selectedTitle)
     )
       return failure(
         "Please choose an available plan and a matching service.",
@@ -90,7 +93,7 @@ export async function POST(req: NextRequest) {
       data: {
         ...values,
         planSlug: planSlug || null,
-        serviceInterest: service?.title || plan?.service?.title || null,
+        serviceInterest: selectedTitle || plan?.service?.title || null,
         source: JSON.stringify({ page: "/contact", ...campaign }),
       },
     });

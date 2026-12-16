@@ -1,16 +1,16 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Layers,
   ShieldCheck,
   Zap,
   Headphones,
   Bot,
-  CheckCircle2,
-  Store,
-  Factory,
-  Compass,
-  Stethoscope,
   ArrowUpRight,
+  Workflow,
+  FileText,
+  BarChart3,
+  MessageSquare,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
@@ -25,6 +25,7 @@ import { SectionHeading } from "@/components/sections/SectionHeading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
+import { SplitHoverExplorer, type SplitHoverItem } from "@/components/sections/SplitHoverExplorer";
 import { CTA } from "@/components/sections/CTA";
 
 export async function generateMetadata() {
@@ -47,11 +48,63 @@ const WHY_ITEMS: Array<{
   { icon: Layers, anim: "lift", title: "One team end to end", body: "Design, engineering, DNS, SSL, and deployment handled in one place." },
 ];
 
-const INDUSTRIES = [
-  { title: "Retail & Shops", desc: "Product showcases, catalogues, and local SEO.", icon: Store },
-  { title: "Manufacturing", desc: "B2B websites, enquiry pipelines, and CRM.", icon: Factory },
-  { title: "Engineering Firms", desc: "Technical portfolios and quotation workflows.", icon: Compass },
-  { title: "Healthcare & Clinics", desc: "Appointment booking and patient portals.", icon: Stethoscope },
+const INDUSTRIES: SplitHoverItem[] = [
+  {
+    id: "retail-shops",
+    title: "Retail & Shops",
+    description: "Product showcases, online catalogues, WhatsApp ordering, and local SEO to bring footfall and online sales.",
+    href: "/services/shopify-ecommerce",
+    icon: "Store",
+  },
+  {
+    id: "manufacturing",
+    title: "Manufacturing & Industrial",
+    description: "B2B product websites, dealer enquiry pipelines, and custom CRM workflows built for industrial teams.",
+    href: "/services/custom-software",
+    icon: "Factory",
+  },
+  {
+    id: "engineering-firms",
+    title: "Engineering Firms",
+    description: "Technical project portfolios, specification showcases, and structured quotation workflows.",
+    href: "/services/website-development",
+    icon: "Compass",
+  },
+  {
+    id: "healthcare-clinics",
+    title: "Healthcare & Clinics",
+    description: "Clinic digitization, appointment booking flows, patient portals, and automated follow-up reminders.",
+    href: "/services/crm-chatbots",
+    icon: "Stethoscope",
+  },
+  {
+    id: "education-coaching",
+    title: "Education & Coaching",
+    description: "Institute websites, course portals, student enquiry management, and automated admissions chat.",
+    href: "/services/ai-automation",
+    icon: "GraduationCap",
+  },
+  {
+    id: "logistics-transport",
+    title: "Logistics & Transport",
+    description: "Shipment tracking portals, booking forms, internal dispatch dashboards, and cloud reliability.",
+    href: "/services/cloud-services",
+    icon: "Truck",
+  },
+  {
+    id: "real-estate-construction",
+    title: "Real Estate & Construction",
+    description: "Property showcases, project galleries, lead capture pipelines, and high-intent SEO landing pages.",
+    href: "/services/seo-growth",
+    icon: "Building2",
+  },
+  {
+    id: "hospitality-food",
+    title: "Hospitality & Food",
+    description: "Fast mobile-first websites, digital menus, table or booking flows, and mobile companion apps.",
+    href: "/services/mobile-app-development",
+    icon: "Utensils",
+  },
 ];
 
 export default async function HomePage() {
@@ -152,71 +205,93 @@ export default async function HomePage() {
 
       {/* 6. AI & Automation block */}
       <section className="border-y border-border bg-bg-soft">
-        <div className="wrap block-space grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-4">
-            <SectionHeading
-              eyebrow="AI & AUTOMATION"
-              title="Automate workflows and customer support"
-              description="Practical AI chatbots, lead-routing automation, and CRM integrations tailored to your operations."
-            />
-            <ul className="space-y-2.5 pt-2 text-sm text-text">
-              {[
-                "24/7 AI chatbots for website & WhatsApp enquiries",
-                "Automated lead capture and CRM pipeline routing",
-                "Custom internal workflow & reporting automation",
-              ].map((point) => (
-                <li key={point} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="pt-2">
-              <Button asChild variant="secondary">
-                <Link href="/services/ai-and-automation">Learn more →</Link>
-              </Button>
-            </div>
+        <div className="wrap block-space">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              AI &amp; AUTOMATION
+            </p>
+            <h2 className="mt-2 section-title text-text">
+              Automate workflows and{" "}
+              <span className="text-accent">customer support</span>
+            </h2>
+            <p className="mt-3 text-base text-muted">
+              Practical AI chatbots, lead-routing automation, and CRM integrations tailored to your operations—saving hours of manual follow-up every week while keeping every enquiry trackable.
+            </p>
           </div>
-          <div className="lg:col-span-5">
-            <Card hoverable className="space-y-4">
-              <IconTile icon={Bot} size="md" animation="pulse" />
-              <h3 className="font-heading text-xl font-bold text-text">
-                CRM &amp; Chatbot Solutions
-              </h3>
-              <p className="text-sm text-muted">
-                Connect your website forms, WhatsApp, and sales team into one trackable system.
-              </p>
-            </Card>
+
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6 space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { icon: Bot, label: "24/7 AI chatbots for website & WhatsApp" },
+                  { icon: Workflow, label: "Automated lead capture & CRM routing" },
+                  { icon: MessageSquare, label: "Instant enquiry qualification & replies" },
+                  { icon: FileText, label: "Smart document & invoice workflows" },
+                  { icon: Zap, label: "Custom internal process automation" },
+                  { icon: BarChart3, label: "Actionable reporting & time-saved insights" },
+                ].map(({ icon, label }) => (
+                  <div
+                    key={label}
+                    className="group/card flex items-center gap-3.5 rounded-card border border-border bg-bg p-3.5 shadow-xs transition-colors hover:border-primary/35"
+                  >
+                    <IconTile icon={icon} size="sm" animation="pulse" />
+                    <span className="text-sm font-medium text-text">{label}</span>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <Link
+                  href="/services/ai-automation"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 hover:text-accent-hover"
+                >
+                  Explore AI &amp; Automation Solutions →
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto w-full max-w-[600px]">
+                <Image
+                  src="/images/ai-human.jpg"
+                  alt="Wireframe human figure holding a glowing AI neural network"
+                  width={760}
+                  height={600}
+                  className="h-auto w-full mix-blend-multiply"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* 7. Technology stack tabs */}
-      <section className="wrap block-space">
-        <SectionHeading
-          eyebrow="TECHNOLOGY STACK"
-          title="Modern, proven technologies"
-          description="Every project is built on maintainable, production-tested tools."
-        />
-        <TechStackTabs />
+      <section className="bg-[#132B47] text-white">
+        <div className="wrap block-space">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="section-title text-white">Technology Stack</h2>
+            <p className="mt-3 text-base text-white/75">
+              Our development stack includes the best tools and frameworks to deliver{" "}
+              <strong className="font-semibold text-white">fast, secure,</strong> and{" "}
+              <strong className="font-semibold text-white">scalable</strong> applications.
+            </p>
+          </div>
+          <TechStackTabs />
+        </div>
       </section>
 
-      {/* 8. Industries grid */}
+      {/* 8. Industries grid (split hover reveal) */}
       <section id="industries" className="border-y border-border bg-bg-soft">
         <div className="wrap block-space">
           <SectionHeading
             eyebrow="INDUSTRIES"
             title="Industries we serve"
+            description="Purpose-built digital websites, apps, and automation tailored for growing sectors."
           />
-          <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRIES.map(({ title, desc, icon }) => (
-              <Card key={title} hoverable>
-                <IconTile icon={icon} size="sm" animation="pulse" />
-                <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
-                <p className="mt-1.5 text-sm text-muted">{desc}</p>
-              </Card>
-            ))}
-          </div>
+          <SplitHoverExplorer
+            items={INDUSTRIES}
+            defaultCtaLabel="View Solutions"
+            ariaLabel="Industries we serve"
+          />
         </div>
       </section>
 

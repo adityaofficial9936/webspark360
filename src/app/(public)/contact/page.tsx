@@ -1,3 +1,4 @@
+import { SERVICES } from "@/config/services";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
@@ -36,10 +37,15 @@ export default async function ContactPage({
   }));
   const selected = plans.find((p) => p.slug === param.parse(query.plan));
   const requested = param.parse(query.service);
+  const serviceTitles = Array.from(new Set([
+    ...services.map((s) => s.title),
+    ...SERVICES.map((s) => s.title),
+  ]));
   const service =
     selected?.service ||
     services.find((s) => s.title === requested || s.slug === requested)
       ?.title ||
+    SERVICES.find((s) => s.title === requested || s.slug === requested)?.title ||
     "";
   return (
     <div className="wrap grid items-start gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
@@ -77,7 +83,7 @@ export default async function ContactPage({
       </aside>
       <ContactForm
         key={service + ":" + selected?.slug}
-        services={services.map((s) => s.title)}
+        services={serviceTitles}
         plans={plans}
         initialPlan={selected?.slug || ""}
         initialService={service}

@@ -1,3 +1,4 @@
+import { servicePlans } from "@/lib/service-plans";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { catalogSchemas, editors, type Kind } from "@/lib/admin-catalog";
@@ -8,8 +9,14 @@ async function records(kind: Kind) {
     orderBy: [{ sortOrder: "asc" as const }, { id: "asc" as const }],
   };
   switch (kind) {
-    case "service":
-      return prisma.service.findMany(query);
+    case "service": {
+      const [rows, plans] = await Promise.all([prisma.service.findMany(query), servicePlans()]);
+      return rows.map((row) => ({
+        ...row,
+        startingPrice: row.startingPrice ??
+          plans.find((plan) => plan.serviceId === row.id)?.startingPrice ?? null,
+      }));
+    }
     case "plan":
       return prisma.plan.findMany(query);
     case "planFeatureRow":
