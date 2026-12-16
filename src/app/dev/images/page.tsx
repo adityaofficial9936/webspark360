@@ -1,53 +1,79 @@
 import fs from "node:fs";
 import path from "node:path";
 import { notFound } from "next/navigation";
-import sharp from "sharp";
 import { EXPECTED_SERVICE_IMAGES } from "@/config/services";
 
 export const dynamic = "force-dynamic";
+
+function readWebpDimensions(filePath: string): { width: number; height: number } {
+  const buf = Buffer.alloc(30);
+  const fd = fs.openSync(filePath, "r");
+  try {
+    fs.readSync(fd, buf, 0, 30, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    return { width, height };
+  }
+  if (chunk === "VP8L") {
+    const b0 = buf[21];
+    const b1 = buf[22];
+    const b2 = buf[23];
+    const b3 = buf[24];
+    const width = 1 + (((b1 & 0x3f) << 8) | b0);
+    const height = 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6));
+    return { width, height };
+  }
+  if (chunk === "VP8 ") {
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    return { width, height };
+  }
+  return { width: 0, height: 0 };
+}
 
 export default async function DevImagesPage() {
   if (process.env.NODE_ENV !== "development") {
     notFound();
   }
 
-  const rows = await Promise.all(
-    EXPECTED_SERVICE_IMAGES.map(async (item) => {
-      const diskPath = path.join(process.cwd(), "public", item.path.replace(/^\//, ""));
-      const exists = fs.existsSync(diskPath);
-      if (!exists) {
-        return {
-          ...item,
-          exists: false,
-          sizeKb: null as number | null,
-          width: null as number | null,
-          height: null as number | null,
-          ratioOk: false,
-          sizeOk: false,
-        };
-      }
-
-      const stat = fs.statSync(diskPath);
-      const sizeKb = Number((stat.size / 1024).toFixed(1));
-      const meta = await sharp(diskPath).metadata();
-      const width = meta.width ?? 0;
-      const height = meta.height ?? 0;
-      const ratio = height ? width / height : 0;
-      const targetRatio = item.expectedWidth / item.expectedHeight;
-      const ratioOk = Math.abs(ratio - targetRatio) < 0.02;
-      const sizeOk = stat.size <= 200 * 1024;
-
+  const rows = EXPECTED_SERVICE_IMAGES.map((item) => {
+    const diskPath = path.join(process.cwd(), "public", item.path.replace(/^\//, ""));
+    const exists = fs.existsSync(diskPath);
+    if (!exists) {
       return {
         ...item,
-        exists: true,
-        sizeKb,
-        width,
-        height,
-        ratioOk,
-        sizeOk,
+        exists: false,
+        sizeKb: null as number | null,
+        width: null as number | null,
+        height: null as number | null,
+        ratioOk: false,
+        sizeOk: false,
       };
-    })
-  );
+    }
+
+    const stat = fs.statSync(diskPath);
+    const sizeKb = Number((stat.size / 1024).toFixed(1));
+    const { width, height } = readWebpDimensions(diskPath);
+    const ratio = height ? width / height : 0;
+    const targetRatio = item.expectedWidth / item.expectedHeight;
+    const ratioOk = Math.abs(ratio - targetRatio) < 0.02;
+    const sizeOk = stat.size <= 200 * 1024;
+
+    return {
+      ...item,
+      exists: true,
+      sizeKb,
+      width,
+      height,
+      ratioOk,
+      sizeOk,
+    };
+  });
 
   return (
     <main className="mx-auto max-w-[1200px] px-6 py-12">
