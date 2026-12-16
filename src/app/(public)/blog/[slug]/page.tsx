@@ -12,7 +12,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await prisma.post.findUnique({ where: { slug } });
+  const post = await prisma.post
+    .findUnique({ where: { slug } })
+    .catch(() => null);
   if (!post?.isPublished) return { title: "Article Not Found | WebSpark360" };
 
   return {
@@ -32,7 +34,9 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await prisma.post.findUnique({ where: { slug } });
+  const post = await prisma.post
+    .findUnique({ where: { slug } })
+    .catch(() => null);
   if (!post || !post.isPublished) notFound();
 
   return (

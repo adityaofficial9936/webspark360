@@ -12,10 +12,10 @@ export function Badge({ children, variant = "default", className }: BadgeProps) 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.1em]",
         isDark
-          ? "bg-white/10 text-white"
-          : "bg-accent/10 text-accent",
+          ? "bg-ink text-paper"
+          : "bg-stone-pill text-ink",
         className
       )}
     >

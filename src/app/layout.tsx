@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -52,7 +52,7 @@ export default function RootLayout({
       lang="en"
       className={cn(inter.variable, jakarta.variable, jetbrainsMono.variable, "font-sans")}
     >
-      <body className="min-h-screen bg-canvas text-ink-950 antialiased">
+      <body className="min-h-screen bg-paper text-ink antialiased selection:bg-accent selection:text-paper">
         {children}
         {gaId && (
           <>

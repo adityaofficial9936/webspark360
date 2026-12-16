@@ -18,7 +18,7 @@ export function SectionHeading({
   return (
     <div className="max-w-2xl text-left">
       {eyebrow && (
-        <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${eyebrowColor}`}>
+        <p className={`eyebrow ${theme === "dark" ? "text-paper/70" : ""}`}>
           {eyebrow.replace(/^\/\/\s*/, "")}
         </p>
       )}

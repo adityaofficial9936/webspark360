@@ -4,22 +4,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-btn font-semibold transition-all duration-150 ease-out select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition-all duration-300 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-95",
   {
     variants: {
       variant: {
         default:
-          "bg-accent text-white shadow-sm hover:bg-accent-hover hover:-translate-y-0.5 hover:shadow-md",
+          "bg-ink text-paper hover:bg-[#262626] hover:-translate-y-0.5",
         secondary:
-          "bg-bg text-text border border-border shadow-sm hover:border-accent hover:text-accent hover:shadow-md",
+          "bg-stone-pill text-ink hover:bg-stone-hover hover:-translate-y-0.5",
         outline:
-          "bg-bg text-text border border-border shadow-sm hover:border-accent hover:text-accent",
+          "bg-paper text-ink border border-hairline hover:bg-stone-pill",
+        light:
+          "bg-paper text-ink hover:bg-stone-pill",
         "ghost-on-dark":
           "bg-transparent text-white border border-white/30 hover:bg-white/10",
         ghost:
-          "bg-transparent text-text hover:text-accent",
+          "bg-transparent text-ink hover:bg-stone-pill",
         destructive:
-          "bg-danger text-white shadow-sm hover:opacity-90",
+          "bg-danger text-white hover:opacity-90",
       },
       size: {
         default: "h-11 px-5 text-sm",

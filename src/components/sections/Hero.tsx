@@ -1,303 +1,248 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import {
+  ACCENT_MOODS,
+  usePlayfulStudio,
+} from "@/components/studio/PlayfulStudioProvider";
 
-const SLIDES = [
-  {
-    badge: "IT SERVICES · NOIDA, INDIA",
-    title: "We don't just build websites. We build businesses.",
-    subtitle:
-      "This is the best time to move your traditional business to digital. Websites, mobile apps, UI/UX, cloud, and AI automation.",
-    ctaText: "Get Free Quote",
-    ctaHref: "/contact",
-    secondaryText: "Explore Services",
-    secondaryHref: "/services",
-    cardTitle: "Services We Deliver",
-    cardItems: [
-      "Website & Custom Software Development",
-      "Mobile Apps (iOS & Android)",
-      "UI/UX Design & Technical SEO",
-      "AI Chatbots, CRM & Cloud Services",
-    ],
-  },
-  {
-    badge: "PROVEN TRACK RECORD",
-    title: "50+ Projects Delivered for Growing Businesses.",
-    subtitle:
-      "30+ happy customers across retail, manufacturing, engineering, and healthcare—built with structured timelines and transparent pricing.",
-    ctaText: "View Our Work",
-    ctaHref: "/portfolio",
-    secondaryText: "Get Free Quote",
-    secondaryHref: "/contact",
-    cardTitle: "Delivery Highlights",
-    cardItems: [
-      "50+ Projects delivered successfully",
-      "30+ Happy customers",
-      "Dedicated Noida engineering team",
-      "Source code handover on completion",
-    ],
-  },
-  {
-    badge: "TRANSPARENT PACKAGES",
-    title: "Clear One-Time Plans Built for Every Stage.",
-    subtitle:
-      "From single-page Starter sites to custom Elite CRM applications—choose a package with clear deliverables and post-launch support.",
-    ctaText: "View Plans",
-    ctaHref: "/pricing",
-    secondaryText: "Get Free Quote",
-    secondaryHref: "/contact",
-    cardTitle: "Website Plans (INR)",
-    cardItems: [
-      "Starter — ₹7,999 (5–7 working days)",
-      "Professional — ₹13,999 (Most Popular)",
-      "Premium — ₹22,999+ (CMS & Admin)",
-      "Elite — ₹34,999+ (Custom CRM & Apps)",
-    ],
-  },
-  {
-    badge: "DIRECT SUPPORT · NOIDA",
-    title: "One Team from Discovery to Deployment.",
-    subtitle:
-      "We handle UI/UX, development, DNS, SSL, and Hostinger/cloud deployment—with 40/30/30 milestone clarity.",
-    ctaText: "Contact Us",
-    ctaHref: "/contact",
-    secondaryText: "Call +91 99367 06276",
-    secondaryHref: "tel:+919936706276",
-    cardTitle: "Reach WebSpark360",
-    cardItems: [
-      "hello@webspark360.com",
-      "support@webspark360.com",
-      "+91 99367 06276 (Call & WhatsApp)",
-      "Noida, Uttar Pradesh, India",
-    ],
-  },
-];
+const FAST_WORDS = ["fast", "60fps", "0.2s", "100/100"];
+const STICKER_LABELS = ["✦", "boing", "360°", "ship"];
 
-const SLIDE_INTERVAL_MS = 5500;
-const REDUCED_INTERVAL_MS = 8000;
+type Sticker = {
+  id: number;
+  label: string;
+  x: number;
+  y: number;
+  rot: number;
+  dark: boolean;
+};
 
-function SlideContent({
-  slide,
-  isFirst,
-}: {
-  slide: (typeof SLIDES)[number];
-  isFirst: boolean;
-}) {
-  const HeadingTag = isFirst ? "h1" : "h2";
-  return (
-    <div className="grid w-full items-center gap-10 lg:grid-cols-12">
-      <div className="lg:col-span-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
-          {slide.badge}
-        </p>
-        <HeadingTag className="mt-3 max-w-[18ch] headline text-white">
-          {slide.title}
-        </HeadingTag>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-          {slide.subtitle}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-4">
-          <Button asChild size="lg">
-            <Link href={slide.ctaHref}>
-              {slide.ctaText}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-          <Button variant="ghost-on-dark" size="lg" asChild>
-            <Link href={slide.secondaryHref}>{slide.secondaryText}</Link>
-          </Button>
-        </div>
-      </div>
+export function Hero({ email = "hello@webspark360.com" }: { email?: string }) {
+  const {
+    incrementSparks,
+    playPop,
+    emitSparks,
+    showToast,
+    accentIdx,
+    setAccentByIndex,
+  } = usePlayfulStudio();
 
-      {/* Right Slide Visual Card */}
-      <div className="lg:col-span-5">
-        <div className="rounded-card border border-white/15 bg-white/5 p-6 shadow-lg backdrop-blur">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-            {slide.cardTitle}
-          </p>
-          <ul className="mt-4 space-y-3">
-            {slide.cardItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-white/90">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
+  const [fastIdx, setFastIdx] = useState(0);
+  const [zipKey, setZipKey] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [stickers, setStickers] = useState<Sticker[]>([]);
 
-export function Hero() {
-  const [trackIndex, setTrackIndex] = useState(0);
-  const [enableTransition, setEnableTransition] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [isTabVisible, setIsTabVisible] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const zoneRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    id: number;
+    ox: number;
+    oy: number;
+  } | null>(null);
+  const nextStickerId = useRef(1);
 
-  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function handleFastClick() {
+    const next = (fastIdx + 1) % FAST_WORDS.length;
+    setFastIdx(next);
+    setZipKey((k) => k + 1);
+    playPop(540 + next * 70, 0.07);
+    incrementSparks(1);
+  }
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
+  function handlePlayfulClick(e: React.MouseEvent<HTMLButtonElement>) {
+    const zone = zoneRef.current;
+    if (!zone) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const zoneRect = zone.getBoundingClientRect();
+    playPop(460, 0.09);
+    incrementSparks(1);
 
-  useEffect(() => {
-    const onVis = () => setIsTabVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
-
-  const isPaused = isHovered || isFocused || !isTabVisible;
-  const activeSlideIndex = trackIndex % SLIDES.length;
-  const intervalMs = reducedMotion ? REDUCED_INTERVAL_MS : SLIDE_INTERVAL_MS;
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      if (reducedMotion) {
-        setTrackIndex((prev) => (prev + 1) % SLIDES.length);
-      } else {
-        setEnableTransition(true);
-        setTrackIndex((prev) => prev + 1);
-      }
-    }, intervalMs);
-    return () => clearInterval(timer);
-  }, [isPaused, reducedMotion, intervalMs]);
-
-  function handleTransitionEnd() {
-    if (!reducedMotion && trackIndex >= SLIDES.length) {
-      setEnableTransition(false);
-      setTrackIndex(0);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setEnableTransition(true);
+    setStickers((prev) => {
+      if (prev.length >= 8) return prev;
+      const added: Sticker[] = [];
+      for (let i = 0; i < 2; i++) {
+        if (prev.length + added.length >= 8) break;
+        const sx =
+          rect.left - zoneRect.left + rect.width / 2 + (Math.random() - 0.5) * 90;
+        const sy =
+          rect.top - zoneRect.top - 10 + (Math.random() - 0.5) * 40;
+        added.push({
+          id: nextStickerId.current++,
+          label: STICKER_LABELS[Math.floor(Math.random() * STICKER_LABELS.length)],
+          x: Math.max(12, Math.min(zoneRect.width - 72, sx)),
+          y: Math.max(12, Math.min(zoneRect.height - 40, sy)),
+          rot: (Math.random() - 0.5) * 18,
+          dark: i % 2 === 0,
         });
-      });
-    }
+      }
+      return [...prev, ...added];
+    });
   }
 
-  function handlePointerEnter() {
-    if (resumeTimerRef.current) {
-      clearTimeout(resumeTimerRef.current);
-      resumeTimerRef.current = null;
-    }
-    setIsHovered(true);
+  function handleSparkClick(e: React.MouseEvent<HTMLButtonElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    setAccentByIndex(accentIdx + 1);
+    emitSparks(r.left + r.width / 2, r.top + r.height / 2, 16);
+    incrementSparks(1);
+    playPop(780, 0.09);
   }
 
-  function handlePointerLeave() {
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = setTimeout(() => {
-      setIsHovered(false);
-    }, 1000);
+  function handleCopyEmail(e: React.MouseEvent<HTMLButtonElement>) {
+    navigator.clipboard?.writeText(email).catch(() => {});
+    setCopied(true);
+    const r = e.currentTarget.getBoundingClientRect();
+    emitSparks(r.left + r.width / 2, r.top + r.height / 2, 8);
+    playPop(720, 0.08);
+    showToast(`Copied ${email}`);
+    setTimeout(() => setCopied(false), 1800);
   }
-
-  function goToSlide(idx: number) {
-    setEnableTransition(true);
-    setTrackIndex(idx);
-  }
-
-  const extendedSlides = [...SLIDES, SLIDES[0]];
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="WebSpark360 highlights"
-      className="border-b border-border bg-footer-bg py-12 text-white lg:py-16"
-      onMouseEnter={handlePointerEnter}
-      onMouseLeave={handlePointerLeave}
-      onFocusCapture={() => setIsFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsFocused(false);
-        }
-      }}
-    >
-      <div className="wrap">
-        {reducedMotion ? (
-          <div className="relative min-h-[420px] lg:min-h-[380px]">
-            {SLIDES.map((s, idx) => (
-              <div
-                key={s.badge}
-                aria-hidden={activeSlideIndex !== idx}
-                className={`transition-opacity duration-500 ${
-                  activeSlideIndex === idx
-                    ? "relative z-10 opacity-100"
-                    : "pointer-events-none absolute inset-0 z-0 opacity-0"
-                }`}
-              >
-                <SlideContent slide={s} isFirst={idx === 0} />
-              </div>
-            ))}
+    <section className="relative overflow-hidden">
+      <div
+        ref={zoneRef}
+        className="container-swiss relative pt-10 pb-16 sm:pt-14 sm:pb-24"
+      >
+        {/* Draggable Stickers spawned by [playful] */}
+        {stickers.map((s) => (
+          <div
+            key={s.id}
+            onPointerDown={(ev) => {
+              ev.currentTarget.setPointerCapture(ev.pointerId);
+              dragStateRef.current = {
+                id: s.id,
+                ox: ev.clientX - s.x,
+                oy: ev.clientY - s.y,
+              };
+              playPop(620, 0.05);
+            }}
+            onPointerMove={(ev) => {
+              const d = dragStateRef.current;
+              if (!d || d.id !== s.id) return;
+              const nx = ev.clientX - d.ox;
+              const ny = ev.clientY - d.oy;
+              setStickers((prev) =>
+                prev.map((item) =>
+                  item.id === s.id ? { ...item, x: nx, y: ny } : item
+                )
+              );
+            }}
+            onPointerUp={() => {
+              dragStateRef.current = null;
+            }}
+            onDoubleClick={() => {
+              setStickers((prev) => prev.filter((item) => item.id !== s.id));
+            }}
+            title="Drag me · Double-click to remove"
+            style={{
+              left: `${s.x}px`,
+              top: `${s.y}px`,
+              transform: `rotate(${s.rot}deg)`,
+              backgroundColor: s.dark ? "#111111" : "var(--accent)",
+              color: "#FAF9F6",
+            }}
+            className="pill absolute z-20 cursor-grab px-3 py-1 font-mono text-xs active:cursor-grabbing"
+          >
+            {s.label}
           </div>
-        ) : (
-          <div className="overflow-hidden">
-            <div
-              onTransitionEnd={handleTransitionEnd}
-              className={`flex min-h-[420px] items-center lg:min-h-[380px] ${
-                enableTransition ? "transition-transform duration-500 ease-out" : ""
-              }`}
-              style={{ transform: `translateX(-${trackIndex * 100}%)` }}
-            >
-              {extendedSlides.map((s, idx) => (
-                <div
-                  key={`${s.badge}-${idx}`}
-                  aria-hidden={idx !== trackIndex}
-                  className="w-full shrink-0"
+        ))}
+
+        {/* Giant Centerpiece Headline with Inline Interactive Toy Pills */}
+        <h1 className="max-w-[1060px] pt-4 font-heading text-[clamp(2.35rem,6.3vw,5rem)] leading-[1.06] font-extrabold tracking-[-0.045em] text-ink">
+          <span className="hero-word">We</span>{" "}
+          <span className="hero-word">build</span>{" "}
+          <button
+            key={zipKey}
+            type="button"
+            onClick={handleFastClick}
+            className={`hero-pill min-w-[3.9em] ${zipKey > 0 ? "animate-zip" : ""}`}
+            title="Click for speed"
+          >
+            {FAST_WORDS[fastIdx]}
+          </button>{" "}
+          <span className="hero-word">websites,</span>{" "}
+          <button
+            type="button"
+            onClick={handlePlayfulClick}
+            className="hero-pill"
+            title="Click to pop stickers"
+          >
+            playful
+          </button>{" "}
+          <span className="hero-word">apps</span>{" "}
+          <span className="hero-word">&amp;</span>{" "}
+          <span className="hero-word">AI</span>{" "}
+          <span className="hero-word">systems</span>{" "}
+          <span className="hero-word">that</span>{" "}
+          <button
+            type="button"
+            onClick={handleSparkClick}
+            className="hero-pill"
+            title="Click to spark & cycle accent"
+          >
+            <span>spark</span>
+            <span className="ml-1" style={{ color: "var(--accent)" }}>
+              ✦
+            </span>
+          </button>
+        </h1>
+
+        {/* Hairline Divider + Balanced 2-Column Sub-Strip */}
+        <div className="hairline-t mt-14 flex flex-col justify-between gap-8 pt-8 sm:mt-20 lg:flex-row lg:items-end">
+          {/* Left: Studio Intro + Primary CTA + Inline Email Copy */}
+          <div className="max-w-xl space-y-5">
+            <p className="text-lg leading-relaxed text-muted sm:text-xl">
+              We craft fast websites, mobile apps &amp; AI systems from Noida.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#brief"
+                className="pill pill-ink px-5 py-2.5 text-sm font-semibold"
+              >
+                Start a project ↓
+              </a>
+              <div className="inline-flex items-center gap-2 pl-1">
+                <span className="text-sm font-bold tracking-tight text-ink sm:text-base">
+                  {email}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={`pill px-3 py-1 font-mono text-xs ${
+                    copied ? "pill-ink" : ""
+                  }`}
                 >
-                  <SlideContent slide={s} isFirst={idx === 0} />
-                </div>
-              ))}
+                  {copied ? "Copied ✓" : "Copy"}
+                </button>
+              </div>
             </div>
           </div>
-        )}
 
-        {/* Thin Progress Segment Indicators */}
-        <div
-          role="tablist"
-          aria-label="Hero slides"
-          className="mt-10 flex items-center gap-3 border-t border-white/10 pt-5"
-        >
-          {SLIDES.map((s, i) => {
-            const isCurrent = i === activeSlideIndex;
-            const isCompleted = i < activeSlideIndex;
-            return (
-              <button
-                key={s.badge}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-label={`Slide ${i + 1}: ${s.badge}`}
-                onClick={() => goToSlide(i)}
-                className="group flex h-6 items-center focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <span className="relative block h-1 w-12 overflow-hidden rounded-full bg-white/20 sm:w-16">
-                  {isCompleted && (
-                    <span className="absolute inset-0 bg-white/45" />
-                  )}
-                  {isCurrent && (
-                    <span
-                      key={`hero-seg-${activeSlideIndex}-${isPaused ? "p" : "r"}-${reducedMotion ? "rm" : "full"}`}
-                      className="absolute inset-0 origin-left bg-primary"
-                      style={
-                        isPaused
-                          ? { transform: "scaleX(1)" }
-                          : { animation: `planProgress ${intervalMs}ms linear forwards` }
-                      }
-                    />
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          {/* Right: Accent Mood Switcher */}
+          <div className="flex items-center gap-2">
+            {ACCENT_MOODS.map((mood, idx) => {
+              const active = accentIdx === idx;
+              return (
+                <button
+                  key={mood.name}
+                  type="button"
+                  title={mood.name}
+                  aria-label={`Set accent to ${mood.name}`}
+                  onClick={(e) => {
+                    setAccentByIndex(idx);
+                    const r = e.currentTarget.getBoundingClientRect();
+                    emitSparks(r.left + r.width / 2, r.top + r.height / 2, 7);
+                    playPop(500 + idx * 50, 0.07);
+                    showToast(`Accent → ${mood.name}`);
+                  }}
+                  className={`h-5 w-5 cursor-pointer rounded-full transition-transform duration-300 hover:scale-125 ${
+                    active ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : ""
+                  }`}
+                  style={{ backgroundColor: mood.hex }}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

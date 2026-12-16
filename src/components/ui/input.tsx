@@ -21,7 +21,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           ref={ref}
           className={cn(
-            "h-11 w-full rounded-btn border border-border bg-bg px-3.5 text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1",
+            "h-11 w-full rounded-full border border-hairline bg-paper px-4 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-ink/15",
             error && "border-danger",
             className
           )}
@@ -58,7 +58,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={inputId}
           ref={ref}
           className={cn(
-            "min-h-[104px] w-full rounded-btn border border-border bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1",
+            "min-h-[112px] w-full rounded-[20px] border border-hairline bg-paper px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-ink/15",
             error && "border-danger",
             className
           )}
@@ -95,7 +95,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           id={inputId}
           ref={ref}
           className={cn(
-            "h-11 w-full rounded-btn border border-border bg-bg px-3.5 text-sm text-text focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-1",
+            "h-11 w-full rounded-full border border-hairline bg-paper px-4 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink/15",
             error && "border-danger",
             className
           )}
