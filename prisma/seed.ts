@@ -4,9 +4,14 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 
+const rawDbUrl = process.env.DATABASE_URL ?? "";
+const connectionString = rawDbUrl.includes("uselibpqcompat=")
+  ? rawDbUrl
+  : rawDbUrl.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/i, "$1verify-full");
+
 const adapter = new PrismaPg(
   {
-    connectionString: process.env.DATABASE_URL ?? "",
+    connectionString,
   },
   { schema: process.env.DATABASE_SCHEMA || "public" },
 );

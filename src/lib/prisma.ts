@@ -5,10 +5,15 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+function normalizeConnectionString(url: string) {
+  if (!url || url.includes("uselibpqcompat=")) return url;
+  return url.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/i, "$1verify-full");
+}
+
 function createPrismaClient() {
   const adapter = new PrismaPg(
     {
-      connectionString: process.env.DATABASE_URL ?? "",
+      connectionString: normalizeConnectionString(process.env.DATABASE_URL ?? ""),
     },
     { schema: process.env.DATABASE_SCHEMA || "public" },
   );
