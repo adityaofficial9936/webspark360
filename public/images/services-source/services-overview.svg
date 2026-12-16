@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1920" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FB"/>
+      <stop offset="65%" stop-color="#F2F6FD"/>
+      <stop offset="100%" stop-color="#F6F8FD"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="55%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#C7D7F6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#EAF0FB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#2F66B0"/>
+    </linearGradient>
+    <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8DCF8"/>
+      <stop offset="100%" stop-color="#A8B4EC"/>
+    </linearGradient>
+    <linearGradient id="grad-periwinkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7EEFC"/>
+      <stop offset="100%" stop-color="#C2D2F4"/>
+    </linearGradient>
+    <linearGradient id="grad-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="grad-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F1629" flood-opacity="0.09"/>
+    </filter>
+    <filter id="light-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2F66B0" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#glow-blue)"/>
+  
+    <!-- Soft flowing ribbons sweeping from left-center to right -->
+    <path d="M560 760 C 820 520, 1180 680, 1980 260 L 1980 540 C 1340 820, 960 660, 560 880 Z" fill="url(#grad-periwinkle)" opacity="0.65"/>
+    <path d="M680 640 C 980 390, 1340 580, 1980 180 L 1980 390 C 1360 680, 1020 500, 680 730 Z" fill="url(#grad-lavender)" opacity="0.55"/>
+    <path d="M780 560 C 1100 330, 1460 470, 1980 140" stroke="url(#grad-blue)" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- 8 rounded abstract tiles following a gentle arc on the right 65% -->
+    <g filter="url(#soft-shadow)">
+      <!-- 1. Browser tile -->
+      <rect x="770" y="470" width="128" height="128" rx="28" fill="url(#grad-white)"/>
+      <rect x="798" y="502" width="72" height="64" rx="12" fill="url(#grad-periwinkle)"/>
+      <rect x="798" y="502" width="72" height="18" rx="8" fill="#2F66B0"/>
+
+      <!-- 2. Phone tile -->
+      <rect x="920" y="340" width="128" height="128" rx="28" fill="url(#grad-blue)"/>
+      <rect x="962" y="366" width="44" height="76" rx="10" fill="#FFFFFF" opacity="0.9"/>
+
+      <!-- 3. Cloud tile -->
+      <rect x="1080" y="455" width="128" height="128" rx="28" fill="url(#grad-white)"/>
+      <circle cx="1132" cy="522" r="22" fill="#A8B4EC"/>
+      <circle cx="1158" cy="516" r="26" fill="#2F66B0"/>
+
+      <!-- 4. Chart tile -->
+      <rect x="1235" y="295" width="128" height="128" rx="28" fill="url(#grad-navy)"/>
+      <rect x="1268" y="355" width="16" height="34" rx="6" fill="#A8B4EC"/>
+      <rect x="1292" y="338" width="16" height="51" rx="6" fill="#4A84D6"/>
+      <rect x="1316" y="320" width="16" height="69" rx="6" fill="#FFFFFF"/>
+
+      <!-- 5. Chip tile -->
+      <rect x="1395" y="415" width="128" height="128" rx="28" fill="url(#grad-lavender)"/>
+      <rect x="1433" y="453" width="52" height="52" rx="14" fill="#0F1629"/>
+
+      <!-- 6. Chat bubble tile -->
+      <rect x="1555" y="265" width="128" height="128" rx="28" fill="url(#grad-white)"/>
+      <rect x="1587" y="303" width="64" height="46" rx="16" fill="#2F66B0"/>
+
+      <!-- 7. Cart/Bag tile -->
+      <rect x="1690" y="415" width="128" height="128" rx="28" fill="url(#grad-blue)"/>
+      <rect x="1728" y="458" width="52" height="48" rx="12" fill="#FFFFFF" opacity="0.9"/>
+
+      <!-- 8. Curve tile -->
+      <rect x="1535" y="545" width="128" height="128" rx="28" fill="url(#grad-white)"/>
+      <path d="M1566 632 C 1588 575, 1612 635, 1634 580" stroke="#0F1629" stroke-width="8" stroke-linecap="round"/>
+    </g>
+
+    <!-- One coral accent dot -->
+    <circle cx="1352" cy="298" r="20" fill="#E8694A" filter="url(#light-shadow)"/>
+    
+  <!-- Calm fade across bottom 28% so overlapping white text cards stay clean -->
+  <linearGradient id="bottom-calm" x1="0" y1="734" x2="0" y2="1080" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F6F8FD" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#F6F8FD" stop-opacity="0.92"/>
+  </linearGradient>
+  <rect x="0" y="734" width="1920" height="346" fill="url(#bottom-calm)"/>
+</svg>

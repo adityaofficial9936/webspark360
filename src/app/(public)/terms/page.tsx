@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { active } from "@/lib/catalog";
 import { Intro, meta } from "@/components/sections/Public";
+import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
 import { CTA } from "@/components/sections/CTA";
 
 export function generateMetadata() {
@@ -17,24 +18,20 @@ export default async function Terms() {
   const terms = await prisma.termsSection.findMany(active);
   return (
     <>
-      <Intro title="Terms of service" />
-      <div className="mx-auto max-w-3xl space-y-10 px-5 pt-14">
-        {terms.map((t) => (
-          <section key={t.id}>
-            <h2 className="flex items-center gap-4 text-2xl font-bold">
-              <span className="rounded-full border-2 border-ink bg-sun px-3 py-1 text-base">
-                {String(t.number).padStart(2, "0")}
-              </span>
-              {t.title}
-            </h2>
-            <ul className="mt-4 list-disc space-y-2 pl-6">
-              {t.clauses.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <Intro
+        title="Terms of service"
+        description="Hover or select any clause group to inspect scope, milestone payments, hosting, and ownership terms."
+      />
+      <PolicyHoverExplorer
+        sections={terms.map((t) => ({
+          id: t.id,
+          number: String(t.number).padStart(2, "0"),
+          title: t.title,
+          clauses: t.clauses,
+        }))}
+        footerText="Questions about our terms? Email"
+        footerLink={{ label: "Read Refund Policy →", href: "/refund-policy" }}
+      />
       <CTA />
     </>
   );

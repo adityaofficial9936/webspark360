@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FB"/>
+      <stop offset="65%" stop-color="#F2F6FD"/>
+      <stop offset="100%" stop-color="#F6F8FD"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="55%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#C7D7F6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#EAF0FB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#2F66B0"/>
+    </linearGradient>
+    <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8DCF8"/>
+      <stop offset="100%" stop-color="#A8B4EC"/>
+    </linearGradient>
+    <linearGradient id="grad-periwinkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7EEFC"/>
+      <stop offset="100%" stop-color="#C2D2F4"/>
+    </linearGradient>
+    <linearGradient id="grad-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="grad-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F1629" flood-opacity="0.09"/>
+    </filter>
+    <filter id="light-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2F66B0" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#glow-blue)"/>
+  
+    <!-- Three thin data lines -->
+    <g stroke="#2F66B0" stroke-width="6" stroke-linecap="round" opacity="0.65">
+      <line x1="650" y1="440" x2="650" y2="575"/>
+      <line x1="800" y1="440" x2="800" y2="555"/>
+      <line x1="965" y1="440" x2="965" y2="575"/>
+    </g>
+    <!-- One coral dot on middle line -->
+    <circle cx="800" cy="500" r="16" fill="#E8694A" filter="url(#light-shadow)"/>
+    <!-- Smooth layered cloud in blue and white -->
+    <g filter="url(#soft-shadow)">
+      <path d="M540 445 H1075 C1155 445 1215 390 1215 318 C1215 252 1165 200 1100 194 C1075 112 998 62 905 62 C805 62 722 126 702 214 C690 210 676 208 662 208 C578 208 510 272 508 352 C466 368 440 404 440 445 Z" fill="url(#grad-blue)" transform="translate(0 70) scale(0.92)" transform-origin="800 300"/>
+      <path d="M565 445 H1045 C1115 445 1168 396 1168 332 C1168 274 1125 228 1068 222 C1045 152 978 108 898 108 C812 108 742 164 724 240 C650 240 592 296 592 368 C550 380 526 410 526 445 Z" fill="url(#grad-white)" opacity="0.92" transform="translate(20 65) scale(0.88)" transform-origin="800 320"/>
+    </g>
+    <!-- Bottom stack: 2 rounded server blocks and 1 database cylinder -->
+    <g filter="url(#light-shadow)">
+      <!-- Database cylinder left -->
+      <rect x="540" y="575" width="180" height="145" rx="32" fill="url(#grad-lavender)"/>
+      <ellipse cx="630" cy="595" rx="90" ry="26" fill="#D8DCF8"/>
+      <!-- Two server blocks right -->
+      <rect x="755" y="555" width="315" height="78" rx="22" fill="url(#grad-navy)"/>
+      <circle cx="805" cy="594" r="10" fill="#4A84D6"/>
+      <rect x="755" y="648" width="315" height="78" rx="22" fill="url(#grad-blue)"/>
+      <circle cx="805" cy="687" r="10" fill="#FFFFFF" opacity="0.85"/>
+    </g>
+    
+  <!-- Calm fade across bottom 28% so overlapping white text cards stay clean -->
+  <linearGradient id="bottom-calm" x1="0" y1="816" x2="0" y2="1200" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F6F8FD" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#F6F8FD" stop-opacity="0.92"/>
+  </linearGradient>
+  <rect x="0" y="816" width="1600" height="384" fill="url(#bottom-calm)"/>
+</svg>

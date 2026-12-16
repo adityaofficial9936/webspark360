@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/sections/SectionHeading";
+import { IconTileShowcase } from "@/components/sections/IconTileShowcase";
 
 export const metadata: Metadata = {
   title: "Design System — Corporate IT | WebSpark360",
@@ -92,6 +93,11 @@ export default function DesignSystemPage() {
             </Select>
             <Textarea label="Requirements" placeholder="Tell us about your project..." />
           </Card>
+        </section>
+
+        <section className="space-y-6">
+          <SectionHeading eyebrow="INTERACTION" title="IconTile Variants & Animations" />
+          <IconTileShowcase />
         </section>
       </div>
     </div>

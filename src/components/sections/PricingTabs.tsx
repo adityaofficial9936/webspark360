@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
@@ -20,9 +20,23 @@ export function PricingTabs({
 }) {
   const [tab, setTab] = useState<"plans" | "addons" | "care">("plans");
 
+  useEffect(() => {
+    const syncHash = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (hash === "add-ons") setTab("addons");
+      else if (hash === "care-plans") setTab("care");
+      else if (["starter", "professional", "premium", "elite"].includes(hash)) {
+        setTab("plans");
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
   return (
-    <div className="space-y-8">
-      <div className="inline-flex rounded-card border border-border bg-bg-soft p-1">
+    <div id="add-ons" className="scroll-mt-28 space-y-8">
+      <div id="care-plans" className="inline-flex scroll-mt-28 rounded-card border border-border bg-bg-soft p-1">
         {[
           { id: "plans", label: "Website plans" },
           { id: "addons", label: "Add-ons" },

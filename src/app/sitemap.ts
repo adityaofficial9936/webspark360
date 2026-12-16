@@ -1,6 +1,7 @@
 import { origin as baseUrl } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { SERVICES } from "@/config/services";
 
 export const dynamic = "force-dynamic";
 
@@ -36,11 +37,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ]);
 
+    const serviceSlugs = new Set([
+      ...SERVICES.map((s) => s.slug),
+      ...services.map((s) => s.slug),
+    ]);
+
     return [
       ...staticRoutes,
-      ...services.map((s) => ({
-        url: `${baseUrl}/services/${encodeURIComponent(s.slug)}`,
-        lastModified: s.updatedAt,
+      ...Array.from(serviceSlugs).map((slug) => ({
+        url: `${baseUrl}/services/${encodeURIComponent(slug)}`,
       })),
       ...posts.map((p) => ({
         url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
@@ -52,6 +57,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ];
   } catch {
-    return staticRoutes;
+    return [
+      ...staticRoutes,
+      ...SERVICES.map((s) => ({
+        url: `${baseUrl}/services/${encodeURIComponent(s.slug)}`,
+      })),
+    ];
   }
 }

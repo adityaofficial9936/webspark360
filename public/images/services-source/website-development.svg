@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FB"/>
+      <stop offset="65%" stop-color="#F2F6FD"/>
+      <stop offset="100%" stop-color="#F6F8FD"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="55%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#C7D7F6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#EAF0FB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#2F66B0"/>
+    </linearGradient>
+    <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8DCF8"/>
+      <stop offset="100%" stop-color="#A8B4EC"/>
+    </linearGradient>
+    <linearGradient id="grad-periwinkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7EEFC"/>
+      <stop offset="100%" stop-color="#C2D2F4"/>
+    </linearGradient>
+    <linearGradient id="grad-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="grad-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F1629" flood-opacity="0.09"/>
+    </filter>
+    <filter id="light-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2F66B0" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#glow-blue)"/>
+  
+    <!-- Back lavender window -->
+    <g filter="url(#light-shadow)">
+      <rect x="420" y="160" width="600" height="410" rx="28" fill="url(#grad-lavender)"/>
+      <rect x="420" y="160" width="600" height="54" rx="28" fill="#B5C0F0" opacity="0.6"/>
+    </g>
+    <!-- Middle blue window -->
+    <g filter="url(#soft-shadow)">
+      <rect x="490" y="235" width="620" height="430" rx="28" fill="url(#grad-blue)"/>
+      <rect x="490" y="235" width="620" height="56" rx="28" fill="#235396" opacity="0.45"/>
+      <rect x="536" y="330" width="320" height="110" rx="18" fill="#FFFFFF" opacity="0.22"/>
+      <rect x="536" y="466" width="160" height="120" rx="16" fill="#FFFFFF" opacity="0.16"/>
+      <rect x="716" y="466" width="160" height="120" rx="16" fill="#FFFFFF" opacity="0.16"/>
+    </g>
+    <!-- Front white window -->
+    <g filter="url(#soft-shadow)">
+      <rect x="560" y="310" width="630" height="440" rx="28" fill="url(#grad-white)" stroke="#DCE5F5" stroke-width="2"/>
+      <!-- Top bar -->
+      <path d="M560 338C560 322.536 572.536 310 588 310H1162C1177.46 310 1190 322.536 1190 338V368H560V338Z" fill="#EDF2FB"/>
+      <!-- Three dots on front bar: one coral dot, two periwinkle -->
+      <circle cx="604" cy="339" r="9" fill="#E8694A"/>
+      <circle cx="634" cy="339" r="9" fill="#C4D3F0"/>
+      <circle cx="664" cy="339" r="9" fill="#C4D3F0"/>
+      <!-- Abstract layout blocks -->
+      <rect x="606" y="408" width="538" height="136" rx="20" fill="url(#grad-periwinkle)"/>
+      <rect x="638" y="446" width="240" height="22" rx="11" fill="#2F66B0" opacity="0.85"/>
+      <rect x="638" y="484" width="160" height="16" rx="8" fill="#2F66B0" opacity="0.35"/>
+      <rect x="606" y="572" width="166" height="130" rx="18" fill="#F1F5FC" stroke="#E1E9F7" stroke-width="2"/>
+      <rect x="792" y="572" width="166" height="130" rx="18" fill="#F1F5FC" stroke="#E1E9F7" stroke-width="2"/>
+      <rect x="978" y="572" width="166" height="130" rx="18" fill="#F1F5FC" stroke="#E1E9F7" stroke-width="2"/>
+    </g>
+    <!-- Soft angle bracket shapes < / > in navy on the right -->
+    <g stroke="#0F1629" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" filter="url(#light-shadow)">
+      <path d="M1260 400 L1215 445 L1260 490"/>
+      <path d="M1308 388 L1284 502"/>
+      <path d="M1334 400 L1379 445 L1334 490"/>
+    </g>
+    
+  <!-- Calm fade across bottom 28% so overlapping white text cards stay clean -->
+  <linearGradient id="bottom-calm" x1="0" y1="816" x2="0" y2="1200" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F6F8FD" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#F6F8FD" stop-opacity="0.92"/>
+  </linearGradient>
+  <rect x="0" y="816" width="1600" height="384" fill="url(#bottom-calm)"/>
+</svg>

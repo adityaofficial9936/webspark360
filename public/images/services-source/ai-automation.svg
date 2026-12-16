@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FB"/>
+      <stop offset="65%" stop-color="#F2F6FD"/>
+      <stop offset="100%" stop-color="#F6F8FD"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="55%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#C7D7F6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#EAF0FB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#2F66B0"/>
+    </linearGradient>
+    <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8DCF8"/>
+      <stop offset="100%" stop-color="#A8B4EC"/>
+    </linearGradient>
+    <linearGradient id="grad-periwinkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7EEFC"/>
+      <stop offset="100%" stop-color="#C2D2F4"/>
+    </linearGradient>
+    <linearGradient id="grad-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="grad-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F1629" flood-opacity="0.09"/>
+    </filter>
+    <filter id="light-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2F66B0" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#glow-blue)"/>
+  
+    <!-- Gentle gear outline behind -->
+    <g transform="translate(800 445)" stroke="#C2D2F4" stroke-width="16" opacity="0.6">
+      <circle cx="0" cy="0" r="220"/>
+      <path d="M0 -255 V-220 M0 220 V255 M-255 0 H-220 M220 0 H255 M-180 -180 L-156 -156 M156 156 L180 180 M180 -180 L156 -156 M-156 156 L-180 180" stroke-linecap="round"/>
+    </g>
+    <!-- Curved connector lines to 3 outer circles -->
+    <g stroke="#2F66B0" stroke-width="6" stroke-linecap="round" opacity="0.65">
+      <path d="M680 390 Q 520 350 450 265"/>
+      <path d="M920 390 Q 1080 340 1165 270"/>
+      <path d="M915 530 Q 1080 575 1175 630"/>
+    </g>
+    <g filter="url(#light-shadow)">
+      <circle cx="450" cy="265" r="46" fill="url(#grad-lavender)"/>
+      <circle cx="1165" cy="270" r="42" fill="url(#grad-white)" stroke="#DCE5F5" stroke-width="2"/>
+      <circle cx="1175" cy="630" r="50" fill="url(#grad-periwinkle)"/>
+    </g>
+    <!-- Center AI chip in blue and navy -->
+    <g filter="url(#soft-shadow)">
+      <rect x="655" y="300" width="290" height="290" rx="54" fill="url(#grad-navy)"/>
+      <rect x="695" y="340" width="210" height="210" rx="38" fill="url(#grad-blue)"/>
+    </g>
+    <!-- One coral spark at chip centre -->
+    <path d="M800 392 L814 431 L853 445 L814 459 L800 498 L786 459 L747 445 L786 431 Z" fill="#E8694A"/>
+    
+  <!-- Calm fade across bottom 28% so overlapping white text cards stay clean -->
+  <linearGradient id="bottom-calm" x1="0" y1="816" x2="0" y2="1200" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F6F8FD" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#F6F8FD" stop-opacity="0.92"/>
+  </linearGradient>
+  <rect x="0" y="816" width="1600" height="384" fill="url(#bottom-calm)"/>
+</svg>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Briefcase, Users, Layers, CheckCircle2 } from "lucide-react";
+import { IconTile } from "@/components/ui/IconTile";
 
 function CountUp({ target, suffix = "+" }: { target: number; suffix?: string }) {
   const [value, setValue] = useState(0);
@@ -66,7 +67,7 @@ export function StatsRow({
   return (
     <section className="border-b border-border bg-bg py-8">
       <div className="wrap grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
-        {items.map(({ icon: Icon, value, label }, idx) => {
+        {items.map(({ icon, value, label }, idx) => {
           const isSelected = selectedIndex === idx;
           return (
             <button
@@ -74,21 +75,18 @@ export function StatsRow({
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedIndex(isSelected ? null : idx)}
-              className={`flex cursor-pointer items-center gap-4 rounded-card border p-5 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-accent ${
+              className={`group/card flex cursor-pointer items-center gap-4 rounded-card border p-5 text-left transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent ${
                 isSelected
                   ? "-translate-y-0.5 border-accent/50 bg-[#EEF4FF] ring-2 ring-accent/25 shadow-[0_0_24px_rgba(27,103,178,0.32),0_8px_24px_rgba(11,18,32,0.12)]"
-                  : "border-border bg-bg-soft shadow-sm hover:border-accent/30 hover:shadow-md"
+                  : "border-border bg-bg-soft shadow-sm hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
               }`}
             >
-              <div
-                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-                  isSelected
-                    ? "bg-accent text-white shadow-[0_0_12px_rgba(27,103,178,0.45)]"
-                    : "bg-accent/10 text-accent"
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
+              <IconTile
+                icon={icon}
+                size="md"
+                animation="pulse"
+                className={isSelected ? "!bg-accent !text-white" : undefined}
+              />
               <div>
                 <p className="font-heading text-2xl font-bold text-text sm:text-3xl">{value}</p>
                 <p className="text-xs font-medium text-muted sm:text-sm">{label}</p>

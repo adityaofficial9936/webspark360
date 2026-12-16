@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
+import { SERVICES } from "@/config/services";
 import { Hero } from "@/components/sections/Hero";
 import { StatsRow } from "@/components/sections/StatsRow";
 import { Services, Stories, Process, meta } from "@/components/sections/Public";
@@ -23,6 +24,7 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
 import { CTA } from "@/components/sections/CTA";
 
 export async function generateMetadata() {
@@ -33,11 +35,16 @@ export async function generateMetadata() {
   };
 }
 
-const WHY_ITEMS = [
-  { icon: ShieldCheck, title: "Transparent pricing", body: "Clear one-time packages and 40/30/30 milestones with no hidden fees." },
-  { icon: Zap, title: "Structured delivery", body: "Defined timelines from 5–7 working days for Starter to 15–20 days for Professional." },
-  { icon: Headphones, title: "Ongoing support", body: "30–90 days post-launch bug-fix support included, plus optional monthly care." },
-  { icon: Layers, title: "One team end to end", body: "Design, engineering, DNS, SSL, and deployment handled in one place." },
+const WHY_ITEMS: Array<{
+  icon: typeof ShieldCheck;
+  anim: IconTileAnimation;
+  title: string;
+  body: string;
+}> = [
+  { icon: ShieldCheck, anim: "draw-check", title: "Transparent pricing", body: "Clear one-time packages and 40/30/30 milestones with no hidden fees." },
+  { icon: Zap, anim: "flash", title: "Structured delivery", body: "Defined timelines from 5\u20137 working days for Starter to 15\u201320\u00A0days for Professional." },
+  { icon: Headphones, anim: "pulse", title: "Ongoing support", body: "30\u201390\u00A0days post-launch bug-fix support included, plus optional monthly care." },
+  { icon: Layers, anim: "lift", title: "One team end to end", body: "Design, engineering, DNS, SSL, and deployment handled in one place." },
 ];
 
 const INDUSTRIES = [
@@ -102,17 +109,24 @@ export default async function HomePage() {
       {/* 2. Stats row */}
       <StatsRow projects={projectsNum} customers={customersNum} />
 
-      {/* 3. Services (8 hover cards) */}
-      {!!services.length && (
-        <section className="wrap block-space">
+      {/* 3. Services (from config/services.ts) */}
+      <section className="wrap block-space">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
             eyebrow="SERVICES"
             title="Everything you need to go digital"
-            description="Eight core IT services designed, built, and supported for growing businesses."
+            description="Nine core IT services designed, built, and supported for growing businesses."
           />
-          <Services items={services} />
-        </section>
-      )}
+          <Link
+            href="/services"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-footer-bg px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-footer-bg/90"
+          >
+            Explore all services
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <Services items={SERVICES} />
+      </section>
 
       {/* 4. Why WebSpark360 */}
       <section className="border-y border-border bg-bg-soft">
@@ -121,12 +135,10 @@ export default async function HomePage() {
             eyebrow="WHY WEBSPARK360"
             title="Built for businesses that want reliable delivery"
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY_ITEMS.map(({ icon: Icon, title, body }) => (
+          <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY_ITEMS.map(({ icon, anim, title, body }) => (
               <Card key={title} hoverable>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                  <Icon className="h-5 w-5" />
-                </div>
+                <IconTile icon={icon} size="md" animation={anim} />
                 <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
                 <p className="mt-2 text-sm text-muted">{body}</p>
               </Card>
@@ -166,10 +178,8 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="lg:col-span-5">
-            <Card className="space-y-4">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                <Bot className="h-6 w-6" />
-              </div>
+            <Card hoverable className="space-y-4">
+              <IconTile icon={Bot} size="md" animation="pulse" />
               <h3 className="font-heading text-xl font-bold text-text">
                 CRM &amp; Chatbot Solutions
               </h3>
@@ -198,12 +208,10 @@ export default async function HomePage() {
             eyebrow="INDUSTRIES"
             title="Industries we serve"
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {INDUSTRIES.map(({ title, desc, icon: Icon }) => (
+          <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {INDUSTRIES.map(({ title, desc, icon }) => (
               <Card key={title} hoverable>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
-                  <Icon className="h-5 w-5" />
-                </div>
+                <IconTile icon={icon} size="sm" animation="pulse" />
                 <h3 className="mt-4 font-heading text-lg font-bold text-text">{title}</h3>
                 <p className="mt-1.5 text-sm text-muted">{desc}</p>
               </Card>

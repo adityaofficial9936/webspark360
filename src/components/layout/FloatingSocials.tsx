@@ -1,23 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 export function FloatingSocials() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 240);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  if (!visible) return null;
-
   return (
     <div
       aria-label="Social media links"
-      className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-2 rounded-card border border-accent/40 bg-footer-bg p-1.5 ring-1 ring-accent/30 shadow-[0_0_24px_rgba(27,103,178,0.45),0_8px_24px_rgba(11,18,32,0.45)] sm:flex"
+      className="fixed right-3 top-1/2 z-50 hidden -translate-y-1/2 flex-col gap-2 rounded-card border border-accent/40 bg-footer-bg p-1.5 ring-1 ring-accent/30 shadow-[0_0_24px_rgba(27,103,178,0.45),0_8px_24px_rgba(11,18,32,0.45)] sm:flex"
     >
       <a
         href="https://www.instagram.com/webspark.360"

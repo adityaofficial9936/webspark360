@@ -20,13 +20,15 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-card border p-6 transition-all duration-150 ease-out",
+        "group/card h-full rounded-card border p-6 transition-[transform,box-shadow,border-color] duration-200 ease-out",
         isDark
           ? "border-white/10 bg-footer-bg text-white shadow-md"
           : variant === "soft"
           ? "border-border bg-bg-soft text-text shadow-sm"
           : "border-border bg-bg text-text shadow-sm",
-        hoverable && !isDark && "hover:-translate-y-[3px] hover:border-accent hover:shadow-md",
+        hoverable &&
+          !isDark &&
+          "hover:translate-y-[var(--hover-lift,-2px)] hover:border-primary/35 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] focus-within:translate-y-[var(--hover-lift,-2px)] focus-within:border-primary/35 focus-within:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)]",
         className
       )}
     >

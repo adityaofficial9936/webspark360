@@ -1,4 +1,5 @@
 import { copy, money, websitePlans } from "@/lib/catalog";
+import { getServiceBySlug } from "@/config/services";
 import { Process } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GridBackground } from "@/components/sections/GridBackground";
+import { ServiceImage } from "@/components/ui/ServiceImage";
 import { FAQ } from "@/components/sections/FAQ";
 import { CTA } from "@/components/sections/CTA";
 
@@ -18,16 +20,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({ where: { slug } });
-  if (!service?.isActive) return { title: "Service Not Found | WebSpark360" };
+  const dbService = await prisma.service.findUnique({ where: { slug } });
+  const cfgService = getServiceBySlug(slug);
+  if (!dbService?.isActive && !cfgService) {
+    return { title: "Service Not Found | WebSpark360" };
+  }
+
+  const title = dbService?.seoTitle || `${dbService?.title || cfgService?.title} | WebSpark360`;
+  const description =
+    dbService?.seoDescription || dbService?.shortDescription || cfgService?.description || "";
 
   return {
     alternates: { canonical: `/services/${encodeURIComponent(slug)}` },
-    title: service.seoTitle || `${service.title} | WebSpark360`,
-    description: service.seoDescription || service.shortDescription,
+    title,
+    description,
     openGraph: {
-      title: service.seoTitle || `${service.title} | WebSpark360`,
-      description: service.seoDescription || service.shortDescription,
+      title,
+      description,
     },
   };
 }
@@ -38,8 +47,18 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = await prisma.service.findUnique({ where: { slug } });
-  if (!service || !service.isActive) notFound();
+  const dbService = await prisma.service.findUnique({ where: { slug } });
+  const cfgService = getServiceBySlug(slug);
+  if ((!dbService || !dbService.isActive) && !cfgService) notFound();
+
+  const service = dbService?.isActive
+    ? dbService
+    : {
+        title: cfgService!.title,
+        shortDescription: cfgService!.shortDescription,
+        content: `${cfgService!.description}\n\nKey deliverables:\n${cfgService!.bullets.map((b) => `• ${b}`).join("\n")}`,
+        startingPrice: null as number | null,
+      };
 
   const website = slug === "website-development";
   const data = await copy();
@@ -66,26 +85,41 @@ export default async function ServiceDetailPage({
           __html: JSON.stringify(schema).replaceAll("<", "\\u003c"),
         }}
       />
-      <GridBackground theme="light" className="border-b-2 border-ink">
-        <header className="wrap space-y-6 py-16">
-          <h1 className="headline text-ink">{service.title}</h1>
-          <p className="max-w-2xl text-lg text-ink/85">{service.shortDescription}</p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Button asChild>
-              <Link
-                href={`/contact?service=${encodeURIComponent(service.title)}`}
-              >
-                Get Free Quote
-              </Link>
-            </Button>
-            {website && (
-              <Button variant="secondary" asChild>
-                <Link href="/pricing">View Plans</Link>
+      <GridBackground theme="light" className="border-b border-border">
+        <header className="wrap grid items-center gap-10 py-14 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-6">
+            <h1 className="headline text-ink">{service.title}</h1>
+            <p className="max-w-2xl text-lg text-ink/85">{service.shortDescription}</p>
+            <div className="flex flex-wrap items-center gap-5">
+              <Button asChild>
+                <Link
+                  href={`/contact?service=${encodeURIComponent(service.title)}`}
+                >
+                  Get Free Quote
+                </Link>
               </Button>
-            )}
-            {price != null && (
-              <Badge variant="sun">Starting at {money(price)}</Badge>
-            )}
+              {website && (
+                <Button variant="secondary" asChild>
+                  <Link href="/pricing">View Plans</Link>
+                </Button>
+              )}
+              {price != null && (
+                <Badge variant="sun">Starting at {money(price)}</Badge>
+              )}
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-border bg-[#EAF0FB] shadow-sm">
+              <ServiceImage
+                src={cfgService?.image || `/images/services/${slug}.webp`}
+                alt={cfgService?.imageAlt || service.title}
+                title={service.title}
+                icon={cfgService?.icon || "Code2"}
+                priority
+                sizes="(min-width: 1024px) 540px, 100vw"
+                className="object-cover"
+              />
+            </div>
           </div>
         </header>
       </GridBackground>

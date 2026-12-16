@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FB"/>
+      <stop offset="65%" stop-color="#F2F6FD"/>
+      <stop offset="100%" stop-color="#F6F8FD"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="55%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#C7D7F6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#EAF0FB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A84D6"/>
+      <stop offset="100%" stop-color="#2F66B0"/>
+    </linearGradient>
+    <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8DCF8"/>
+      <stop offset="100%" stop-color="#A8B4EC"/>
+    </linearGradient>
+    <linearGradient id="grad-periwinkle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7EEFC"/>
+      <stop offset="100%" stop-color="#C2D2F4"/>
+    </linearGradient>
+    <linearGradient id="grad-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D2A4A"/>
+      <stop offset="100%" stop-color="#0F1629"/>
+    </linearGradient>
+    <linearGradient id="grad-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0F1629" flood-opacity="0.09"/>
+    </filter>
+    <filter id="light-shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2F66B0" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#glow-blue)"/>
+  
+    <!-- Magnifier ring at upper left -->
+    <g filter="url(#light-shadow)">
+      <circle cx="465" cy="310" r="88" fill="#FFFFFF" fill-opacity="0.65" stroke="#0F1629" stroke-width="18"/>
+      <line x1="528" y1="373" x2="600" y2="445" stroke="#0F1629" stroke-width="20" stroke-linecap="round"/>
+    </g>
+    <!-- 5 rising rounded bars in blue gradients -->
+    <g filter="url(#soft-shadow)">
+      <rect x="450" y="570" width="110" height="190" rx="24" fill="url(#grad-lavender)"/>
+      <rect x="590" y="505" width="110" height="255" rx="24" fill="url(#grad-periwinkle)"/>
+      <rect x="730" y="420" width="110" height="340" rx="24" fill="#6BA0E5"/>
+      <rect x="870" y="330" width="110" height="430" rx="24" fill="url(#grad-blue)"/>
+      <rect x="1010" y="235" width="110" height="525" rx="24" fill="url(#grad-navy)"/>
+    </g>
+    <!-- Smooth upward ribbon arrow with coral tip -->
+    <path d="M470 490 Q 740 420 1165 185" stroke="#2F66B0" stroke-width="16" stroke-linecap="round" fill="none" filter="url(#light-shadow)"/>
+    <path d="M1110 175 L1182 176 L1145 238 Z" fill="#E8694A"/>
+    
+  <!-- Calm fade across bottom 28% so overlapping white text cards stay clean -->
+  <linearGradient id="bottom-calm" x1="0" y1="816" x2="0" y2="1200" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F6F8FD" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#F6F8FD" stop-opacity="0.92"/>
+  </linearGradient>
+  <rect x="0" y="816" width="1600" height="384" fill="url(#bottom-calm)"/>
+</svg>

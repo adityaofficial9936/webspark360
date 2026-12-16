@@ -46,7 +46,9 @@ export default async function PricingPage() {
           care={data.care}
         />
 
-        <PlanFinder />
+        <div id="finder" className="scroll-mt-28">
+          <PlanFinder />
+        </div>
 
         {compareTable && (
           <section className="space-y-4 pt-4">

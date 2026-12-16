@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { FooterContactForm } from "@/components/forms/FooterContactForm";
+import { IconTile } from "@/components/ui/IconTile";
+import { SERVICES } from "@/config/services";
 import type { ServiceLink } from "./Navbar";
 
 export function Footer({
@@ -8,8 +10,9 @@ export function Footer({
   services,
 }: {
   settings: Record<string, string>;
-  services: ServiceLink[];
+  services?: ServiceLink[];
 }) {
+  void services;
   const email = settings.email || "hello@webspark360.com";
   const phone = settings.phone || "+91 99367 06276";
   const whatsapp = (settings.whatsapp || "919936706276").replace(/[^0-9]/g, "");
@@ -31,32 +34,32 @@ export function Footer({
               Share your requirements and our team in Noida will prepare a clear roadmap and quotation.
             </p>
             <div className="space-y-3 pt-2 text-sm text-text">
-              <a href={`mailto:${email}`} className="flex items-center gap-2.5 font-medium hover:text-accent">
-                <Mail className="h-4 w-4 text-accent" />
-                {email}
+              <a href={`mailto:${email}`} className="group/card flex items-center gap-3 font-medium hover:text-accent">
+                <IconTile icon={Mail} size="sm" animation="pulse" />
+                <span>{email}</span>
               </a>
-              <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`} className="flex items-center gap-2.5 font-medium hover:text-accent">
-                <Phone className="h-4 w-4 text-accent" />
-                {phone}
+              <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`} className="group/card flex items-center gap-3 font-medium hover:text-accent">
+                <IconTile icon={Phone} size="sm" animation="pulse" />
+                <span>{phone}</span>
               </a>
               <a
                 href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 font-medium hover:text-accent"
+                className="group/card flex items-center gap-3 font-medium hover:text-accent"
               >
-                <MessageCircle className="h-4 w-4 text-accent" />
-                WhatsApp Chat
+                <IconTile icon={MessageCircle} size="sm" animation="pulse" />
+                <span>WhatsApp Chat</span>
               </a>
-              <p className="flex items-center gap-2.5 text-muted">
-                <MapPin className="h-4 w-4 text-accent" />
-                {address}
+              <p className="group/card flex items-center gap-3 text-muted">
+                <IconTile icon={MapPin} size="sm" animation="pulse" />
+                <span>{address}</span>
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <FooterContactForm services={services.map((s) => s.title)} />
+            <FooterContactForm services={SERVICES.map((s) => s.title)} />
           </div>
         </div>
       </section>
@@ -129,11 +132,14 @@ export function Footer({
                 Services
               </h3>
               <div className="mt-2 flex flex-col items-start">
-                {services.slice(0, 5).map((s) => (
+                {SERVICES.slice(0, 5).map((s) => (
                   <Link key={s.slug} href={`/services/${s.slug}`}>
                     {s.title}
                   </Link>
                 ))}
+                <Link href="/services" className="text-white">
+                  All Services →
+                </Link>
               </div>
             </div>
 

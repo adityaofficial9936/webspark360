@@ -2,96 +2,135 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Menu,
-  X,
-  ChevronDown,
-  Globe,
-  Smartphone,
-  Code2,
-  Palette,
-  TrendingUp,
-  Bot,
-  MessageSquare,
-  Cloud,
-} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MegaPanel, type MegaPanelItem } from "@/components/layout/MegaPanel";
+import { SERVICES } from "@/config/services";
+import { money } from "@/lib/plan-utils";
 
 export type ServiceLink = { slug: string; title: string; shortDescription?: string };
+export type PlanLink = {
+  slug: string;
+  name: string;
+  price: number;
+  isStartingFrom: boolean;
+  isPopular: boolean;
+};
 
-const SERVICE_COLUMNS = [
-  {
-    heading: "Build",
-    items: [
-      { title: "Website Development", desc: "Fast, SEO-ready business websites.", href: "/services/website-development", icon: Globe },
-      { title: "Mobile App Development", desc: "iOS & Android apps built to scale.", href: "/services/mobile-app-development", icon: Smartphone },
-      { title: "Custom Software", desc: "Tailored internal tools & portals.", href: "/services/custom-software", icon: Code2 },
-    ],
-  },
-  {
-    heading: "Design & Grow",
-    items: [
-      { title: "UI/UX Design", desc: "Clean interfaces that convert.", href: "/services/ui-ux-design", icon: Palette },
-      { title: "SEO & Growth", desc: "Technical SEO & search visibility.", href: "/services/seo-and-growth", icon: TrendingUp },
-    ],
-  },
-  {
-    heading: "Automate & Scale",
-    items: [
-      { title: "AI & Automation", desc: "Workflows that save hours weekly.", href: "/services/ai-and-automation", icon: Bot },
-      { title: "CRM & Chatbots", desc: "Lead pipelines & 24/7 chat.", href: "/services/crm-solutions", icon: MessageSquare },
-      { title: "Cloud Services", desc: "Hosting, DNS, SSL & deployments.", href: "/services/cloud-services", icon: Cloud },
-    ],
-  },
-];
+const PLAN_DESCRIPTIONS: Record<string, string> = {
+  starter: "Single-page websites",
+  professional: "Business websites",
+  premium: "Dynamic websites with CMS",
+  elite: "Custom applications and CRM",
+};
 
-const SIMPLE_MENUS = {
-  Company: [
-    { label: "About Us", href: "/about" },
-    { label: "Our Work", href: "/portfolio" },
-    { label: "Contact", href: "/contact" },
-  ],
-  Industries: [
-    { label: "Retail & Shops", href: "/#industries" },
-    { label: "Manufacturing", href: "/#industries" },
-    { label: "Engineering Firms", href: "/#industries" },
-    { label: "Healthcare & Clinics", href: "/#industries" },
-  ],
-  Plans: [
-    { label: "Starter", href: "/pricing" },
-    { label: "Professional", href: "/pricing" },
-    { label: "Premium", href: "/pricing" },
-    { label: "Elite", href: "/pricing" },
-  ],
-  Resources: [
-    { label: "Blog", href: "/blog" },
-    { label: "FAQ", href: "/#faq" },
-  ],
+const SIMPLE_PANELS: Record<
+  "Company" | "Industries" | "Resources",
+  {
+    eyebrow: string;
+    exploreLabel: string;
+    exploreHref: string;
+    items: MegaPanelItem[];
+  }
+> = {
+  Company: {
+    eyebrow: "COMPANY",
+    exploreLabel: "ABOUT US",
+    exploreHref: "/about",
+    items: [
+      { title: "About Us", description: "Our Noida engineering team and story", href: "/about" },
+      { title: "Our Work", description: "Delivered websites, apps and platforms", href: "/portfolio" },
+      { title: "Contact", description: "Request a quote or talk to our experts", href: "/contact" },
+    ],
+  },
+  Industries: {
+    eyebrow: "INDUSTRIES",
+    exploreLabel: "VIEW ALL",
+    exploreHref: "/#industries",
+    items: [
+      { title: "Retail & Shops", description: "Online stores, catalogs and local SEO", href: "/#industries" },
+      { title: "Manufacturing", description: "B2B portals, product showcases and leads", href: "/#industries" },
+      { title: "Engineering Firms", description: "Technical websites and project portfolios", href: "/#industries" },
+      { title: "Healthcare & Clinics", description: "Appointment flows and patient portals", href: "/#industries" },
+    ],
+  },
+  Resources: {
+    eyebrow: "RESOURCES",
+    exploreLabel: "READ BLOG",
+    exploreHref: "/blog",
+    items: [
+      { title: "Blog", description: "Guides on web, SEO and automation", href: "/blog" },
+      { title: "FAQ", description: "Answers on timelines, hosting and billing", href: "/#faq" },
+    ],
+  },
 };
 
 type MenuKey = "Company" | "Services" | "Industries" | "Plans" | "Resources";
 
-export function Navbar({ services }: { services: ServiceLink[] }) {
+export function Navbar({
+  services,
+  plans = [],
+}: {
+  services?: ServiceLink[];
+  plans?: PlanLink[];
+}) {
   void services;
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+
+  function clearTimers() {
+    if (openTimer.current) {
+      clearTimeout(openTimer.current);
+      openTimer.current = null;
+    }
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }
 
   function handleEnter(key: MenuKey) {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setOpenMenu(key);
+    clearTimers();
+    if (openMenu !== key) {
+      openTimer.current = setTimeout(() => setOpenMenu(key), 120);
+    }
   }
 
   function handleLeave() {
-    closeTimer.current = setTimeout(() => setOpenMenu(null), 150);
+    clearTimers();
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 200);
+  }
+
+  function openImmediately(key: MenuKey) {
+    clearTimers();
+    setOpenMenu(key);
   }
 
   useEffect(() => {
@@ -102,8 +141,37 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      clearTimers();
+    };
   }, []);
+
+  const planItems: MegaPanelItem[] = [
+    ...plans.map((p) => ({
+      title: p.name,
+      description: PLAN_DESCRIPTIONS[p.slug] ?? "Website package",
+      href: `/pricing#${p.slug}`,
+      meta: `${money(p.price)}${p.isStartingFrom ? "+" : ""}`,
+      badge: p.isPopular ? "Most popular" : undefined,
+    })),
+    {
+      title: "Add-ons",
+      description: "Extra pages, mailboxes, chatbot",
+      href: "/pricing#add-ons",
+    },
+    {
+      title: "Care plans",
+      description: "Hosting, updates and support",
+      href: "/pricing#care-plans",
+    },
+  ];
+
+  const serviceItems: MegaPanelItem[] = SERVICES.map((s) => ({
+    title: s.title,
+    description: s.shortDescription,
+    href: `/services/${s.slug}`,
+  }));
 
   return (
     <header
@@ -113,7 +181,7 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
           : "border-b border-white/15 bg-accent text-white"
       }`}
     >
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
+      <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
           className={`flex items-center font-heading text-xl font-bold tracking-tight ${
@@ -127,6 +195,39 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {(["Company", "Services", "Industries", "Plans", "Resources"] as MenuKey[]).map((key) => {
             const isOpen = openMenu === key;
+            const panelId = `${key.toLowerCase()}-mega-menu`;
+
+            if (key === "Services" || key === "Plans") {
+              const href = key === "Services" ? "/services" : "/pricing";
+              return (
+                <div
+                  key={key}
+                  className="relative"
+                  onMouseEnter={() => handleEnter(key)}
+                  onMouseLeave={handleLeave}
+                >
+                  <Link
+                    href={href}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    aria-haspopup="true"
+                    onFocus={() => openImmediately(key)}
+                    onClick={() => setOpenMenu(null)}
+                    className={`flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium ${
+                      scrolled ? "text-text hover:text-accent" : "text-white/90 hover:text-white"
+                    }`}
+                  >
+                    {key}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-150 ${
+                        isOpen ? (scrolled ? "rotate-180 text-accent" : "rotate-180 text-white") : ""
+                      }`}
+                    />
+                  </Link>
+                </div>
+              );
+            }
+
             return (
               <div
                 key={key}
@@ -137,66 +238,21 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  aria-haspopup="true"
                   onClick={() => setOpenMenu(isOpen ? null : key)}
-                  onFocus={() => handleEnter(key)}
+                  onFocus={() => openImmediately(key)}
                   className={`flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium ${
                     scrolled ? "text-text hover:text-accent" : "text-white/90 hover:text-white"
                   }`}
                 >
                   {key}
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
+                    className={`h-4 w-4 transition-transform duration-150 ${
                       isOpen ? (scrolled ? "rotate-180 text-accent" : "rotate-180 text-white") : ""
                     }`}
                   />
                 </button>
-
-                {isOpen && key === "Services" && (
-                  <div className="absolute left-1/2 top-full pt-2 -translate-x-1/2">
-                    <div className="grid w-[720px] grid-cols-3 gap-6 rounded-card border border-border bg-bg p-6 shadow-lg">
-                      {SERVICE_COLUMNS.map((col) => (
-                        <div key={col.heading}>
-                          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                            {col.heading}
-                          </p>
-                          <div className="mt-3 space-y-2">
-                            {col.items.map(({ title, desc, href, icon: Icon }) => (
-                              <Link
-                                key={href}
-                                href={href}
-                                onClick={() => setOpenMenu(null)}
-                                className="flex items-start gap-3 rounded-btn p-2 hover:bg-bg-soft transition-colors"
-                              >
-                                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                                <div>
-                                  <p className="text-sm font-semibold text-text">{title}</p>
-                                  <p className="text-xs text-muted">{desc}</p>
-                                </div>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {isOpen && key !== "Services" && (
-                  <div className="absolute left-0 top-full pt-2">
-                    <div className="w-56 rounded-card border border-border bg-bg p-2 shadow-lg">
-                      {SIMPLE_MENUS[key].map((item) => (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={() => setOpenMenu(null)}
-                          className="flex min-h-10 items-center rounded-btn px-3 text-sm font-medium text-text hover:bg-bg-soft hover:text-accent"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             );
           })}
@@ -217,6 +273,55 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
         >
           <Menu />
         </Button>
+
+        {/* Desktop Mega Panels */}
+        {openMenu === "Services" && (
+          <MegaPanel
+            id="services-mega-menu"
+            eyebrow="SERVICES & SOLUTIONS"
+            exploreLabel="EXPLORE ALL"
+            exploreHref="/services"
+            columns={3}
+            items={serviceItems}
+            onClose={() => setOpenMenu(null)}
+            onMouseEnter={() => openImmediately("Services")}
+            onMouseLeave={handleLeave}
+          />
+        )}
+
+        {openMenu === "Plans" && (
+          <MegaPanel
+            id="plans-mega-menu"
+            eyebrow="ALL PLANS"
+            exploreLabel="EXPLORE PLANS"
+            exploreHref="/pricing"
+            columns={3}
+            maxWidthPx={1040}
+            items={planItems}
+            footerNote={{
+              text: "Not sure which plan fits? Get a free recommendation",
+              href: "/pricing#finder",
+            }}
+            onClose={() => setOpenMenu(null)}
+            onMouseEnter={() => openImmediately("Plans")}
+            onMouseLeave={handleLeave}
+          />
+        )}
+
+        {(openMenu === "Company" || openMenu === "Industries" || openMenu === "Resources") && (
+          <MegaPanel
+            id={`${openMenu.toLowerCase()}-mega-menu`}
+            eyebrow={SIMPLE_PANELS[openMenu].eyebrow}
+            exploreLabel={SIMPLE_PANELS[openMenu].exploreLabel}
+            exploreHref={SIMPLE_PANELS[openMenu].exploreHref}
+            columns={2}
+            maxWidthPx={720}
+            items={SIMPLE_PANELS[openMenu].items}
+            onClose={() => setOpenMenu(null)}
+            onMouseEnter={() => openImmediately(openMenu)}
+            onMouseLeave={handleLeave}
+          />
+        )}
       </div>
 
       {/* Mobile Slide-in Drawer with Tap Accordions */}
@@ -226,42 +331,66 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
             <div>
               <div className="flex items-center justify-between border-b border-border pb-4">
                 <span className="font-heading text-lg font-bold text-text">WebSpark360</span>
-                <Button size="icon" variant="secondary" aria-label="Close navigation" onClick={() => setMobileOpen(false)}>
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  aria-label="Close navigation"
+                  onClick={() => setMobileOpen(false)}
+                >
                   <X />
                 </Button>
               </div>
               <div className="mt-4 divide-y divide-border">
-                <details className="py-2">
-                  <summary className="flex min-h-11 cursor-pointer items-center justify-between font-heading text-base font-bold text-text">
-                    Services <ChevronDown className="h-4 w-4" />
-                  </summary>
-                  <div className="mt-2 space-y-1 pl-3">
-                    {SERVICE_COLUMNS.flatMap((c) => c.items).map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className="flex min-h-11 items-center text-sm text-muted hover:text-accent"
-                      >
-                        {item.title}
-                      </Link>
-                    ))}
-                  </div>
-                </details>
-                {(Object.keys(SIMPLE_MENUS) as Array<keyof typeof SIMPLE_MENUS>).map((key) => (
-                  <details key={key} className="py-2">
+                {(
+                  [
+                    {
+                      label: "Services",
+                      exploreLabel: "EXPLORE ALL",
+                      exploreHref: "/services",
+                      items: serviceItems,
+                    },
+                    {
+                      label: "Plans",
+                      exploreLabel: "EXPLORE PLANS",
+                      exploreHref: "/pricing",
+                      items: planItems,
+                    },
+                    ...(["Company", "Industries", "Resources"] as const).map((k) => ({
+                      label: k,
+                      exploreLabel: SIMPLE_PANELS[k].exploreLabel,
+                      exploreHref: SIMPLE_PANELS[k].exploreHref,
+                      items: SIMPLE_PANELS[k].items,
+                    })),
+                  ] as const
+                ).map((section) => (
+                  <details key={section.label} className="py-2">
                     <summary className="flex min-h-11 cursor-pointer items-center justify-between font-heading text-base font-bold text-text">
-                      {key} <ChevronDown className="h-4 w-4" />
+                      {section.label} <ChevronDown className="h-4 w-4" />
                     </summary>
-                    <div className="mt-2 space-y-1 pl-3">
-                      {SIMPLE_MENUS[key].map((item) => (
+                    <div className="mt-2 space-y-1 pl-2">
+                      <Link
+                        href={section.exploreHref}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.12em] text-primary underline underline-offset-2"
+                      >
+                        {section.exploreLabel}
+                      </Link>
+                      {section.items.map((item) => (
                         <Link
-                          key={item.label}
+                          key={`${item.href}-${item.title}`}
                           href={item.href}
                           onClick={() => setMobileOpen(false)}
-                          className="flex min-h-11 items-center text-sm text-muted hover:text-accent"
+                          className="block rounded-btn px-2 py-2.5 hover:bg-bg-soft"
                         >
-                          {item.label}
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-medium text-text">{item.title}</span>
+                            {item.meta && (
+                              <span className="whitespace-nowrap text-xs font-medium tabular-nums text-muted">
+                                {item.meta}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                         </Link>
                       ))}
                     </div>
@@ -279,6 +408,21 @@ export function Navbar({ services }: { services: ServiceLink[] }) {
           </div>
         </div>
       )}
+
+      {/* Clean Scroll Progress Line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden"
+      >
+        <div
+          className={`h-full w-full origin-left transition-transform duration-75 ease-out ${
+            scrolled
+              ? "bg-gradient-to-r from-[#93C5FD] via-[#60A5FA] to-[#3B82F6]"
+              : "bg-white/80"
+          }`}
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
     </header>
   );
 }

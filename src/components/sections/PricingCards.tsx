@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, Shield, RotateCcw, ArrowUpRight } from "lucide-react";
+import { Check, Clock, Shield, RotateCcw, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
@@ -211,8 +211,10 @@ export function PlanCard({
               key={label}
               title={title}
               aria-label={title}
-              className={`flex h-16 flex-col items-center justify-center rounded-btn border px-1.5 text-center ${
-                dark ? "border-white/10 bg-white/5" : "border-border bg-bg-soft"
+              className={`flex h-16 flex-col items-center justify-center rounded-btn border px-1.5 text-center transition-colors duration-150 ${
+                dark
+                  ? "border-white/10 bg-white/5 hover:bg-white/10"
+                  : "border-border bg-bg-soft hover:bg-primary/10"
               }`}
             >
               <div className="flex items-center gap-1">
@@ -296,6 +298,18 @@ export function PlanStage({
       if (idx >= 0) setActiveIndex(idx);
     }
   }, [highlightedSlug, plans]);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return;
+      const idx = plans.findIndex((p) => p.slug === hash);
+      if (idx >= 0) setActiveIndex(idx);
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [plans]);
 
   useEffect(() => {
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -434,7 +448,8 @@ export function PlanStage({
           {plans.map((plan, idx) => (
             <div
               key={plan.id}
-              className="w-[82%] shrink-0 snap-center md:w-auto"
+              id={plan.slug}
+              className="w-[82%] shrink-0 snap-center scroll-mt-28 md:w-auto"
             >
               <PlanCard
                 plan={plan}
@@ -489,104 +504,173 @@ const PLAN_IMAGES: Record<string, string> = {
 };
 
 export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
-  const defaultSlug = plans.find((p) => p.isPopular)?.slug ?? plans[0]?.slug ?? null;
+  const [startIndex, setStartIndex] = useState(0);
+  const visibleCount = 3;
+  const maxStart = Math.max(0, plans.length - visibleCount);
+  const safeStart = Math.min(startIndex, maxStart);
+  const visiblePlans = plans.slice(safeStart, safeStart + visibleCount);
+
+  const defaultSlug =
+    visiblePlans.find((p) => p.isPopular)?.slug ?? visiblePlans[0]?.slug ?? null;
   const [activeSlug, setActiveSlug] = useState<string | null>(defaultSlug);
 
+  function handleNext() {
+    const next = safeStart >= maxStart ? 0 : safeStart + 1;
+    setStartIndex(next);
+    const nextSlice = plans.slice(next, next + visibleCount);
+    setActiveSlug(nextSlice.find((p) => p.isPopular)?.slug ?? nextSlice[0]?.slug ?? null);
+  }
+
+  function handlePrev() {
+    const prev = safeStart <= 0 ? maxStart : safeStart - 1;
+    setStartIndex(prev);
+    const prevSlice = plans.slice(prev, prev + visibleCount);
+    setActiveSlug(prevSlice.find((p) => p.isPopular)?.slug ?? prevSlice[0]?.slug ?? null);
+  }
+
   return (
-    <div
-      className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:min-h-[540px] lg:grid-cols-4 lg:items-end"
-      onMouseLeave={() => setActiveSlug(defaultSlug)}
-    >
-      {plans.map((plan) => {
-        const isActive = activeSlug === plan.slug;
-        const imgSrc = PLAN_IMAGES[plan.slug] ?? "/images/plans/professional.svg";
-        const bullets = (CONCISE_FEATURES[plan.slug] ?? plan.features).slice(0, 5);
-        const deliveryShort = `${plan.deliveryMin}-${plan.deliveryMax}${plan.deliveryOpenEnded ? "+" : ""}d`;
-
-        return (
-          <div
-            key={plan.id}
-            onMouseEnter={() => setActiveSlug(plan.slug)}
-            onFocusCapture={() => setActiveSlug(plan.slug)}
-            className="group flex flex-col"
+    <div className="space-y-4">
+      <div
+        className="relative rounded-[24px] border border-border bg-bg-soft/60 p-6 sm:p-8"
+        onMouseLeave={() => setActiveSlug(defaultSlug)}
+      >
+        {/* Middle-left previous button (shown when scrolled past the first 3) */}
+        {plans.length > visibleCount && safeStart > 0 && (
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous plans"
+            className="absolute left-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-bg text-text shadow-md transition-all duration-200 hover:border-primary/40 hover:text-primary hover:shadow-lg focus-visible:outline-2 focus-visible:outline-primary sm:-left-5"
           >
-            {/* Top visual banner — expands upward on hover/active */}
-            <div
-              className={`relative w-full overflow-hidden rounded-[16px] border border-border/70 bg-bg-soft transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isActive ? "h-52 lg:h-60" : "h-40 lg:h-44"
-              }`}
-            >
-              <img
-                src={imgSrc}
-                alt={`${plan.name} plan visual`}
-                className={`h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isActive ? "scale-105" : "scale-100"
-                }`}
-              />
-              {plan.isPopular && (
-                <span className="absolute left-3 top-3 rounded-full bg-footer-bg/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
-                  MOST POPULAR
-                </span>
-              )}
-            </div>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
 
-            {/* Overlapping white card with clear plan details */}
-            <div
-              className={`relative z-10 mx-2.5 -mt-10 flex flex-1 flex-col rounded-[16px] border bg-bg p-5 transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isActive
-                  ? "border-accent/40 shadow-lg"
-                  : "border-border shadow-md"
-              }`}
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-heading text-xl font-bold text-text">{plan.name}</h3>
-                <span className="rounded bg-bg-soft px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
-                  {plan.isStartingFrom ? "STARTING" : "ONE-TIME"}
-                </span>
-              </div>
+        {/* Middle-right next button */}
+        {plans.length > visibleCount && (
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next plans"
+            className="absolute right-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-bg text-text shadow-md transition-all duration-200 hover:border-primary/40 hover:text-primary hover:shadow-lg focus-visible:outline-2 focus-visible:outline-primary sm:-right-5"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        )}
 
-              <p className="mt-1.5 font-heading text-2xl font-bold tabular-nums text-accent">
-                {money(plan.price)}
-                {plan.isStartingFrom ? "+" : ""}
-              </p>
+        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:min-h-[570px] lg:grid-cols-3 lg:items-end">
+          {visiblePlans.map((plan) => {
+            const isActive = activeSlug === plan.slug;
+            const imgSrc = PLAN_IMAGES[plan.slug] ?? "/images/plans/professional.svg";
+            const bullets = (CONCISE_FEATURES[plan.slug] ?? plan.features).slice(0, 5);
+            const deliveryShort = `${plan.deliveryMin}-${plan.deliveryMax}${plan.deliveryOpenEnded ? "+" : ""}d`;
 
-              <p className="mt-1.5 text-sm text-muted">{plan.bestFor}</p>
-
-              <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px] text-muted">
-                <span className="rounded bg-bg-soft px-2 py-0.5">{deliveryShort} delivery</span>
-                <span className="rounded bg-bg-soft px-2 py-0.5">{plan.supportDays}d support</span>
-                <span className="rounded bg-bg-soft px-2 py-0.5">{plan.revisionRounds}x rev</span>
-              </div>
-
-              <ul className="mt-3.5 space-y-1.5 border-t border-border pt-3 text-xs leading-relaxed text-text">
-                {bullets.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Revealed Learn More / Get this plan link */}
+            return (
               <div
-                className={`overflow-hidden transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isActive
-                    ? "mt-4 max-h-10 opacity-100"
-                    : "mt-4 max-h-10 opacity-100 lg:mt-0 lg:max-h-0 lg:opacity-0"
-                }`}
+                key={plan.id}
+                onMouseEnter={() => setActiveSlug(plan.slug)}
+                onFocusCapture={() => setActiveSlug(plan.slug)}
+                className="group flex flex-col"
               >
-                <Link
-                  href={`/contact?plan=${encodeURIComponent(plan.slug)}`}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                {/* Top visual banner — expands upward slowly on hover/active */}
+                <div
+                  className={`relative w-full overflow-hidden rounded-[18px] border border-border/70 bg-bg-soft transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive ? "h-56 lg:h-64" : "h-44 lg:h-48"
+                  }`}
                 >
-                  Get this plan
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                  <img
+                    src={imgSrc}
+                    alt={`${plan.name} plan visual`}
+                    className={`h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? "scale-105" : "scale-100"
+                    }`}
+                  />
+                  {plan.isPopular && (
+                    <span className="absolute left-3.5 top-3.5 rounded-full bg-footer-bg/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
+                      MOST POPULAR
+                    </span>
+                  )}
+                </div>
+
+                {/* Overlapping white card with larger, clean plan details */}
+                <div
+                  className={`relative z-10 mx-3 -mt-10 flex flex-1 flex-col rounded-[18px] border bg-bg p-6 transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive
+                      ? "border-accent/40 shadow-lg"
+                      : "border-border shadow-md"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-heading text-2xl font-bold text-text">{plan.name}</h3>
+                    <span className="rounded bg-bg-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      {plan.isStartingFrom ? "STARTING" : "ONE-TIME"}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 font-heading text-3xl font-bold tabular-nums text-accent">
+                    {money(plan.price)}
+                    {plan.isStartingFrom ? "+" : ""}
+                  </p>
+
+                  <p className="mt-1.5 text-sm text-muted">{plan.bestFor}</p>
+
+                  <div className="mt-3.5 flex flex-wrap gap-2 font-mono text-[11px] text-muted">
+                    <span className="rounded bg-bg-soft px-2.5 py-1">{deliveryShort} delivery</span>
+                    <span className="rounded bg-bg-soft px-2.5 py-1">{plan.supportDays}d support</span>
+                    <span className="rounded bg-bg-soft px-2.5 py-1">{plan.revisionRounds}x rev</span>
+                  </div>
+
+                  <ul className="mt-4 space-y-2 border-t border-border pt-3.5 text-sm leading-relaxed text-text">
+                    {bullets.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Revealed Get this plan link */}
+                  <div
+                    className={`overflow-hidden transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive
+                        ? "mt-4 max-h-10 opacity-100"
+                        : "mt-4 max-h-10 opacity-100 lg:mt-0 lg:max-h-0 lg:opacity-0"
+                    }`}
+                  >
+                    <Link
+                      href={`/contact?plan=${encodeURIComponent(plan.slug)}`}
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                    >
+                      Get this plan
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        );
-      })}
+            );
+          })}
+        </div>
+      </div>
+
+      {plans.length > visibleCount && (
+        <div className="flex items-center justify-center gap-2">
+          {Array.from({ length: maxStart + 1 }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              aria-label={`Show plans page ${idx + 1}`}
+              onClick={() => {
+                setStartIndex(idx);
+                const slice = plans.slice(idx, idx + visibleCount);
+                setActiveSlug(slice.find((p) => p.isPopular)?.slug ?? slice[0]?.slug ?? null);
+              }}
+              className={`h-2 rounded-full transition-all duration-200 ${
+                safeStart === idx ? "w-6 bg-primary" : "w-2 bg-border hover:bg-muted"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

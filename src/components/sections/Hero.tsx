@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Hero3DGlassStage } from "@/components/sections/Hero3DGlassStage";
 
 const SLIDES = [
   {
@@ -114,19 +115,23 @@ function SlideContent({
 
       {/* Right Slide Visual Card */}
       <div className="lg:col-span-5">
-        <div className="rounded-card border border-white/15 bg-white/5 p-6 shadow-lg backdrop-blur">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-            {slide.cardTitle}
-          </p>
-          <ul className="mt-4 space-y-3">
-            {slide.cardItems.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-white/90">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {isFirst ? (
+          <Hero3DGlassStage />
+        ) : (
+          <div className="rounded-card border border-white/15 bg-white/5 p-6 shadow-lg backdrop-blur">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+              {slide.cardTitle}
+            </p>
+            <ul className="mt-4 space-y-3">
+              {slide.cardItems.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-white/90">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
