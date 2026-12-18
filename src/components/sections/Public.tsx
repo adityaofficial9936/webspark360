@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { IconTile } from "@/components/ui/IconTile";
 import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
+import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import {
   ArrowUpRight,
   Code2,
@@ -49,40 +50,8 @@ export function Intro({
   );
 }
 
-const STEPS = [
-  { num: "01", title: "Discover", body: "Audit goals, users, and technical scope." },
-  { num: "02", title: "Design", body: "Wireframes, UI system, and architecture." },
-  { num: "03", title: "Develop", body: "Clean TypeScript, Next.js, and database builds." },
-  { num: "04", title: "Deploy", body: "SSL, DNS, SEO, analytics, and ongoing care." },
-];
-
 export async function Process() {
-  return (
-    <section className="wrap block-space">
-      <SectionHeading eyebrow="PROCESS" title="From idea to production" />
-      <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div
-          aria-hidden="true"
-          className="hidden lg:block absolute top-5 left-5 right-5 border-t border-border"
-        />
-        {STEPS.map((step) => (
-          <li key={step.num} className="group/card relative z-10 flex flex-col">
-            <IconTile
-              label={step.num}
-              size="md"
-              variant="outline"
-              animation="none"
-              className="rounded-full bg-bg shadow-sm"
-            />
-            <h3 className="mt-4 font-heading text-[22px] font-bold text-text">
-              {step.title}
-            </h3>
-            <p className="mt-1.5 text-sm text-muted">{step.body}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+  return <ProcessTimeline />;
 }
 
 export function Services({ items }: { items: ServiceCardItem[] }) {

@@ -1,5 +1,6 @@
 import { copy } from "@/lib/catalog";
-import { Intro, Process, meta } from "@/components/sections/Public";
+import { Process, meta } from "@/components/sections/Public";
+import { AboutScrollHero } from "@/components/sections/AboutScrollHero";
 import { CTA } from "@/components/sections/CTA";
 
 export function generateMetadata() {
@@ -16,11 +17,7 @@ export default async function About() {
   const data = await copy();
   return (
     <>
-      <Intro title={"About " + data.siteName} description={data.address} />
-      <section className="wrap space-y-5 pt-14">
-        <h2 className="section-title max-w-3xl">{data.tagline}</h2>
-        <p className="max-w-3xl text-lg">{data.about}</p>
-      </section>
+      <AboutScrollHero siteName={data.siteName} address={data.address} />
       <Process />
       <CTA />
     </>
