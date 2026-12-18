@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
 import { SplitHoverExplorer, type SplitHoverItem } from "@/components/sections/SplitHoverExplorer";
 import { CTA } from "@/components/sections/CTA";
+import { AiHumanInteractive } from "@/components/sections/AiHumanInteractive";
 
 export async function generateMetadata() {
   const data = await copy();
@@ -250,15 +251,7 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative mx-auto w-full max-w-[600px]">
-                <Image
-                  src="/images/ai-human.jpg"
-                  alt="Wireframe human figure holding a glowing AI neural network"
-                  width={760}
-                  height={600}
-                  className="h-auto w-full mix-blend-multiply"
-                />
-              </div>
+              <AiHumanInteractive />
             </div>
           </div>
         </div>

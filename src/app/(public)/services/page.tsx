@@ -90,7 +90,7 @@ export default async function ServicesPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-4">
               <Link
-                href="/contact"
+                href="/#footer-contact"
                 className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
               >
                 Get Free Quote
@@ -182,7 +182,7 @@ export default async function ServicesPage() {
             </div>
             <div>
               <Link
-                href="/contact"
+                href="/#footer-contact"
                 className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
               >
                 Get Free Quote

@@ -132,10 +132,18 @@ export function FooterContactForm({ services }: { services: string[] }) {
         <Input
           label="Mobile *"
           type="tel"
+          inputMode="numeric"
+          maxLength={10}
+          pattern="[0-9]{10}"
           required
           value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          placeholder="+91 98765 43210"
+          onChange={(e) =>
+            setForm({
+              ...form,
+              phone: e.target.value.replace(/\D/g, "").slice(0, 10),
+            })
+          }
+          placeholder="9876543210"
         />
       </div>
 
@@ -173,11 +181,10 @@ export function FooterContactForm({ services }: { services: string[] }) {
       </div>
 
       <Textarea
-        label="Your Requirements *"
-        required
+        label="Your Requirements"
         value={form.message}
         onChange={(e) => setForm({ ...form, message: e.target.value })}
-        placeholder="Tell us about your project goals and timeline..."
+        placeholder="Tell us about your project goals and timeline (optional)..."
       />
 
       <label className="flex items-start gap-2.5 text-xs text-muted">

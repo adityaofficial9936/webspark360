@@ -34,21 +34,18 @@ export const quoteSchema = z.object({
     .trim()
     .max(24)
     .refine(
-      (v) =>
-        !v ||
-        (/^\+?[\d ()-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, ""))),
-      "Enter a valid phone number",
+      (v) => !v || /^\d{10}$/.test(v.replace(/\D/g, "")),
+      "Enter a valid 10-digit mobile number",
     )
     .optional(),
   company: line.optional(),
   businessType: line.optional(),
   serviceInterest: line.optional(),
   planSlug: line.optional(),
-  budget: z.union([z.enum(budgets), z.literal("")]).optional(),
+  budget: z.string().trim().max(80).optional(),
   message: z
     .string()
     .trim()
-    .min(10, "Please describe your project in at least 10 characters")
     .max(4000),
   website: z.string().max(500).optional(),
 });

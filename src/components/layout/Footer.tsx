@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { FooterContactForm } from "@/components/forms/FooterContactForm";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { IconTile } from "@/components/ui/IconTile";
 import { SERVICES } from "@/config/services";
 import type { ServiceLink } from "./Navbar";
@@ -21,7 +22,7 @@ export function Footer({
   return (
     <footer id="site-footer" className="relative z-10">
       {/* Part A: Get in Touch with Our Experts */}
-      <section className="border-t border-border bg-bg-soft py-16 lg:py-20">
+      <section id="footer-contact" className="scroll-mt-24 border-t border-border bg-bg-soft py-16 lg:py-20">
         <div className="wrap grid items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
@@ -69,8 +70,8 @@ export function Footer({
         <div className="wrap py-12 text-sm">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <Link href="/" className="font-heading text-xl font-bold tracking-tight text-white">
-                WebSpark360
+              <Link href="/" className="inline-flex items-center">
+                <BrandLogo tone="light" />
               </Link>
               <p className="mt-3 text-xs leading-relaxed text-white/65">
                 IT services company in Noida building websites, mobile apps, cloud systems, and AI automation.

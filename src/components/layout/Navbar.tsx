@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { MegaPanel, type MegaPanelItem } from "@/components/layout/MegaPanel";
 import { SERVICES } from "@/config/services";
 import { money } from "@/lib/plan-utils";
@@ -182,13 +183,8 @@ export function Navbar({
       }`}
     >
       <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
-        <Link
-          href="/"
-          className={`flex items-center font-heading text-xl font-bold tracking-tight ${
-            scrolled ? "text-text" : "text-white"
-          }`}
-        >
-          <span>WebSpark360</span>
+        <Link href="/" className="flex items-center">
+          <BrandLogo tone={scrolled ? "dark" : "light"} />
         </Link>
 
         {/* Desktop Mega Menu */}

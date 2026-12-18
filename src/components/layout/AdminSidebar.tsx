@@ -25,6 +25,7 @@ import {
   Scale,
 } from "lucide-react";
 import type { Role } from "@prisma/client";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const links = [
   ["Dashboard", "", LayoutDashboard],
@@ -54,11 +55,8 @@ export function AdminSidebar({ role }: { role: Role }) {
       className={`shrink-0 border-white/10 bg-footer-bg text-white p-3 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r max-lg:border-b ${compact ? "lg:w-20" : "lg:w-60"}`}
     >
       <div className="flex items-center justify-between">
-        <Link
-          href="/"
-          className={`px-2 font-heading text-xl font-bold text-white ${compact ? "lg:hidden" : ""}`}
-        >
-          WebSpark360
+        <Link href="/" className="px-2">
+          <BrandLogo tone="light" compact={compact} />
         </Link>
         <button
           aria-label="Toggle sidebar"

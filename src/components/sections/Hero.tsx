@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Hero3DGlassStage } from "@/components/sections/Hero3DGlassStage";
+import { Hero2DBackground } from "@/components/sections/Hero2DBackground";
 
 const SLIDES = [
   {
@@ -13,7 +14,7 @@ const SLIDES = [
     subtitle:
       "This is the best time to move your traditional business to digital. Websites, mobile apps, UI/UX, cloud, and AI automation.",
     ctaText: "Get Free Quote",
-    ctaHref: "/contact",
+    ctaHref: "/#footer-contact",
     secondaryText: "Explore Services",
     secondaryHref: "/services",
     cardTitle: "Services We Deliver",
@@ -32,7 +33,7 @@ const SLIDES = [
     ctaText: "View Our Work",
     ctaHref: "/portfolio",
     secondaryText: "Get Free Quote",
-    secondaryHref: "/contact",
+    secondaryHref: "/#footer-contact",
     cardTitle: "Delivery Highlights",
     cardItems: [
       "50+ Projects delivered successfully",
@@ -49,7 +50,7 @@ const SLIDES = [
     ctaText: "View Plans",
     ctaHref: "/pricing",
     secondaryText: "Get Free Quote",
-    secondaryHref: "/contact",
+    secondaryHref: "/#footer-contact",
     cardTitle: "Website Plans (INR)",
     cardItems: [
       "Starter — ₹7,999 (5–7 working days)",
@@ -216,7 +217,7 @@ export function Hero() {
     <section
       aria-roledescription="carousel"
       aria-label="WebSpark360 highlights"
-      className="border-b border-border bg-footer-bg py-12 text-white lg:py-16"
+      className="relative overflow-hidden border-b border-border bg-footer-bg py-12 text-white lg:py-16"
       onMouseEnter={handlePointerEnter}
       onMouseLeave={handlePointerLeave}
       onFocusCapture={() => setIsFocused(true)}
@@ -226,7 +227,8 @@ export function Hero() {
         }
       }}
     >
-      <div className="wrap">
+      <Hero2DBackground />
+      <div className="wrap relative z-10">
         {reducedMotion ? (
           <div className="relative min-h-[420px] lg:min-h-[380px]">
             {SLIDES.map((s, idx) => (

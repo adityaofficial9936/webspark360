@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SectionHeading } from "@/components/sections/SectionHeading";
-import { ServiceImage } from "@/components/ui/ServiceImage";
 import { IconTile } from "@/components/ui/IconTile";
-import type { ServiceIconName } from "@/config/services";
+import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
 import {
   ArrowUpRight,
   Code2,
@@ -86,79 +85,8 @@ export async function Process() {
   );
 }
 
-const icons = {
-  Globe,
-  Code2,
-  Palette,
-  Smartphone,
-  Cloud,
-  Bot,
-  ShoppingCart,
-  Users,
-  MessagesSquare,
-  MessageSquare,
-  TrendingUp,
-};
-export function Services({
-  items,
-}: {
-  items: Array<{
-    slug: string;
-    title: string;
-    shortDescription: string;
-    icon?: string | null;
-    image?: string;
-    imageAlt?: string;
-  }>;
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {items.slice(0, 8).map(({ slug, title, shortDescription, icon, image, imageAlt }, idx) => {
-        const Icon =
-          icon && Object.hasOwn(icons, icon)
-            ? icons[icon as keyof typeof icons]
-            : Code2;
-        const iconName = (icon && Object.hasOwn(icons, icon) ? icon : "Code2") as ServiceIconName;
-        const resolvedImg = image || `/images/services/${slug}.webp`;
-        return (
-          <Link key={slug} href={`/services/${slug}`} className="group group/card flex h-full flex-col">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-border/80 bg-[#EAF0FB] transition-shadow duration-300 group-hover:ring-2 group-hover:ring-primary/40">
-              <ServiceImage
-                src={resolvedImg}
-                alt={imageAlt || title}
-                title={title}
-                icon={iconName}
-                priority={idx === 0}
-                sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 100vw"
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-              />
-            </div>
-            <div className="relative z-10 mx-3 -mt-[72px] flex flex-1 flex-col justify-between rounded-[16px] border border-border bg-bg p-5 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:border-primary/35 group-hover:shadow-md">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <IconTile
-                    icon={Icon}
-                    size="sm"
-                    animation={slug === "custom-software" ? "spin-slow" : "lift"}
-                  />
-                  <h3 className="font-heading text-base font-bold text-text">
-                    {title}
-                  </h3>
-                </div>
-                <p className="mt-2 text-sm text-muted">{shortDescription}</p>
-              </div>
-              <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent">
-                Learn more{" "}
-                <span className="transition-transform duration-150 group-hover:translate-x-1">
-                  →
-                </span>
-              </p>
-            </div>
-          </Link>
-        );
-      })}
-    </div>
-  );
+export function Services({ items }: { items: ServiceCardItem[] }) {
+  return <ServicesCarousel items={items} />;
 }
 
 export function Cover({ src, title }: { src?: string | null; title: string }) {
