@@ -41,7 +41,6 @@ const SIMPLE_PANELS: Record<
     exploreHref: "/about",
     items: [
       { title: "About Us", description: "Our Noida engineering team and story", href: "/about" },
-      { title: "Our Work", description: "Delivered websites, apps and platforms", href: "/portfolio" },
       { title: "Contact", description: "Request a quote or talk to our experts", href: "/contact" },
     ],
   },
@@ -252,6 +251,20 @@ export function Navbar({
               </div>
             );
           })}
+          <Link
+            href="/work"
+            className={`flex min-h-11 items-center rounded-btn px-3 text-sm font-medium transition-colors ${
+              scrolled
+                ? pathname === "/work"
+                  ? "text-accent font-semibold"
+                  : "text-text hover:text-accent"
+                : pathname === "/work"
+                  ? "text-white font-semibold"
+                  : "text-white/90 hover:text-white"
+            }`}
+          >
+            Work
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -392,6 +405,13 @@ export function Navbar({
                     </div>
                   </details>
                 ))}
+                <Link
+                  href="/work"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-11 items-center py-3 font-heading text-base font-bold text-text hover:text-accent"
+                >
+                  Work
+                </Link>
               </div>
             </div>
             <div className="pt-6">

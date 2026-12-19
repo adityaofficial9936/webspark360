@@ -1,0 +1,296 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Layers, Sparkles } from "lucide-react";
+import {
+  WORK_INDUSTRIES,
+  WORK_PROJECTS,
+  type WorkIndustry,
+  type WorkProject,
+} from "@/config/work";
+import { Button } from "@/components/ui/button";
+import { EarthGlobe3D } from "@/components/sections/EarthGlobe3D";
+
+function ProjectImageSlider({ project }: { project: WorkProject }) {
+  const slides =
+    project.images && project.images.length > 0
+      ? project.images
+      : [project.image];
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (slides.length <= 1 || paused) return;
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % slides.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [slides.length, paused]);
+
+  return (
+    <div
+      className="group relative overflow-hidden rounded-card border border-border bg-bg-soft shadow-sm transition-all duration-500 hover:border-accent/40 hover:shadow-lg"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block"
+      >
+        <div className="flex items-center justify-between border-b border-border bg-bg px-4 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          </div>
+          <span className="truncate font-mono text-xs text-muted">
+            {project.liveUrl.replace(/^https?:\/\//, "")}
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+        </div>
+        <div className="relative aspect-[16/10] w-full overflow-hidden">
+          {slides.map((src, idx) => (
+            <Image
+              key={src}
+              src={src}
+              alt={`${project.imageAlt} — view ${idx + 1}`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className={`object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.03] ${
+                idx === active ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+            />
+          ))}
+        </div>
+      </a>
+      {slides.length > 1 && (
+        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-footer-bg/70 px-2.5 py-1.5 backdrop-blur-sm">
+          {slides.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              aria-label={`Show screenshot ${idx + 1} of ${project.title}`}
+              onClick={() => setActive(idx)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                idx === active
+                  ? "w-5 bg-white"
+                  : "w-1.5 bg-white/45 hover:bg-white/80"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function WorkShowcase() {
+  const [selectedIndustry, setSelectedIndustry] = useState<WorkIndustry>("All");
+
+  const filteredProjects = useMemo(() => {
+    if (selectedIndustry === "All") return WORK_PROJECTS;
+    return WORK_PROJECTS.filter((p) => p.industry === selectedIndustry);
+  }, [selectedIndustry]);
+
+  return (
+    <div className="bg-bg">
+      {/* 1. 3D Animated Work Hero */}
+      <section className="relative overflow-hidden bg-footer-bg text-white">
+        {/* Subtle ambient 3D depth glow & grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-[10%] h-[480px] w-[480px] rounded-full bg-accent/25 blur-[130px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-[5%] h-[360px] w-[360px] rounded-full bg-sky-500/10 blur-[120px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+
+        <div className="wrap relative z-10 grid items-center gap-12 py-20 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-sky-300 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5" />
+              Selected Work · Live Projects
+            </div>
+            <h1 className="headline mt-5 text-white">
+              Real products we&apos;ve built &amp; shipped.
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+              Explore live websites, platforms, and digital systems engineered for growing businesses. Filter by industry below and scroll through each project.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                href="#work-stack"
+                className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
+              >
+                Explore Projects
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <div className="inline-flex items-center gap-2 rounded-btn border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white/80">
+                <Layers className="h-4 w-4 text-sky-300" />
+                <span>50+ Projects Delivered</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive 3D Rotating Earth Globe */}
+          <div className="lg:col-span-6">
+            <EarthGlobe3D />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Industry Navigation Bar under the Hero */}
+      <div className="sticky top-[72px] z-30 border-b border-border bg-bg/95 backdrop-blur-md">
+        <div className="wrap flex items-center gap-2 overflow-x-auto py-3.5 no-scrollbar">
+          {WORK_INDUSTRIES.map((industry) => {
+            const isActive = selectedIndustry === industry;
+            const count =
+              industry === "All"
+                ? WORK_PROJECTS.length
+                : WORK_PROJECTS.filter((p) => p.industry === industry).length;
+
+            return (
+              <button
+                key={industry}
+                type="button"
+                onClick={() => setSelectedIndustry(industry)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                  isActive
+                    ? "border-accent bg-accent text-white shadow-[0_6px_18px_-6px_rgba(27,103,178,0.55)]"
+                    : "border-border bg-bg-soft text-text/80 hover:border-accent/40 hover:bg-bg hover:text-accent"
+                }`}
+              >
+                <span>{industry}</span>
+                <span
+                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] ${
+                    isActive ? "bg-white/20 text-white" : "bg-border/70 text-muted"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 3. Stacked One-Over-One Project Deck */}
+      <section id="work-stack" className="wrap py-16 sm:py-20">
+        {filteredProjects.length === 0 ? (
+          <div className="rounded-card border border-border bg-bg-soft p-12 text-center">
+            <p className="font-heading text-xl font-bold text-text">
+              More {selectedIndustry} projects coming soon
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              We&apos;re adding live previews and screenshots one by one. Switch to &ldquo;All&rdquo; to view our featured live project, or ask us for a private walkthrough.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-6"
+              onClick={() => setSelectedIndustry("All")}
+            >
+              View All Projects
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-12 pb-8">
+            {filteredProjects.map((project, index) => (
+              <article
+                key={project.id}
+                className="sticky rounded-card border border-border bg-bg p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] transition-shadow duration-300 hover:shadow-[0_24px_60px_-20px_rgba(27,103,178,0.22)] sm:p-8"
+                style={{
+                  top: `calc(142px + ${Math.min(index, 5) * 18}px)`,
+                  zIndex: index + 1,
+                }}
+              >
+                <div className="grid items-center gap-8 lg:grid-cols-12">
+                  {/* Left: Project details */}
+                  <div className="space-y-5 lg:col-span-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-mono text-xs font-semibold tracking-[0.12em] text-accent">
+                        PROJECT {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+                        {project.industry}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h2 className="font-heading text-2xl font-bold text-text sm:text-3xl">
+                        {project.title}
+                      </h2>
+                      <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2">
+                      {project.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-sm font-medium text-text/90"
+                        >
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border bg-bg-soft px-3 py-1 text-xs font-medium text-muted"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover"
+                      >
+                        Visit Live Website
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                      <Link
+                        href="/contact"
+                        className="inline-flex min-h-11 items-center rounded-btn border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:border-accent/40 hover:text-accent"
+                      >
+                        Build Similar
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Right: Website screenshot in sleek browser frame */}
+                  <div className="lg:col-span-7">
+                    <ProjectImageSlider project={project} />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
