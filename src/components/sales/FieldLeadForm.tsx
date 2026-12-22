@@ -39,16 +39,39 @@ export interface PlanChoice {
   isStartingFrom: boolean;
 }
 
-export function FieldLeadForm({ plans }: { plans: PlanChoice[] }) {
+export function FieldLeadForm({
+  plans,
+  initialPlan,
+  initialService,
+}: {
+  plans: PlanChoice[];
+  initialPlan?: string;
+  initialService?: string;
+}) {
+  const matchedPlan = initialPlan
+    ? plans.find((p) => p.slug === initialPlan)
+    : undefined;
+  const matchedService = initialService
+    ? SERVICE_OPTIONS.find((s) =>
+        s.toLowerCase().includes(initialService.toLowerCase().split(" ")[0]),
+      )
+    : undefined;
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [businessType, setBusinessType] = useState(BUSINESS_TYPES[0]);
   const [location, setLocation] = useState("Noida");
-  const [services, setServices] = useState<string[]>(["Website Development"]);
-  const [planSlug, setPlanSlug] = useState("");
-  const [budget, setBudget] = useState("");
+  const [services, setServices] = useState<string[]>([
+    matchedService || "Website Development",
+  ]);
+  const [planSlug, setPlanSlug] = useState(matchedPlan?.slug || "");
+  const [budget, setBudget] = useState(
+    matchedPlan
+      ? `₹${matchedPlan.price.toLocaleString("en-IN")}${matchedPlan.isStartingFrom ? "+" : ""} (${matchedPlan.name})`
+      : "",
+  );
   const [message, setMessage] = useState("");
   const [notes, setNotes] = useState("");
 

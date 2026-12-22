@@ -37,8 +37,11 @@ export function SalesSidebar({
   return (
     <aside className="shrink-0 border-white/10 bg-footer-bg p-3 text-white max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:flex-col lg:overflow-y-auto lg:border-r">
       <div className="flex items-center justify-between">
-        <Link href="/sales" className="px-2">
-          <BrandLogo tone="light" />
+        <Link
+          href="/sales"
+          className="inline-flex items-center rounded-btn bg-white px-3 py-1.5 shadow-sm transition-opacity hover:opacity-95"
+        >
+          <BrandLogo tone="dark" />
         </Link>
         <button
           aria-label="Sales menu"
@@ -69,6 +72,7 @@ export function SalesSidebar({
             <Link
               key={href}
               href={href}
+              prefetch
               aria-current={active ? "page" : undefined}
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center gap-3 rounded-btn px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-white"
