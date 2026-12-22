@@ -92,13 +92,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
 });
 
+export function roleHome(role: Role): string {
+  if (role === Role.CLIENT) return "/portal";
+  if (role === Role.SALES) return "/sales";
+  return "/admin";
+}
+
 export async function requireRole(allowedRoles: Role[]) {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
   }
   if (!allowedRoles.includes(session.user.role)) {
-    redirect(session.user.role === Role.CLIENT ? "/portal" : "/admin");
+    redirect(roleHome(session.user.role));
   }
   return session;
 }

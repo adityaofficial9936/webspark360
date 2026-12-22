@@ -15,7 +15,14 @@ export default async function Leads({
     .optional()
     .catch(undefined)
     .parse((await searchParams).status);
-  const leads = await prisma.lead.findMany({ orderBy: { createdAt: "desc" } });
+  const leads = await prisma.lead.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      salesperson: {
+        select: { id: true, name: true, email: true },
+      },
+    },
+  });
   return (
     <LeadsManager key={status} initialStatus={status || "ALL"} leads={leads} />
   );

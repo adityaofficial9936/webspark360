@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,7 +40,16 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/portal");
+    const session = await getSession();
+    const role = session?.user?.role;
+    const destination =
+      role === "SALES"
+        ? "/sales"
+        : role === "CLIENT"
+          ? "/portal"
+          : "/admin";
+
+    router.push(destination);
     router.refresh();
   }
 
@@ -52,7 +61,7 @@ export default function LoginPage() {
             WebSpark<span className="text-orange">360</span>
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-navy">Sign in to your account</h1>
-          <p className="mt-1 text-sm text-slate-600">Access your client portal or admin dashboard</p>
+          <p className="mt-1 text-sm text-slate-600">Access your client portal, sales dashboard, or admin panel</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">

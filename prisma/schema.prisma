@@ -68,9 +68,10 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  projects Project[] @relation("ClientProjects")
-  invoices Invoice[] @relation("ClientInvoices")
-  tickets  Ticket[]  @relation("ClientTickets")
+  projects   Project[] @relation("ClientProjects")
+  invoices   Invoice[] @relation("ClientInvoices")
+  tickets    Ticket[]  @relation("ClientTickets")
+  salesLeads Lead[]    @relation("SalespersonLeads")
 
   @@index([role])
 }
@@ -132,6 +133,9 @@ model Lead {
   quotes          Quote[]
   planSlug        String?
   businessType    String?
+  location        String?
+  salespersonId   String?
+  salesperson     User?      @relation("SalespersonLeads", fields: [salespersonId], references: [id], onDelete: SetNull)
   id              String     @id @default(cuid())
   name            String
   email           String
@@ -147,6 +151,7 @@ model Lead {
   updatedAt       DateTime   @updatedAt
 
   @@index([status, createdAt])
+  @@index([salespersonId, createdAt])
 }
 
 model Project {

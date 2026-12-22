@@ -23,12 +23,14 @@ import {
   FileText,
   LifeBuoy,
   Scale,
+  UserCheck,
 } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const links = [
   ["Dashboard", "", LayoutDashboard],
+  ["Sales Team", "salespeople", UserCheck, "admin"],
   ["Leads", "leads", Users, "sales"],
   ["Quotations", "quotes", FileText, "sales"],
   ["Services", "services", Briefcase],

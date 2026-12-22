@@ -8,19 +8,25 @@ import { Button } from "@/components/ui/button";
 import { Toast } from "@/components/ui/feedback";
 import { DataTable } from "./DataTable";
 
+type LeadWithSales = Lead & {
+  salesperson?: { id: string; name: string; email: string } | null;
+};
+
 const statuses = ["NEW", "CONTACTED", "WON", "LOST"] as const;
-function exportCsv(leads: Lead[]) {
+function exportCsv(leads: LeadWithSales[]) {
   const keys = [
     "name",
     "email",
     "phone",
     "company",
     "businessType",
+    "location",
     "serviceInterest",
     "planSlug",
     "budget",
     "message",
     "source",
+    "salesperson",
     "status",
     "notes",
     "createdAt",
@@ -28,9 +34,11 @@ function exportCsv(leads: Lead[]) {
   const lines = [
     keys,
     ...leads.map((l) =>
-      keys.map((k) =>
-        k === "createdAt" ? l.createdAt.toISOString() : (l[k] ?? ""),
-      ),
+      keys.map((k) => {
+        if (k === "createdAt") return l.createdAt.toISOString();
+        if (k === "salesperson") return l.salesperson?.name ?? "";
+        return l[k] ?? "";
+      }),
     ),
   ];
   const csv = lines
@@ -57,7 +65,7 @@ export function LeadsManager({
   leads,
   initialStatus,
 }: {
-  leads: Lead[];
+  leads: LeadWithSales[];
   initialStatus: string;
 }) {
   const [filter, setFilter] = useState(initialStatus);
@@ -69,7 +77,17 @@ export function LeadsManager({
   const filtered = leads.filter(
     (l) =>
       (filter === "ALL" || l.status === filter) &&
-      [l.name, l.email, l.phone, l.company, l.serviceInterest, l.planSlug]
+      [
+        l.name,
+        l.email,
+        l.phone,
+        l.company,
+        l.location,
+        l.businessType,
+        l.serviceInterest,
+        l.planSlug,
+        l.salesperson?.name,
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -114,12 +132,18 @@ export function LeadsManager({
               <strong>{l.name}</strong>
               <p>{l.email}</p>
               <p>{l.phone}</p>
+              {l.location && <p className="text-xs text-muted">{l.location}</p>}
             </div>,
             <div key="service">
               {l.serviceInterest}
               <p>
                 {l.planSlug} {l.budget}
               </p>
+              {l.salesperson?.name && (
+                <p className="mt-1 inline-block rounded-full border border-accent/25 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                  Sales: {l.salesperson.name}
+                </p>
+              )}
             </div>,
             <span
               key="status"
@@ -156,13 +180,20 @@ export function LeadsManager({
             </Button>
           </div>
           <p>
-            {[lead.company, lead.businessType, lead.email, lead.phone]
+            {[
+              lead.company,
+              lead.businessType,
+              lead.location,
+              lead.email,
+              lead.phone,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>
           <p className="whitespace-pre-line">{lead.message}</p>
           <p className="text-sm">
             {lead.createdAt.toLocaleDateString("en-IN")} · {lead.source}
+            {lead.salesperson?.name ? ` · Submitted by ${lead.salesperson.name}` : ""}
           </p>
           <form
             className="space-y-4"
