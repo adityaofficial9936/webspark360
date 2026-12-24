@@ -1,28 +1,9 @@
-import Link from "next/link";
 import Image from "next/image";
-import { SectionHeading } from "@/components/sections/SectionHeading";
-import { IconTile } from "@/components/ui/IconTile";
-import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
-import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
-import {
-  ArrowUpRight,
-  Code2,
-  Palette,
-  Smartphone,
-  Cloud,
-  Bot,
-  ShoppingCart,
-  Users,
-  MessagesSquare,
-  MessageSquare,
-  TrendingUp,
-  Globe,
-} from "lucide-react";
-import type { Service } from "@prisma/client";
-import { Card } from "@/components/ui/card";
-import { IconHolder } from "@/components/ui/icon-holder";
+import Link from "next/link";
 import { GridBackground } from "@/components/sections/GridBackground";
-import { copy } from "@/lib/catalog";
+import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
+import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
+import { Card } from "@/components/ui/card";
 
 export function meta(title: string, description: string) {
   return {
@@ -67,6 +48,8 @@ export function Cover({ src, title }: { src?: string | null; title: string }) {
       unoptimized={src.startsWith("https:")}
       width={1000}
       height={640}
+      sizes="(min-width: 1024px) 360px, (min-width: 768px) 45vw, 100vw"
+      loading="lazy"
       className="mb-5 h-auto w-full rounded-input border-2 border-ink"
     />
   );

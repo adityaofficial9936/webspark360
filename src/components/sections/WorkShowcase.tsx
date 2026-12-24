@@ -13,7 +13,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { EarthGlobe3D } from "@/components/sections/EarthGlobe3D";
 
-function ProjectImageSlider({ project }: { project: WorkProject }) {
+function ProjectImageSlider({
+  project,
+  eager = false,
+}: {
+  project: WorkProject;
+  eager?: boolean;
+}) {
   const slides =
     project.images && project.images.length > 0
       ? project.images
@@ -59,7 +65,8 @@ function ProjectImageSlider({ project }: { project: WorkProject }) {
               src={src}
               alt={`${project.imageAlt} — view ${idx + 1}`}
               fill
-              sizes="(max-width: 1024px) 100vw, 60vw"
+              loading={eager && idx === 0 ? "eager" : "lazy"}
+              sizes="(min-width: 1024px) 640px, 100vw"
               className={`object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.03] ${
                 idx === active ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
@@ -283,7 +290,7 @@ export function WorkShowcase() {
 
                   {/* Right: Website screenshot in sleek browser frame */}
                   <div className="lg:col-span-7">
-                    <ProjectImageSlider project={project} />
+                    <ProjectImageSlider project={project} eager={index === 0} />
                   </div>
                 </div>
               </article>

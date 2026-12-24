@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
@@ -77,17 +77,38 @@ export function Navbar({
 }) {
   void services;
   const pathname = usePathname();
-  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenuState, setOpenMenuState] = useState<{
+    menu: MenuKey | null;
+    path: string;
+  }>({ menu: null, path: pathname });
+  const [mobileState, setMobileState] = useState<{
+    open: boolean;
+    path: string;
+  }>({ open: false, path: pathname });
+
+  const openMenu = openMenuState.path === pathname ? openMenuState.menu : null;
+  const mobileOpen = mobileState.path === pathname ? mobileState.open : false;
+
+  const setOpenMenu = useCallback(
+    (menu: MenuKey | null) => setOpenMenuState({ menu, path: pathname }),
+    [pathname],
+  );
+  const setMobileOpen = useCallback(
+    (open: boolean) => setMobileState({ open, path: pathname }),
+    [pathname],
+  );
+
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setOpenMenu(null);
-    setMobileOpen(false);
-  }, [pathname]);
+    return () => {
+      if (openTimer.current) clearTimeout(openTimer.current);
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -145,7 +166,7 @@ export function Navbar({
       window.removeEventListener("keydown", onKey);
       clearTimers();
     };
-  }, []);
+  }, [setOpenMenu, setMobileOpen]);
 
   const planItems: MegaPanelItem[] = [
     ...plans.map((p) => ({

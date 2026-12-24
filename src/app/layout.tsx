@@ -21,21 +21,39 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["500"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
-  title: "WebSpark360 | Websites, Mobile Apps, Cloud & AI Solutions",
+  title: "Web Development & IT Services Company | WebSpark360",
   description:
-    "WebSpark360 builds high-impact websites, mobile apps, cloud services, and AI automation for growing businesses. Get a Free Quote today.",
+    "WebSpark360 provides web development, mobile apps, custom software, AI automation and IT services for growing businesses across India.",
   openGraph: {
-    title: "WebSpark360 | Websites, Mobile Apps, Cloud & AI Solutions",
+    title: "Web Development & IT Services Company | WebSpark360",
     description:
-      "WebSpark360 builds high-impact websites, mobile apps, cloud services, and AI automation for growing businesses.",
+      "WebSpark360 provides web development, mobile apps, custom software, AI automation and IT services for growing businesses across India.",
     type: "website",
+    siteName: "WebSpark360",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "WebSpark360 — Web Development & IT Services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Web Development & IT Services Company | WebSpark360",
+    description:
+      "WebSpark360 provides web development, mobile apps, custom software, AI automation and IT services for growing businesses across India.",
+    images: ["/opengraph-image"],
   },
 };
 

@@ -112,6 +112,8 @@ export function EarthGlobe3D() {
     let tiltX = 0.28;
     let rafId = 0;
     let time = 0;
+    let inView = true;
+    let running = false;
 
     const onPointerMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -293,15 +295,53 @@ export function EarthGlobe3D() {
       ctx.fill();
       ctx.restore();
 
-      if (!prefersReduced) {
+      if (!prefersReduced && inView && !document.hidden) {
         rafId = requestAnimationFrame(draw);
+      } else {
+        running = false;
       }
+    };
+
+    const startLoop = () => {
+      if (running || prefersReduced || !inView || document.hidden) return;
+      running = true;
+      rafId = requestAnimationFrame(draw);
     };
 
     draw();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          running = false;
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(canvas);
+
+    const onVisChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        running = false;
+      } else if (inView) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
+
+    if (!prefersReduced) {
+      startLoop();
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisChange);
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("mousemove", onPointerMove);
     };

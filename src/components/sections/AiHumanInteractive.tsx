@@ -51,10 +51,12 @@ export function AiHumanInteractive() {
         }}
       >
         <Image
-          src="/images/ai-human.jpg"
-          alt="Wireframe human figure holding a glowing AI neural network"
-          width={760}
-          height={600}
+          src="/images/ai-human.webp"
+          alt="AI workflow automation and chatbot illustration for growing businesses"
+          width={1024}
+          height={582}
+          sizes="(min-width: 1024px) 540px, 100vw"
+          loading="lazy"
           className={`h-auto w-full mix-blend-multiply transition-all duration-500 ${
             hovered ? "brightness-105 contrast-105 drop-shadow-[0_16px_28px_rgba(37,99,235,0.2)]" : ""
           }`}

@@ -5,34 +5,47 @@ export function BrandLogo({
   tone?: "light" | "dark";
   compact?: boolean;
 }) {
-  const colorClass = tone === "light" ? "text-white" : "text-text";
+  const isLight = tone === "light";
+  const wordColor = isLight ? "text-white" : "text-[#071329]";
+  const accentColor = isLight ? "text-[#7DD3FC]" : "text-[#0066FF]";
+  const markColor = isLight ? "#FFFFFF" : "#0066FF";
 
   return (
-    <span className={`inline-flex flex-col items-center leading-none ${colorClass}`}>
+    <span className="inline-flex flex-col items-center leading-none select-none">
+      {/* Crisp vector W + upward growth arrow mark */}
       <svg
-        viewBox="0 0 36 32"
-        className="-mb-1.5 h-6 w-7 shrink-0"
+        viewBox="0 0 120 72"
+        className={compact ? "h-8 w-auto shrink-0" : "h-7 w-auto shrink-0"}
         fill="none"
         aria-hidden="true"
       >
-        {/* Click spark lines */}
-        <path d="M12 2.5V6.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-        <path d="M5.5 6L8.8 8.5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-        <path d="M4 13.5H8" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-        <path d="M19 4.5L16.5 7.8" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
-        {/* Cursor arrow */}
+        {/* Left V stroke */}
         <path
-          d="M12 9.5L27 17L20 19.5L17 26.5L12 9.5Z"
-          stroke="currentColor"
-          strokeWidth="2.4"
+          d="M14 22L32 58L47 28"
+          stroke={markColor}
+          strokeWidth="12"
+          strokeLinecap="round"
           strokeLinejoin="round"
-          fill="currentColor"
-          fillOpacity="0.18"
+        />
+        {/* Right V stroke rising into the arrow shaft */}
+        <path
+          d="M47 28L66 58L91 18"
+          stroke={markColor}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Sharp upward growth arrowhead */}
+        <path
+          d="M78 14L104 6L99 31L78 14Z"
+          fill={markColor}
         />
       </svg>
+
       {!compact && (
-        <span className="font-heading text-lg font-bold tracking-tight">
-          WebSpark360
+        <span className="mt-0.5 font-heading text-[16px] font-extrabold tracking-[-0.03em] leading-none">
+          <span className={wordColor}>WebSpark</span>
+          <span className={accentColor}>360</span>
         </span>
       )}
     </span>

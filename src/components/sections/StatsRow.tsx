@@ -3,46 +3,46 @@
 import { useEffect, useRef, useState } from "react";
 import { Briefcase, Users, Layers, CheckCircle2 } from "lucide-react";
 import { IconTile } from "@/components/ui/IconTile";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 function CountUp({ target, suffix = "+" }: { target: number; suffix?: string }) {
   const [value, setValue] = useState(0);
   const started = useRef(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setValue(target);
-      return;
-    }
-    if (!ref.current) return;
+    if (reducedMotion || !ref.current) return;
 
+    let rafId = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started.current) {
           started.current = true;
+          observer.disconnect();
           const start = performance.now();
           const duration = 900;
           const tick = (now: number) => {
             const p = Math.min(1, (now - start) / duration);
             const eased = 1 - Math.pow(1 - p, 3);
             setValue(Math.round(eased * target));
-            if (p < 1) requestAnimationFrame(tick);
+            if (p < 1) rafId = requestAnimationFrame(tick);
           };
-          requestAnimationFrame(tick);
+          rafId = requestAnimationFrame(tick);
         }
       },
       { threshold: 0.2 }
     );
     observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target]);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [target, reducedMotion]);
 
   return (
     <span ref={ref}>
-      {value}
+      {reducedMotion ? target : value}
       {suffix}
     </span>
   );

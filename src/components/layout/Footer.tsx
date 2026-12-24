@@ -112,6 +112,39 @@ export function Footer({
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </a>
+                <a
+                  href="https://www.facebook.com/profile.php?id=61598089490283"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WebSpark360 on Facebook"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-white/15 text-white/80 hover:border-white/40 hover:text-white"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                    <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.reddit.com/user/webspakr360/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WebSpark360 on Reddit"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-white/15 text-white/80 hover:border-white/40 hover:text-white"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                    <path d="M14.5 15.5c-.6.6-1.5.9-2.5.9s-1.9-.3-2.5-.9c-.2-.2-.2-.5 0-.7.2-.2.5-.2.7 0 .4.4 1.1.6 1.8.6s1.4-.2 1.8-.6c.2-.2.5-.2.7 0 .2.2.2.5 0 .7zM9.8 12.5c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1zm4.4 0c-.6 0-1 .4-1 1s.4 1 1 1 1-.4 1-1-.4-1-1-1zm7.8-.5c0-1.1-.9-2-2-2-.5 0-1 .2-1.4.6-1.4-1-3.3-1.6-5.4-1.7l.9-4.3 3 .6c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5-.7-1.5-1.5-1.5c-.6 0-1.1.3-1.3.8l-3.4-.7c-.2 0-.5.1-.5.4l-1 4.8c-2.1.1-4.1.7-5.5 1.7-.4-.4-.9-.6-1.4-.6-1.1 0-2 .9-2 2 0 .8.5 1.5 1.2 1.8-.1.3-.1.6-.1.9 0 3.3 3.8 6 8.5 6s8.5-2.7 8.5-6c0-.3 0-.6-.1-.9.7-.3 1.2-1 1.2-1.8z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.youtube.com/@adityayadav-d6m4z"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WebSpark360 on YouTube"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-white/15 text-white/80 hover:border-white/40 hover:text-white"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                </a>
               </div>
             </div>
 

@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function LeadPopup() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (pathname === "/contact") return;
     if (sessionStorage.getItem("ws-popup-dismissed")) return;
 
     const timer = setTimeout(() => {
@@ -17,14 +20,15 @@ export function LeadPopup() {
     }, 60000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [pathname]);
 
   function dismiss() {
     setOpen(false);
     sessionStorage.setItem("ws-popup-dismissed", "1");
   }
 
-  if (!open) return null;
+  const visible = open && pathname !== "/contact";
+  if (!visible) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-text/50 p-4">
@@ -47,8 +51,8 @@ export function LeadPopup() {
           Share your requirements and get a personalized quotation from our Noida team within 24 hours.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild onClick={dismiss}>
-            <Link href="/contact">
+          <Button asChild>
+            <Link href="/contact" onClick={dismiss}>
               Get Free Quote
               <ArrowRight className="h-4 w-4" />
             </Link>

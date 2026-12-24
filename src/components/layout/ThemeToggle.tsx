@@ -1,25 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-export function ThemeToggle({ overDark = false }: { overDark?: boolean }) {
-  const [dark, setDark] = useState(false);
+const THEME_EVENT = "ws-theme-change";
 
-  useEffect(() => {
-    const saved = localStorage.getItem("ws-theme");
-    const isDark =
-      saved === "dark" ||
-      (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", isDark);
-    setDark(isDark);
-  }, []);
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function getSnapshot() {
+  const saved = window.localStorage.getItem("ws-theme");
+  return (
+    saved === "dark" ||
+    (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)
+  );
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
+export function ThemeToggle({ overDark = false }: { overDark?: boolean }) {
+  const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function toggle() {
     const next = !dark;
-    setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("ws-theme", next ? "dark" : "light");
+    window.localStorage.setItem("ws-theme", next ? "dark" : "light");
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
   return (

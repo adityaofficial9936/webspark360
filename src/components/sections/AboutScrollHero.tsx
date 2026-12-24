@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface AboutScrollHeroProps {
   siteName: string;
@@ -32,7 +33,7 @@ const HIGHLIGHT_TOKENS = new Set([
 export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const lines = useMemo(
     () =>
@@ -46,18 +47,7 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
   );
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      setProgress(1);
-      return;
-    }
+    if (reducedMotion) return;
 
     let rafId = 0;
 
@@ -90,6 +80,7 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
     };
   }, [reducedMotion]);
 
+  const effectiveProgress = reducedMotion ? 1 : progress;
   let runningWordIndex = 0;
 
   return (
@@ -113,7 +104,7 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
               <p className="mt-1 text-sm text-white/60">{address}</p>
             </div>
             <p className="font-mono text-xs tracking-[0.12em] text-white/50">
-              {Math.round(progress * 100)}% READ · SCROLL DOWN
+              {Math.round(effectiveProgress * 100)}% READ · SCROLL DOWN
             </p>
           </div>
 
@@ -129,7 +120,7 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
                   const end = (globalIdx + 1) / totalWords;
                   const wordProgress = reducedMotion
                     ? 1
-                    : Math.max(0, Math.min(1, (progress - start) / (end - start)));
+                    : Math.max(0, Math.min(1, (effectiveProgress - start) / (end - start)));
 
                   const opacity = 0.16 + wordProgress * 0.84;
                   const isHighlight = HIGHLIGHT_TOKENS.has(word);
@@ -163,7 +154,7 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
           <div className="mt-12 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
             <div
               className="h-full rounded-full bg-accent transition-[width] duration-100 ease-out"
-              style={{ width: `${progress * 100}%` }}
+              style={{ width: `${effectiveProgress * 100}%` }}
             />
           </div>
         </div>

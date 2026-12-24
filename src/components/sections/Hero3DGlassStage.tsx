@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Globe, Smartphone, BarChart3 } from "lucide-react";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const TARGETS = [
   {
@@ -30,32 +31,26 @@ const TARGETS = [
 export function Hero3DGlassStage() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [clicking, setClicking] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (reducedMotion) return;
 
     let clickTimeout: ReturnType<typeof setTimeout> | null = null;
+    let resetTimeout: ReturnType<typeof setTimeout> | null = null;
     const interval = setInterval(() => {
       if (document.hidden) return;
       setActiveIdx((prev) => (prev + 1) % TARGETS.length);
       clickTimeout = setTimeout(() => {
         setClicking(true);
-        setTimeout(() => setClicking(false), 380);
+        resetTimeout = setTimeout(() => setClicking(false), 380);
       }, 650);
     }, 2200);
 
     return () => {
       clearInterval(interval);
       if (clickTimeout) clearTimeout(clickTimeout);
+      if (resetTimeout) clearTimeout(resetTimeout);
     };
   }, [reducedMotion]);
 

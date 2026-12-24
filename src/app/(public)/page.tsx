@@ -1,5 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
+import dynamic from "next/dynamic";
+import type { Metadata } from "next";
+import { origin } from "@/lib/site";
 import {
   Layers,
   ShieldCheck,
@@ -13,29 +15,64 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { active, copy, websitePlans } from "@/lib/catalog";
+import { copy, websitePlans } from "@/lib/catalog";
 import { SERVICES } from "@/config/services";
 import { Hero } from "@/components/sections/Hero";
 import { StatsRow } from "@/components/sections/StatsRow";
-import { Services, Stories, Process, meta } from "@/components/sections/Public";
-import { TechStackTabs } from "@/components/sections/TechStackTabs";
-import { PricingCards } from "@/components/sections/PricingCards";
-import { Testimonials } from "@/components/sections/Testimonials";
+import { Services, Stories, Process } from "@/components/sections/Public";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
-import { SplitHoverExplorer, type SplitHoverItem } from "@/components/sections/SplitHoverExplorer";
 import { CTA } from "@/components/sections/CTA";
-import { AiHumanInteractive } from "@/components/sections/AiHumanInteractive";
+import type { SplitHoverItem } from "@/components/sections/SplitHoverExplorer";
 
-export async function generateMetadata() {
-  const data = await copy();
-  return {
-    ...meta(data.tagline, data.heroSubtitle),
-    alternates: { canonical: "/" },
-  };
-}
+const AiHumanInteractive = dynamic(() =>
+  import("@/components/sections/AiHumanInteractive").then((m) => m.AiHumanInteractive),
+);
+const TechStackTabs = dynamic(() =>
+  import("@/components/sections/TechStackTabs").then((m) => m.TechStackTabs),
+);
+const SplitHoverExplorer = dynamic(() =>
+  import("@/components/sections/SplitHoverExplorer").then((m) => m.SplitHoverExplorer),
+);
+const PricingCards = dynamic(() =>
+  import("@/components/sections/PricingCards").then((m) => m.PricingCards),
+);
+const Testimonials = dynamic(() =>
+  import("@/components/sections/Testimonials").then((m) => m.Testimonials),
+);
+
+const HOME_TITLE = "Web Development & IT Services Company | WebSpark360";
+const HOME_DESCRIPTION =
+  "WebSpark360 provides web development, mobile apps, custom software, AI automation and IT services for growing businesses across India.";
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: origin },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    type: "website",
+    url: origin,
+    siteName: "WebSpark360",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "WebSpark360 — Web Development & IT Services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/opengraph-image"],
+  },
+};
 
 const WHY_ITEMS: Array<{
   icon: typeof ShieldCheck;
@@ -109,9 +146,8 @@ const INDUSTRIES: SplitHoverItem[] = [
 ];
 
 export default async function HomePage() {
-  const [data, services, plans, testimonials, portfolio] = await Promise.all([
+  const [data, plans, testimonials, portfolio] = await Promise.all([
     copy(),
-    prisma.service.findMany({ ...active, take: 8 }),
     websitePlans(),
     prisma.testimonial.findMany({
       where: { isActive: true },

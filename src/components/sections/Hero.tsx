@@ -6,11 +6,24 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Hero3DGlassStage } from "@/components/sections/Hero3DGlassStage";
 import { Hero2DBackground } from "@/components/sections/Hero2DBackground";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-const SLIDES = [
+const SLIDES: Array<{
+  badge: string;
+  title: string;
+  tagline?: string;
+  subtitle: string;
+  ctaText: string;
+  ctaHref: string;
+  secondaryText: string;
+  secondaryHref: string;
+  cardTitle: string;
+  cardItems: string[];
+}> = [
   {
     badge: "IT SERVICES · NOIDA, INDIA",
-    title: "We don't just build websites. We build businesses.",
+    title: "Web Development & IT Services for Growing Businesses",
+    tagline: "We don't just build websites. We build businesses.",
     subtitle:
       "This is the best time to move your traditional business to digital. Websites, mobile apps, UI/UX, cloud, and AI automation.",
     ctaText: "Get Free Quote",
@@ -98,7 +111,12 @@ function SlideContent({
         <HeadingTag className="mt-3 max-w-[18ch] headline text-white">
           {slide.title}
         </HeadingTag>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+        {slide.tagline && (
+          <p className="mt-3 text-lg font-semibold text-sky-300 sm:text-xl">
+            {slide.tagline}
+          </p>
+        )}
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
           {slide.subtitle}
         </p>
         <div className="mt-7 flex flex-wrap gap-4">
@@ -144,16 +162,24 @@ export function Hero() {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const reducedMotion = useReducedMotion();
 
+  const sectionRef = useRef<HTMLElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -162,7 +188,7 @@ export function Hero() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  const isPaused = isHovered || isFocused || !isTabVisible;
+  const isPaused = isHovered || isFocused || !isTabVisible || !isInView;
   const activeSlideIndex = trackIndex % SLIDES.length;
   const intervalMs = reducedMotion ? REDUCED_INTERVAL_MS : SLIDE_INTERVAL_MS;
 
@@ -215,6 +241,7 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       aria-roledescription="carousel"
       aria-label="WebSpark360 highlights"
       className="relative overflow-hidden border-b border-border bg-footer-bg py-12 text-white lg:py-16"

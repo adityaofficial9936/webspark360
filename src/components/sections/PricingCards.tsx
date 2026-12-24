@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Check, Clock, Shield, RotateCcw, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
@@ -281,6 +282,7 @@ export function PlanStage({
   );
 
   const [activeIndex, setActiveIndex] = useState(popularIdx);
+  const [prevHighlightedSlug, setPrevHighlightedSlug] = useState(highlightedSlug);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -292,12 +294,13 @@ export function PlanStage({
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  if (highlightedSlug !== prevHighlightedSlug) {
+    setPrevHighlightedSlug(highlightedSlug);
     if (highlightedSlug) {
       const idx = plans.findIndex((p) => p.slug === highlightedSlug);
       if (idx >= 0) setActiveIndex(idx);
     }
-  }, [highlightedSlug, plans]);
+  }
 
   useEffect(() => {
     const syncHash = () => {
@@ -497,10 +500,10 @@ export function PlanStage({
 }
 
 const PLAN_IMAGES: Record<string, string> = {
-  starter: "/images/plans/starter.jpg",
+  starter: "/images/plans/starter.webp",
   professional: "/images/plans/professional.svg",
   premium: "/images/plans/premium.svg",
-  elite: "/images/plans/elite.jpg",
+  elite: "/images/plans/elite.webp",
 };
 
 export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
@@ -578,10 +581,14 @@ export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
                     isActive ? "h-56 lg:h-64" : "h-44 lg:h-48"
                   }`}
                 >
-                  <img
+                  <Image
                     src={imgSrc}
-                    alt={`${plan.name} plan visual`}
-                    className={`h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    alt={`${plan.name} website development plan illustration`}
+                    fill
+                    sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 100vw"
+                    loading="lazy"
+                    unoptimized={imgSrc.endsWith(".svg")}
+                    className={`object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? "scale-105" : "scale-100"
                     }`}
                   />

@@ -27,9 +27,11 @@ export function Hero2DBackground() {
     let nodes: NodePoint[] = [];
     let mouseX = 0;
     let mouseY = 0;
+    let inView = true;
+    let running = false;
 
     function onPointerMove(e: PointerEvent) {
-      if (!width || !height) return;
+      if (!width || !height || !inView) return;
       mouseX = (e.clientX / width - 0.5) * 2;
       mouseY = (e.clientY / height - 0.5) * 2;
     }
@@ -43,7 +45,8 @@ export function Hero2DBackground() {
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(42, Math.max(20, Math.floor((width * height) / 22000)));
+      const maxCount = width < 640 ? 22 : 36;
+      const count = Math.min(maxCount, Math.max(16, Math.floor((width * height) / 26000)));
       nodes = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -224,15 +227,54 @@ export function Hero2DBackground() {
       }
 
       t += 1;
-      if (!prefersReduced) {
+      if (!prefersReduced && inView && !document.hidden) {
         rafId = requestAnimationFrame(draw);
+      } else {
+        running = false;
       }
+    }
+
+    function startLoop() {
+      if (running) return;
+      if (prefersReduced || !inView || document.hidden) return;
+      running = true;
+      rafId = requestAnimationFrame(draw);
     }
 
     draw();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) {
+          startLoop();
+        } else {
+          cancelAnimationFrame(rafId);
+          running = false;
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(canvas);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        running = false;
+      } else if (inView) {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (!prefersReduced) {
+      startLoop();
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
     };
