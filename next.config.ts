@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/(.*)",
+        has: [{ type: "host", value: "webspark360.vercel.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/(.*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
