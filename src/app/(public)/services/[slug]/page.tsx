@@ -1,3 +1,4 @@
+import { canonicalUrl } from "@/lib/site";
 import { servicePlans } from "@/lib/service-plans";
 import { copy, money, websitePlans } from "@/lib/catalog";
 import { getServiceBySlug } from "@/config/services";
@@ -32,13 +33,19 @@ export async function generateMetadata({
   const description =
     dbService?.seoDescription || dbService?.shortDescription || cfgService?.description || "";
 
+  const url = canonicalUrl(`/services/${encodeURIComponent(slug)}`);
+
   return {
-    alternates: { canonical: `/services/${encodeURIComponent(slug)}` },
+    alternates: { canonical: url },
     title,
     description,
     openGraph: {
       title,
       description,
+      type: "website",
+      siteName: "WebSpark360",
+      locale: "en_IN",
+      url,
     },
   };
 }

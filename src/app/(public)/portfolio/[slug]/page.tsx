@@ -1,3 +1,4 @@
+import { canonicalUrl } from "@/lib/site";
 import { Cover } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -17,13 +18,19 @@ export async function generateMetadata({
   });
   if (!item) return { title: "Project Not Found | WebSpark360" };
 
+  const url = canonicalUrl(`/portfolio/${encodeURIComponent(slug)}`);
+
   return {
-    alternates: { canonical: `/portfolio/${encodeURIComponent(slug)}` },
+    alternates: { canonical: url },
     title: `${item.title} | Portfolio | WebSpark360`,
     description: item.summary,
     openGraph: {
       title: `${item.title} | WebSpark360`,
       description: item.summary,
+      type: "article",
+      siteName: "WebSpark360",
+      locale: "en_IN",
+      url,
     },
   };
 }

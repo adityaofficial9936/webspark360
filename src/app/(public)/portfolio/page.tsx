@@ -1,22 +1,15 @@
-import { Intro, Stories } from "@/components/sections/Public";
+import { Intro, Stories, meta } from "@/components/sections/Public";
 import { prisma } from "@/lib/prisma";
 import { CTA } from "@/components/sections/CTA";
 
 export const dynamic = "force-dynamic";
 
 export function generateMetadata() {
-  return {
-    ...{
-      title: "Portfolio | WebSpark360",
-      description:
-        "Explore case studies and digital products built by WebSpark360.",
-      openGraph: {
-        title: "Portfolio | WebSpark360",
-        description: "Case studies and digital products built by WebSpark360.",
-      },
-    },
-    alternates: { canonical: "/portfolio" },
-  };
+  return meta(
+    "Portfolio",
+    "Explore case studies and digital products built by WebSpark360.",
+    "/portfolio",
+  );
 }
 
 export default async function PortfolioPage() {

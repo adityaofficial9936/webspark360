@@ -1,15 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
 import { GridBackground } from "@/components/sections/GridBackground";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
 import { Card } from "@/components/ui/card";
 
-export function meta(title: string, description: string) {
+export function meta(title: string, description: string, path?: string): Metadata {
+  const fullTitle = `${title} | WebSpark360`;
+  const url = path ? canonicalUrl(path) : undefined;
   return {
-    title: title + " | WebSpark360",
+    title: fullTitle,
     description,
-    openGraph: { title, description },
+    ...(url ? { alternates: { canonical: url } } : {}),
+    openGraph: {
+      title: fullTitle,
+      description,
+      type: "website",
+      siteName: "WebSpark360",
+      locale: "en_IN",
+      ...(url ? { url } : {}),
+    },
   };
 }
 

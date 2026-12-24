@@ -4,13 +4,11 @@ import { AboutScrollHero } from "@/components/sections/AboutScrollHero";
 import { CTA } from "@/components/sections/CTA";
 
 export function generateMetadata() {
-  return {
-    ...meta(
-      "About us",
-      "Meet WebSpark360 and learn how we take projects from discovery to launch.",
-    ),
-    alternates: { canonical: "/about" },
-  };
+  return meta(
+    "About us",
+    "Meet WebSpark360 and learn how we take projects from discovery to launch.",
+    "/about",
+  );
 }
 
 export default async function About() {

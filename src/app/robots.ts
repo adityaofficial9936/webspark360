@@ -8,10 +8,12 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/admin",
+        "/sales",
         "/portal",
         "/api/",
         "/login",
         "/register",
+        "/activate",
         "/forgot-password",
         "/pricing/download",
       ],

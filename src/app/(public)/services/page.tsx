@@ -4,7 +4,7 @@ import { ArrowRight, Mail, Phone } from "lucide-react";
 import { SERVICES, SERVICES_OVERVIEW } from "@/config/services";
 import { websitePlans } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
-import { origin } from "@/lib/site";
+import { canonicalUrl } from "@/lib/site";
 import { ServiceImage } from "@/components/ui/ServiceImage";
 import { ServiceStickyNav } from "@/components/sections/ServiceStickyNav";
 import { ServiceShowcase } from "@/components/sections/ServiceShowcase";
@@ -16,12 +16,16 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   ...meta(
     "Services",
-    "Nine core IT services from WebSpark360: websites, mobile apps, custom software, UI/UX, SEO, Shopify, AI automation, CRM & chatbots, and cloud."
+    "Nine core IT services from WebSpark360: websites, mobile apps, custom software, UI/UX, SEO, Shopify, AI automation, CRM & chatbots, and cloud.",
+    "/services",
   ),
-  alternates: { canonical: `${origin}/services` },
   openGraph: {
     title: "Services | WebSpark360",
     description: "Nine services, one team, from idea to launch and beyond.",
+    type: "website",
+    siteName: "WebSpark360",
+    locale: "en_IN",
+    url: canonicalUrl("/services"),
     images: [{ url: SERVICES_OVERVIEW.image, alt: SERVICES_OVERVIEW.imageAlt }],
   },
 };

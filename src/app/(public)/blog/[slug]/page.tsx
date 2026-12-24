@@ -1,3 +1,4 @@
+import { canonicalUrl } from "@/lib/site";
 import { Cover } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -15,13 +16,19 @@ export async function generateMetadata({
   const post = await prisma.post.findUnique({ where: { slug } });
   if (!post?.isPublished) return { title: "Article Not Found | WebSpark360" };
 
+  const url = canonicalUrl(`/blog/${encodeURIComponent(slug)}`);
+
   return {
-    alternates: { canonical: `/blog/${encodeURIComponent(slug)}` },
+    alternates: { canonical: url },
     title: post.seoTitle || `${post.title} | Blog | WebSpark360`,
     description: post.seoDescription || post.excerpt,
     openGraph: {
       title: post.seoTitle || post.title,
       description: post.seoDescription || post.excerpt,
+      type: "article",
+      siteName: "WebSpark360",
+      locale: "en_IN",
+      url,
     },
   };
 }

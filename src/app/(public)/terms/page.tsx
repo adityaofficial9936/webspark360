@@ -5,13 +5,11 @@ import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
 import { CTA } from "@/components/sections/CTA";
 
 export function generateMetadata() {
-  return {
-    ...meta(
-      "Terms of service",
-      "Project scope, payment schedule, delivery, ownership and cancellation.",
-    ),
-    alternates: { canonical: "/terms" },
-  };
+  return meta(
+    "Terms of service",
+    "Project scope, payment schedule, delivery, ownership and cancellation.",
+    "/terms",
+  );
 }
 
 export default async function Terms() {

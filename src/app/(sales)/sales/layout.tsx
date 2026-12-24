@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { Role } from "@prisma/client";
 import { requireRole } from "@/lib/auth";
 import { SalesSidebar } from "@/components/layout/SalesSidebar";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function SalesLayout({
   children,

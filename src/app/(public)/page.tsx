@@ -1,7 +1,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Metadata } from "next";
-import { origin } from "@/lib/site";
+import { canonicalUrl } from "@/lib/site";
 import {
   Layers,
   ShieldCheck,
@@ -49,12 +49,12 @@ const HOME_DESCRIPTION =
 export const metadata: Metadata = {
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
-  alternates: { canonical: origin },
+  alternates: { canonical: canonicalUrl("/") },
   openGraph: {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     type: "website",
-    url: origin,
+    url: canonicalUrl("/"),
     siteName: "WebSpark360",
     locale: "en_IN",
     images: [

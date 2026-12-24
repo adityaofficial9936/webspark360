@@ -11,13 +11,11 @@ import { CTA } from "@/components/sections/CTA";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 export function generateMetadata() {
-  return {
-    ...meta(
-      "Service pricing",
-      "Compare website packages and starting prices for apps, software, design, SEO, e-commerce, automation, CRM and cloud services.",
-    ),
-    alternates: { canonical: "/pricing" },
-  };
+  return meta(
+    "Service pricing",
+    "Compare website packages and starting prices for apps, software, design, SEO, e-commerce, automation, CRM and cloud services.",
+    "/pricing",
+  );
 }
 
 export default async function PricingPage() {

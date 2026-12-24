@@ -1,23 +1,15 @@
-import { Intro, Stories } from "@/components/sections/Public";
+import { Intro, Stories, meta } from "@/components/sections/Public";
 import { prisma } from "@/lib/prisma";
 import { CTA } from "@/components/sections/CTA";
 
 export const dynamic = "force-dynamic";
 
 export function generateMetadata() {
-  return {
-    ...{
-      title: "Blog | WebSpark360",
-      description:
-        "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
-      openGraph: {
-        title: "Blog | WebSpark360",
-        description:
-          "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
-      },
-    },
-    alternates: { canonical: "/blog" },
-  };
+  return meta(
+    "Blog",
+    "Insights on web development, mobile apps, cloud, SEO, and AI automation.",
+    "/blog",
+  );
 }
 
 export default async function BlogPage() {

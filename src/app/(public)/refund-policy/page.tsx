@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Intro } from "@/components/sections/Public";
+import { Intro, meta } from "@/components/sections/Public";
 import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
 
-export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy | WebSpark360",
-  description:
-    "Refund and cancellation terms for WebSpark360 website, app, and software projects.",
-  alternates: { canonical: "/refund-policy" },
-};
+export const metadata: Metadata = meta(
+  "Refund & Cancellation Policy",
+  "Refund and cancellation terms for WebSpark360 website, app, and software projects.",
+  "/refund-policy",
+);
 
 const SECTIONS = [
   {

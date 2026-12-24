@@ -7,13 +7,11 @@ import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { meta } from "@/components/sections/Public";
 
 export function generateMetadata() {
-  return {
-    ...meta(
-      "Get a Free Quote",
-      "Share your goals, preferred plan and budget for a personalized project quotation.",
-    ),
-    alternates: { canonical: "/contact" },
-  };
+  return meta(
+    "Get a Free Quote",
+    "Share your goals, preferred plan and budget for a personalized project quotation.",
+    "/contact",
+  );
 }
 
 export default async function ContactPage({

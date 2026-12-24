@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Intro } from "@/components/sections/Public";
+import { Intro, meta } from "@/components/sections/Public";
 import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | WebSpark360",
-  description:
-    "How WebSpark360 collects, uses, and protects your personal and project information.",
-  alternates: { canonical: "/privacy-policy" },
-};
+export const metadata: Metadata = meta(
+  "Privacy Policy",
+  "How WebSpark360 collects, uses, and protects your personal and project information.",
+  "/privacy-policy",
+);
 
 const SECTIONS = [
   {
