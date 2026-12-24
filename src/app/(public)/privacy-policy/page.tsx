@@ -33,8 +33,8 @@ const SECTIONS = [
     number: "03",
     title: "Cookies & Analytics",
     clauses: [
-      "We use essential session cookies for authentication and security.",
-      "If Google Analytics is enabled, we collect anonymized usage metrics (such as page views and form submissions) to improve site performance and user experience.",
+      "We use essential cookies for authentication, security, and remembering your cookie preference.",
+      "Google Analytics (GA4) loads on production only after you explicitly accept cookies. Advertising features and personalization remain disabled, we never send personal contact details (emails, phone numbers, or messages) to Analytics, and you may withdraw consent anytime via Cookie Preferences in the footer.",
     ],
   },
   {

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
 import { PlanCarousel } from "@/components/sections/PricingCards";
+import { trackSelectPlan } from "@/lib/analytics";
 
 export function PricingTabs({
   plans,
@@ -74,7 +75,17 @@ export function PricingTabs({
                 </p>
               </div>
               <Button asChild variant="secondary" size="sm" className="mt-5 w-full">
-                <Link href={`/contact?service=${encodeURIComponent(extra.name)}`}>
+                <Link
+                  href={`/contact?service=${encodeURIComponent(extra.name)}`}
+                  onClick={() =>
+                    trackSelectPlan({
+                      planSlug: extra.id,
+                      planName: extra.name,
+                      billingType: "addon",
+                      value: extra.price,
+                    })
+                  }
+                >
                   Add to quote
                 </Link>
               </Button>
@@ -102,7 +113,17 @@ export function PricingTabs({
                 <p className="mt-3 text-sm text-muted">{c.features.join(", ")}</p>
               </div>
               <Button asChild variant="secondary" className="mt-6 w-full">
-                <Link href={`/contact?service=${encodeURIComponent(c.name)}`}>
+                <Link
+                  href={`/contact?service=${encodeURIComponent(c.name)}`}
+                  onClick={() =>
+                    trackSelectPlan({
+                      planSlug: c.id,
+                      planName: c.name,
+                      billingType: "monthly_care",
+                      value: c.price,
+                    })
+                  }
+                >
                   Add to quote
                 </Link>
               </Button>

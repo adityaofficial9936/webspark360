@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -53,12 +54,17 @@ export function PayInvoiceButton({ invoiceId, amount }: { invoiceId: string; amo
             body: JSON.stringify({ invoiceId, ...response }),
           });
           if (verifyRes.ok) {
+            trackPurchase({
+              transactionId: response.razorpay_payment_id || data.orderId,
+              value: amount,
+            });
             router.refresh();
           } else {
             throw Error()
           }}catch{alert("Payment unconfirmed. Contact support with your payment ID before retrying. "+response.razorpay_payment_id)}finally{setLoading(false)}
         },
       });
+      trackBeginCheckout({ invoiceId, value: amount });
       rzp.open();
     } catch { alert("Checkout unavailable. Try again later.")
       setLoading(false);

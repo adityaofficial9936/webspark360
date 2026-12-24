@@ -12,6 +12,7 @@ import { GridBackground } from "@/components/sections/GridBackground";
 import { ServiceImage } from "@/components/ui/ServiceImage";
 import { FAQ } from "@/components/sections/FAQ";
 import { CTA } from "@/components/sections/CTA";
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,11 @@ export default async function ServiceDetailPage({
   };
   return (
     <>
+      <TrackOnMount
+        event="view_service"
+        serviceSlug={slug}
+        serviceName={service.title}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

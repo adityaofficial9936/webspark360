@@ -7,6 +7,7 @@ import { Check, Clock, Shield, RotateCcw, ArrowUpRight, ChevronLeft, ChevronRigh
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
+import { trackSelectPlan } from "@/lib/analytics";
 
 const CONCISE_FEATURES: Record<string, string[]> = {
   starter: [
@@ -259,7 +260,17 @@ export function PlanCard({
         {/* 6. Full-width primary-style CTA pinned at bottom */}
         <div className="mt-auto pt-2">
           <Button variant="default" asChild className="w-full">
-            <Link href={`/contact?plan=${encodeURIComponent(plan.slug)}`}>
+            <Link
+              href={`/contact?plan=${encodeURIComponent(plan.slug)}`}
+              onClick={() =>
+                trackSelectPlan({
+                  planSlug: plan.slug,
+                  planName: plan.name,
+                  billingType: plan.isStartingFrom ? "starting_from" : "one_time",
+                  value: plan.price,
+                })
+              }
+            >
               Get this plan
             </Link>
           </Button>
@@ -646,6 +657,14 @@ export function PlanShowcase({ plans }: { plans: Catalog["plans"] }) {
                   >
                     <Link
                       href={`/contact?plan=${encodeURIComponent(plan.slug)}`}
+                      onClick={() =>
+                        trackSelectPlan({
+                          planSlug: plan.slug,
+                          planName: plan.name,
+                          billingType: plan.isStartingFrom ? "starting_from" : "one_time",
+                          value: plan.price,
+                        })
+                      }
                       className="inline-flex items-center gap-1 text-sm font-semibold text-text underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                     >
                       Get this plan

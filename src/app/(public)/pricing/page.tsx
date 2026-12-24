@@ -8,6 +8,7 @@ import { PricingTabs } from "@/components/sections/PricingTabs";
 import { PlanFinder } from "@/components/sections/PlanFinder";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/components/sections/CTA";
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 export function generateMetadata() {
   return {
@@ -24,6 +25,7 @@ export default async function PricingPage() {
 
   return (
     <>
+      <TrackOnMount event="pricing_view" section="pricing_page" />
       <Intro
         title="Plans and pricing"
         description="Compare website packages or explore starting prices for our other services."

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { meta } from "@/components/sections/Public";
 
 export function generateMetadata() {
@@ -63,21 +64,38 @@ export default async function ContactPage({
           </p>
         </div>
         <div className="flex flex-col items-start space-y-2 border-t border-border-dark pt-4 font-mono text-xs sm:text-sm">
-          <a className="py-2 text-coral-500 hover:underline" href={"mailto:" + data.email}>
+          <TrackedLink
+            event="email_click"
+            location="contact_page"
+            className="py-2 text-coral-500 hover:underline"
+            href={"mailto:" + data.email}
+          >
             {data.email}
-          </a>
-          <a className="py-2 text-white/85 hover:text-coral-500 hover:underline" href="mailto:support@webspark360.com">
+          </TrackedLink>
+          <TrackedLink
+            event="email_click"
+            location="contact_page"
+            className="py-2 text-white/85 hover:text-coral-500 hover:underline"
+            href="mailto:support@webspark360.com"
+          >
             support@webspark360.com
-          </a>
-          <a className="py-2 text-white/85 hover:text-coral-500 hover:underline" href="mailto:tech@webspark360.com">
+          </TrackedLink>
+          <TrackedLink
+            event="email_click"
+            location="contact_page"
+            className="py-2 text-white/85 hover:text-coral-500 hover:underline"
+            href="mailto:tech@webspark360.com"
+          >
             tech@webspark360.com
-          </a>
-          <a
+          </TrackedLink>
+          <TrackedLink
+            event="phone_click"
+            location="contact_page"
             className="py-2 text-white/85 hover:text-coral-500 hover:underline"
             href={"tel:" + data.phone.replace(/[^+0-9]/g, "")}
           >
             {data.phone}
-          </a>
+          </TrackedLink>
           <p className="pt-2 text-white/60">{data.address}</p>
         </div>
       </aside>

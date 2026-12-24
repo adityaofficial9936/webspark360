@@ -3,6 +3,8 @@ import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import { FooterContactForm } from "@/components/forms/FooterContactForm";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { IconTile } from "@/components/ui/IconTile";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
 import { SERVICES } from "@/config/services";
 import type { ServiceLink } from "./Navbar";
 
@@ -35,15 +37,27 @@ export function Footer({
               Share your requirements and our team in Noida will prepare a clear roadmap and quotation.
             </p>
             <div className="space-y-3 pt-2 text-sm text-text">
-              <a href={`mailto:${email}`} className="group/card flex items-center gap-3 font-medium hover:text-accent">
+              <TrackedLink
+                event="email_click"
+                location="footer_contact"
+                href={`mailto:${email}`}
+                className="group/card flex items-center gap-3 font-medium hover:text-accent"
+              >
                 <IconTile icon={Mail} size="sm" animation="pulse" />
                 <span>{email}</span>
-              </a>
-              <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`} className="group/card flex items-center gap-3 font-medium hover:text-accent">
+              </TrackedLink>
+              <TrackedLink
+                event="phone_click"
+                location="footer_contact"
+                href={`tel:${phone.replace(/[^+0-9]/g, "")}`}
+                className="group/card flex items-center gap-3 font-medium hover:text-accent"
+              >
                 <IconTile icon={Phone} size="sm" animation="pulse" />
                 <span>{phone}</span>
-              </a>
-              <a
+              </TrackedLink>
+              <TrackedLink
+                event="whatsapp_click"
+                location="footer_contact"
                 href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -51,7 +65,7 @@ export function Footer({
               >
                 <IconTile icon={MessageCircle} size="sm" animation="pulse" />
                 <span>WhatsApp Chat</span>
-              </a>
+              </TrackedLink>
               <p className="group/card flex items-center gap-3 text-muted">
                 <IconTile icon={MapPin} size="sm" animation="pulse" />
                 <span>{address}</span>
@@ -184,8 +198,16 @@ export function Footer({
               <div className="mt-2 flex flex-col items-start text-xs text-white/70">
                 <Link href="/#industries">Retail &amp; Manufacturing</Link>
                 <Link href="/#industries">Engineering &amp; Healthcare</Link>
-                <a href={`mailto:${email}`}>{email}</a>
-                <a href={`tel:${phone.replace(/[^+0-9]/g, "")}`}>{phone}</a>
+                <TrackedLink event="email_click" location="footer_links" href={`mailto:${email}`}>
+                  {email}
+                </TrackedLink>
+                <TrackedLink
+                  event="phone_click"
+                  location="footer_links"
+                  href={`tel:${phone.replace(/[^+0-9]/g, "")}`}
+                >
+                  {phone}
+                </TrackedLink>
                 <span className="pt-1 text-white/55">{address}</span>
               </div>
             </div>
@@ -197,6 +219,7 @@ export function Footer({
               <Link href="/privacy-policy">Privacy Policy</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/refund-policy">Refund Policy</Link>
+              <CookiePreferencesButton />
             </div>
           </div>
         </div>

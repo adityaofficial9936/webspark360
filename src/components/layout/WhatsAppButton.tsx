@@ -1,5 +1,7 @@
 "use client";
 
+import { trackWhatsappClick } from "@/lib/analytics";
+
 export function WhatsAppButton({
   number,
   phone = "919936706276",
@@ -15,6 +17,7 @@ export function WhatsAppButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
+      onClick={() => trackWhatsappClick("floating_button")}
       className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1ebe5d]"
     >
       <svg viewBox="0 0 32 32" className="h-7 w-7 fill-current" aria-hidden="true">

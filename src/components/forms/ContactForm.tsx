@@ -8,13 +8,8 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { budgets, quoteSchema, type QuoteValues } from "@/lib/quote";
+import { trackGenerateLead, trackQuoteRequest } from "@/lib/analytics";
 import { readCampaign } from "./Campaign";
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
 
 type Props = {
   services: string[];
@@ -60,9 +55,16 @@ export function ContactForm({
       }
       setSubmitted(true);
       if (res.status === 201) {
-        window.gtag?.("event", "generate_lead", {
-          plan: values.planSlug || "custom",
-          service: values.serviceInterest || "general",
+        trackGenerateLead({
+          source: "contact_page",
+          service: values.serviceInterest,
+          plan: values.planSlug,
+        });
+        trackQuoteRequest({
+          source: "contact_page",
+          service: values.serviceInterest,
+          plan: values.planSlug,
+          budget: values.budget,
         });
       }
     } catch {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
+import { trackGenerateLead, trackQuoteRequest } from "@/lib/analytics";
 
 const BUDGET_OPTIONS = [
   "Not sure yet",
@@ -62,6 +63,15 @@ export function FooterContactForm({ services }: { services: string[] }) {
         return;
       }
       setSent(true);
+      trackGenerateLead({
+        source: "footer_form",
+        service: form.serviceInterest,
+      });
+      trackQuoteRequest({
+        source: "footer_form",
+        service: form.serviceInterest,
+        budget: form.budget,
+      });
     } catch {
       setError("Network error. Your details are preserved—please try again.");
     } finally {

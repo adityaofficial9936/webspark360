@@ -9,6 +9,7 @@ import { ServiceImage } from "@/components/ui/ServiceImage";
 import { ServiceStickyNav } from "@/components/sections/ServiceStickyNav";
 import { ServiceShowcase } from "@/components/sections/ServiceShowcase";
 import { Process, meta } from "@/components/sections/Public";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 
 export const dynamic = "force-dynamic";
 
@@ -170,14 +171,24 @@ export default async function ServicesPage() {
                 Tell us what you are building and our Noida team will prepare a clear roadmap and quotation.
               </p>
               <div className="mt-5 flex flex-wrap gap-6 text-sm text-white/80">
-                <a href="mailto:hello@webspark360.com" className="inline-flex items-center gap-2 hover:text-white">
+                <TrackedLink
+                  event="email_click"
+                  location="services_page"
+                  href="mailto:hello@webspark360.com"
+                  className="inline-flex items-center gap-2 hover:text-white"
+                >
                   <Mail className="h-4 w-4 text-primary" />
                   hello@webspark360.com
-                </a>
-                <a href="tel:+919936706276" className="inline-flex items-center gap-2 hover:text-white">
+                </TrackedLink>
+                <TrackedLink
+                  event="phone_click"
+                  location="services_page"
+                  href="tel:+919936706276"
+                  className="inline-flex items-center gap-2 hover:text-white"
+                >
                   <Phone className="h-4 w-4 text-primary" />
                   +91 99367 06276
-                </a>
+                </TrackedLink>
               </div>
             </div>
             <div>

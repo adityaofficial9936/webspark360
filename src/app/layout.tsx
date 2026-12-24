@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { origin } from "@/lib/site";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -62,9 +63,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const id = process.env.NEXT_PUBLIC_GA_ID;
-  const gaId = id && /^G-[A-Z0-9]+$/i.test(id) ? id : null;
-
   return (
     <html
       lang="en"
@@ -72,17 +70,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-canvas text-ink-950 antialiased">
         {children}
-        {gaId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
-            </Script>
-          </>
-        )}
+        <Suspense fallback={null}>
+          <GoogleAnalytics />
+        </Suspense>
       </body>
     </html>
   );
