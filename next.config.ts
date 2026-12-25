@@ -8,13 +8,18 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [64, 128, 256, 384, 540],
   },
-  // Serve current prices even when an older PDF snapshot ships with a deployment.
+  // Serve current prices even when an older PDF snapshot ships with a deployment,
+  // and serve root /{INDEXNOW_KEY}.txt cleanly without route conflicts.
   async rewrites() {
     return {
       beforeFiles: [
         {
           source: "/docs/WebSpark360_Website_Plans.pdf",
           destination: "/pricing/download",
+        },
+        {
+          source: "/:slug([a-zA-Z0-9-]{8,128})\\.txt",
+          destination: "/api/indexnow-key/:slug",
         },
       ],
     };

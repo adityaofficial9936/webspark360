@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "images:generate": "node scripts/generate-service-images.mjs",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "indexnow:submit": "node --experimental-strip-types scripts/indexnow-submit.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
