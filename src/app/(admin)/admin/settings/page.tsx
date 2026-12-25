@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { settingGroups } from "@/lib/admin-settings";
+import { resolveContactConfig } from "@/config/contacts";
 import { SettingsForm } from "@/components/admin/SettingsForm";
 
 export default async function Settings() {
@@ -14,8 +15,24 @@ export default async function Settings() {
     where: { key: { in: keys } },
   });
   const values = Object.fromEntries(records.map((r) => [r.key, r.value]));
+  const contacts = resolveContactConfig(values);
   const [advance, development, launch] = JSON.parse(
     values.paymentSplit || "[40,30,30]",
   );
-  return <SettingsForm values={{ ...values, advance, development, launch }} />;
+  return (
+    <SettingsForm
+      values={{
+        ...values,
+        phone: contacts.businessPhone,
+        whatsapp: contacts.businessWhatsapp,
+        founderPhone: contacts.founderPhone,
+        founderWhatsapp: contacts.founderWhatsapp,
+        founderName: contacts.founderName,
+        founderRole: contacts.founderRole,
+        advance,
+        development,
+        launch,
+      }}
+    />
+  );
 }

@@ -44,6 +44,17 @@ function parseIndianPostalAddress(addressText?: string) {
   };
 }
 
+export function formatE164Telephone(
+  value?: string | null,
+  fallback = "",
+): string {
+  const digits = (value || "").replace(/\D/g, "");
+  if (!digits) return fallback;
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  return `+${digits}`;
+}
+
 export function buildOrganizationSchema(params: {
   name?: string;
   description?: string;
@@ -54,7 +65,7 @@ export function buildOrganizationSchema(params: {
 }) {
   const email = params.email?.trim() || "hello@webspark360.com";
   const supportEmail = params.supportEmail?.trim() || "support@webspark360.com";
-  const telephone = params.telephone?.trim() || "+91 99367 06276";
+  const telephone = formatE164Telephone(params.telephone, "+919654820152");
 
   return {
     "@type": "Organization",
@@ -113,15 +124,36 @@ export function buildWebSiteSchema() {
   };
 }
 
-export function buildFounderPersonSchema(addressText?: string) {
+export function buildFounderPersonSchema(
+  addressOrParams?:
+    | string
+    | {
+        name?: string;
+        jobTitle?: string;
+        address?: string;
+        telephone?: string | null;
+        email?: string;
+      },
+) {
+  const opts =
+    typeof addressOrParams === "string"
+      ? { address: addressOrParams }
+      : addressOrParams ?? {};
+  const telephone =
+    opts.telephone === undefined
+      ? "+919936706276"
+      : formatE164Telephone(opts.telephone, "");
+
   return {
     "@type": "Person",
     "@id": FOUNDER_ID,
-    name: "Aditya Yadav",
-    jobTitle: "Founder & CEO",
+    name: opts.name?.trim() || "Aditya Yadav",
+    jobTitle: opts.jobTitle?.trim() || "Founder & CEO",
     worksFor: { "@id": ORG_ID },
     url: absoluteSeoUrl("/about"),
-    address: parseIndianPostalAddress(addressText),
+    ...(telephone ? { telephone } : {}),
+    ...(opts.email?.trim() ? { email: opts.email.trim() } : {}),
+    address: parseIndianPostalAddress(opts.address),
   };
 }
 

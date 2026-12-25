@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Code2, ShieldCheck, FileCheck2, Building2 } from "lucide-react";
+import { ArrowRight, Code2, ShieldCheck, FileCheck2, Building2, Phone, MessageCircle } from "lucide-react";
 import { copy } from "@/lib/catalog";
 import { Process, meta } from "@/components/sections/Public";
 import { AboutScrollHero } from "@/components/sections/AboutScrollHero";
 import { CTA } from "@/components/sections/CTA";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import {
   ORG_ID,
   buildBreadcrumbSchema,
@@ -38,7 +39,13 @@ export default async function About() {
         breadcrumbPath: "/about",
         mainEntityId: ORG_ID,
       }),
-      buildFounderPersonSchema(data.address),
+      buildFounderPersonSchema({
+        name: data.founderName,
+        jobTitle: data.founderRole,
+        address: data.address,
+        telephone: data.contacts.founderPhoneE164,
+        email: data.email,
+      }),
       buildBreadcrumbSchema(BREADCRUMBS, "/about"),
     ],
   };
@@ -70,23 +77,58 @@ export default async function About() {
         </div>
 
         <div className="mt-6 rounded-card border border-border bg-bg-soft p-6 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
                 FOUNDER &amp; CEO
               </p>
               <h3 className="mt-1 font-heading text-xl font-bold text-text">
-                Aditya Yadav
+                {data.founderName}
               </h3>
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                Leading WebSpark360 from Noida, Uttar Pradesh, India—helping startups and growing businesses transition from manual workflows to reliable websites, custom software, and automation systems.
+                Leading WebSpark360 from Noida, Uttar Pradesh, India—helping startups and growing businesses transition from manual workflows to reliable websites, custom software, and automation systems. Direct contact open for business partnerships and founder discussions.
               </p>
             </div>
-            <div className="text-xs text-muted sm:text-right">
+            <div className="space-y-2 text-xs text-muted sm:text-right">
               <p className="font-semibold text-text">{data.address}</p>
-              <a href={`mailto:${data.email}`} className="mt-1 inline-block font-semibold text-accent hover:underline">
-                {data.email}
-              </a>
+              <div>
+                <TrackedLink
+                  event="email_click"
+                  location="about_page"
+                  href={`mailto:${data.email}`}
+                  className="inline-block font-semibold text-accent hover:underline"
+                >
+                  {data.email}
+                </TrackedLink>
+              </div>
+              {data.contacts.founderTelHref && (
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <TrackedLink
+                    event="phone_click"
+                    location="about_page"
+                    contactType="founder"
+                    href={data.contacts.founderTelHref}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg px-3 py-1.5 font-semibold tabular-nums text-text hover:border-accent hover:text-accent"
+                  >
+                    <Phone aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+                    <span>Founder Direct: {data.contacts.founderPhone}</span>
+                  </TrackedLink>
+                  {data.contacts.founderWhatsappHref && (
+                    <TrackedLink
+                      event="whatsapp_click"
+                      location="about_page"
+                      contactType="founder"
+                      href={data.contacts.founderWhatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg px-3 py-1.5 font-semibold text-text hover:border-accent hover:text-accent"
+                    >
+                      <MessageCircle aria-hidden="true" className="h-3.5 w-3.5 text-[#16A34A]" />
+                      <span>WhatsApp</span>
+                    </TrackedLink>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -130,17 +172,28 @@ export default async function About() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft px-6 py-4 text-xs text-muted sm:text-sm">
-          <p>
-            Direct engineering contact:{" "}
-            <a href={`mailto:${data.email}`} className="font-semibold text-accent hover:underline">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Business &amp; Sales Enquiries:</span>
+            <TrackedLink
+              event="email_click"
+              location="about_page"
+              href={`mailto:${data.email}`}
+              className="font-semibold text-accent hover:underline"
+            >
               {data.email}
-            </a>
-            {data.phone ? (
+            </TrackedLink>
+            {data.contacts.businessTelHref ? (
               <>
-                {" · "}
-                <a href={`tel:${data.phone.replace(/[^+0-9]/g, "")}`} className="font-semibold text-text hover:text-accent hover:underline">
-                  {data.phone}
-                </a>
+                <span aria-hidden="true">·</span>
+                <TrackedLink
+                  event="phone_click"
+                  location="about_page"
+                  contactType="business"
+                  href={data.contacts.businessTelHref}
+                  className="font-semibold tabular-nums text-text hover:text-accent hover:underline"
+                >
+                  {data.contacts.businessPhone}
+                </TrackedLink>
               </>
             ) : null}
           </p>

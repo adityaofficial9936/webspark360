@@ -223,7 +223,8 @@ export default async function HomePage() {
         name: data.siteName,
         description: HOME_DESCRIPTION,
         email: data.email,
-        telephone: data.phone,
+        supportEmail: data.supportEmail,
+        telephone: data.contacts.businessPhoneE164,
         address: data.address,
       }),
       buildWebSiteSchema(),
@@ -246,7 +247,11 @@ export default async function HomePage() {
 
       {/* 1. Hero (pinned while remaining page slides over it) */}
       <div className="sticky top-[72px] z-0">
-        <Hero />
+        <Hero
+          businessPhone={data.contacts.businessPhone}
+          email={data.email}
+          supportEmail={data.supportEmail}
+        />
       </div>
 
       {/* Foreground sheet that slides up to cover the Hero */}

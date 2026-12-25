@@ -1,7 +1,12 @@
 "use client";
 import { useState, useTransition } from "react";
 import { updateSettings } from "@/actions/settings";
-import { settingGroups, settingLabels } from "@/lib/admin-settings";
+import {
+  settingGroups,
+  settingHints,
+  settingLabels,
+  settingPlaceholders,
+} from "@/lib/admin-settings";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Toast } from "@/components/ui/feedback";
@@ -33,21 +38,35 @@ export function SettingsForm({ values }: { values: Record<string, string> }) {
         >
           <h2 className="mb-4 text-2xl font-bold">{title}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            {keys.map((key) => (
-              <Input
-                key={key}
-                label={settingLabels[key]}
-                type={
-                  key.toLowerCase().includes("email")
-                    ? "email"
-                    : title === "Social profiles"
-                      ? "url"
-                      : "text"
-                }
-                name={key}
-                defaultValue={values[key] || ""}
-              />
-            ))}
+            {keys.map((key) => {
+              const lower = key.toLowerCase();
+              const hint = settingHints[key];
+              const hintId = hint ? `${key}-hint` : undefined;
+              const type = lower.includes("email")
+                ? "email"
+                : title === "Social profiles"
+                  ? "url"
+                  : lower.includes("phone") || lower.includes("whatsapp")
+                    ? "tel"
+                    : "text";
+              return (
+                <div key={key} className="space-y-1">
+                  <Input
+                    label={settingLabels[key]}
+                    type={type}
+                    name={key}
+                    placeholder={settingPlaceholders[key]}
+                    aria-describedby={hintId}
+                    defaultValue={values[key] ?? ""}
+                  />
+                  {hint && (
+                    <p id={hintId} className="text-xs leading-snug text-muted">
+                      {hint}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       ))}

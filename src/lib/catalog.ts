@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { z } from "zod";
 import { prisma } from "./prisma";
+import { resolveContactConfig } from "@/config/contacts";
 
 export const active = {
   where: { isActive: true },
@@ -22,8 +23,15 @@ export const copy = cache(async () => {
           "about",
           "address",
           "phone",
+          "whatsapp",
+          "founderName",
+          "founderRole",
+          "founderPhone",
+          "founderWhatsapp",
           "primaryDomain",
           "email",
+          "supportEmail",
+          "techEmail",
           "privacyCopy",
           "refundCopy",
           "websiteTech",
@@ -38,8 +46,9 @@ export const copy = cache(async () => {
   const values: Record<string, string> = Object.fromEntries(
     rows.map(({ key, value }) => [key, value]),
   );
+  const contacts = resolveContactConfig(values);
   return {
-    siteName: values.siteName,
+    siteName: contacts.siteName,
     tagline: values.tagline,
     heroSubtitle: values.heroSubtitle,
     ctaTitle: values.ctaTitle,
@@ -48,10 +57,18 @@ export const copy = cache(async () => {
     happyCustomers: values.happyCustomers,
     trustMessage: values.trustMessage,
     about: values.about,
-    address: values.address,
-    phone: values.phone || "",
+    address: contacts.address,
+    phone: contacts.businessPhone,
+    whatsapp: contacts.businessWhatsapp,
+    founderName: contacts.founderName,
+    founderRole: contacts.founderRole,
+    founderPhone: contacts.founderPhone,
+    founderWhatsapp: contacts.founderWhatsapp,
+    contacts,
     primaryDomain: values.primaryDomain,
-    email: values.email,
+    email: contacts.email,
+    supportEmail: contacts.supportEmail,
+    techEmail: contacts.techEmail,
     privacyCopy: values.privacyCopy,
     refundCopy: values.refundCopy,
     websiteTech: values.websiteTech,

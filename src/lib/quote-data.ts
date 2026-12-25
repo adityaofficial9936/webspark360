@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "./prisma";
 import { active } from "./catalog";
 import { splitSchema } from "./quotation";
+import { resolveContactConfig } from "@/config/contacts";
 
 export const details = {
   items: { orderBy: { position: "asc" } },
@@ -31,6 +32,9 @@ export async function quoteDefaults() {
         in: [
           "siteName",
           "phone",
+          "whatsapp",
+          "founderPhone",
+          "founderWhatsapp",
           "email",
           "address",
           "primaryDomain",
@@ -41,15 +45,16 @@ export async function quoteDefaults() {
     },
   });
   const settings = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const contacts = resolveContactConfig(settings);
   return {
     split: splitSchema.parse(JSON.parse(settings.paymentSplit || "[40,30,30]")),
     validity: Number(settings.quoteValidityDays || 15),
     business: {
-      siteName: settings.siteName,
-      phone: settings.phone,
-      email: settings.email,
-      address: settings.address,
-      domain: settings.primaryDomain,
+      siteName: contacts.siteName,
+      phone: contacts.businessPhone,
+      email: contacts.email,
+      address: contacts.address,
+      domain: settings.primaryDomain || "webspark360.com",
     },
   };
 }

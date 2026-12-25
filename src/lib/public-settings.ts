@@ -1,11 +1,27 @@
 import { prisma } from "@/lib/prisma";
 import { websitePlans } from "@/lib/catalog";
 import { LEGACY_SERVICE_SLUGS } from "@/config/services";
+import { resolveContactConfig } from "@/config/contacts";
 
-const publicKeys = ["phone", "whatsapp", "email", "address", "instagram", "linkedin", "facebook"];
+const publicKeys = [
+  "siteName",
+  "phone",
+  "whatsapp",
+  "founderName",
+  "founderRole",
+  "founderPhone",
+  "founderWhatsapp",
+  "email",
+  "supportEmail",
+  "techEmail",
+  "address",
+  "instagram",
+  "linkedin",
+  "facebook",
+];
 
 export async function publicLayoutData() {
-  const settings: Record<string, string> = { whatsapp: "" };
+  const settings: Record<string, string> = {};
   try {
     const [entries, services, plans] = await Promise.all([
       prisma.setting.findMany({ where: { key: { in: publicKeys } } }),
@@ -19,8 +35,15 @@ export async function publicLayoutData() {
     for (const { key, value } of entries) {
       settings[key] = value.trim();
     }
+    const contacts = resolveContactConfig(settings);
+    settings.phone = contacts.businessPhone;
+    settings.whatsapp = contacts.businessWhatsapp;
+    settings.founderPhone = contacts.founderPhone;
+    settings.founderWhatsapp = contacts.founderWhatsapp;
+
     return {
       settings,
+      contacts,
       services,
       plans: plans.map((p) => ({
         slug: p.slug,
@@ -31,7 +54,8 @@ export async function publicLayoutData() {
       })),
     };
   } catch {
-    console.warn("Public settings unavailable. Contact links hidden.");
-    return { settings, services: [], plans: [] };
+    console.warn("Public settings unavailable. Using default business contacts.");
+    const contacts = resolveContactConfig({});
+    return { settings, contacts, services: [], plans: [] };
   }
 }

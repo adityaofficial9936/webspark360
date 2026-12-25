@@ -15,7 +15,7 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { settings, services, plans } = await publicLayoutData();
+  const { settings, contacts, services, plans } = await publicLayoutData();
   return (
     <div className="flex min-h-screen flex-col">
       <a className="sr-only focus:not-sr-only" href="#content">
@@ -24,12 +24,17 @@ export default async function PublicLayout({
       <Suspense fallback={null}>
         <Campaign />
       </Suspense>
-      <Navbar services={services} plans={plans} />
+      <Navbar
+        services={services}
+        plans={plans}
+        businessPhone={contacts.businessPhone}
+        businessTelHref={contacts.businessTelHref}
+      />
       <main id="content" className="flex-1">
         {children}
       </main>
-      <Footer settings={settings} services={services} />
-      <WhatsAppButton number={settings.whatsapp} />
+      <Footer settings={settings} contacts={contacts} services={services} />
+      <WhatsAppButton number={contacts.businessWhatsapp} />
       <FloatingSocials />
       <LeadPopup />
       <CookieConsent />

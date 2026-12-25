@@ -1,23 +1,34 @@
 "use client";
 
 import { trackWhatsappClick } from "@/lib/analytics";
+import { CONTACT_DEFAULTS, toWhatsAppHref } from "@/config/contacts";
 
 export function WhatsAppButton({
   number,
-  phone = "919936706276",
+  phone = CONTACT_DEFAULTS.businessWhatsapp,
 }: {
   number?: string;
   phone?: string;
 }) {
-  const digits = (number || phone).replace(/[^0-9]/g, "") || "919936706276";
+  const target = number !== undefined ? number : phone;
+  const href = toWhatsAppHref(
+    target,
+    "Hi WebSpark360, I would like to discuss a project.",
+  );
+  if (!href) return null;
 
   return (
     <a
-      href={`https://wa.me/${digits}?text=Hi%20WebSpark360%2C%20I%20would%20like%20to%20discuss%20a%20project.`}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
-      onClick={() => trackWhatsappClick("floating_button")}
+      aria-label="Chat with WebSpark360 Business on WhatsApp"
+      onClick={(e) => {
+        // Prevent GA4 Enhanced Measurement document listener from logging wa.me/<phone> URLs as outbound click_url PII.
+        e.stopPropagation();
+        e.nativeEvent.stopImmediatePropagation();
+        trackWhatsappClick("floating_button", "business");
+      }}
       className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1ebe5d]"
     >
       <svg viewBox="0 0 32 32" className="h-7 w-7 fill-current" aria-hidden="true">

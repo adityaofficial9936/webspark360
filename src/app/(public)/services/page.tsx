@@ -1,6 +1,6 @@
 import { servicePlans } from "@/lib/service-plans";
 import Link from "next/link";
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { SERVICES, SERVICES_OVERVIEW } from "@/config/services";
 import { copy, websitePlans } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
@@ -210,21 +210,36 @@ export default async function ServicesPage() {
                 <TrackedLink
                   event="email_click"
                   location="services_page"
-                  href="mailto:hello@webspark360.com"
-                  className="inline-flex items-center gap-2 hover:text-white"
+                  href={`mailto:${siteData.email}`}
+                  className="inline-flex min-h-10 items-center gap-2 hover:text-white"
                 >
                   <Mail className="h-4 w-4 text-primary" />
-                  hello@webspark360.com
+                  {siteData.email}
                 </TrackedLink>
                 <TrackedLink
                   event="phone_click"
                   location="services_page"
-                  href="tel:+919936706276"
-                  className="inline-flex items-center gap-2 hover:text-white"
+                  contactType="business"
+                  href={siteData.contacts.businessTelHref}
+                  className="inline-flex min-h-10 items-center gap-2 font-semibold text-white hover:text-primary"
                 >
                   <Phone className="h-4 w-4 text-primary" />
-                  +91 99367 06276
+                  {siteData.contacts.businessPhone}
                 </TrackedLink>
+                {siteData.contacts.businessWhatsappHref && (
+                  <TrackedLink
+                    event="whatsapp_click"
+                    location="services_page"
+                    contactType="business"
+                    href={siteData.contacts.businessWhatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-2 hover:text-white"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#4ADE80]" />
+                    WhatsApp Business
+                  </TrackedLink>
+                )}
               </div>
             </div>
             <div>

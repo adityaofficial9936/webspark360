@@ -6,9 +6,11 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Hero3DGlassStage } from "@/components/sections/Hero3DGlassStage";
 import { Hero2DBackground } from "@/components/sections/Hero2DBackground";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { CONTACT_DEFAULTS, toTelHref } from "@/config/contacts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-const SLIDES: Array<{
+type HeroSlide = {
   badge: string;
   title: string;
   tagline?: string;
@@ -19,7 +21,15 @@ const SLIDES: Array<{
   secondaryHref: string;
   cardTitle: string;
   cardItems: string[];
-}> = [
+};
+
+function buildSlides(
+  businessPhone: string = CONTACT_DEFAULTS.businessPhone,
+  email: string = CONTACT_DEFAULTS.email,
+  supportEmail: string = CONTACT_DEFAULTS.supportEmail,
+): HeroSlide[] {
+  const telHref = toTelHref(businessPhone) || toTelHref(CONTACT_DEFAULTS.businessPhone);
+  return [
   {
     badge: "IT SERVICES · NOIDA, INDIA",
     title: "Web Development & IT Services for Growing Businesses",
@@ -79,17 +89,18 @@ const SLIDES: Array<{
       "We handle UI/UX, development, DNS, SSL, and Hostinger/cloud deployment—with 40/30/30 milestone clarity.",
     ctaText: "Contact Us",
     ctaHref: "/contact",
-    secondaryText: "Call +91 99367 06276",
-    secondaryHref: "tel:+919936706276",
+    secondaryText: `Call ${businessPhone}`,
+    secondaryHref: telHref,
     cardTitle: "Reach WebSpark360",
     cardItems: [
-      "hello@webspark360.com",
-      "support@webspark360.com",
-      "+91 99367 06276 (Call & WhatsApp)",
+      email,
+      supportEmail,
+      `${businessPhone} (Business & WhatsApp)`,
       "Noida, Uttar Pradesh, India",
     ],
   },
 ];
+}
 
 const SLIDE_INTERVAL_MS = 5500;
 const REDUCED_INTERVAL_MS = 8000;
@@ -99,7 +110,7 @@ function SlideContent({
   isFirst,
   isClone = false,
 }: {
-  slide: (typeof SLIDES)[number];
+  slide: HeroSlide;
   isFirst: boolean;
   isClone?: boolean;
 }) {
@@ -129,7 +140,18 @@ function SlideContent({
             </Link>
           </Button>
           <Button variant="ghost-on-dark" size="lg" asChild>
-            <Link href={slide.secondaryHref}>{slide.secondaryText}</Link>
+            {slide.secondaryHref.startsWith("tel:") ? (
+              <TrackedLink
+                event="phone_click"
+                location="hero"
+                contactType="business"
+                href={slide.secondaryHref}
+              >
+                {slide.secondaryText}
+              </TrackedLink>
+            ) : (
+              <Link href={slide.secondaryHref}>{slide.secondaryText}</Link>
+            )}
           </Button>
         </div>
       </div>
@@ -158,7 +180,16 @@ function SlideContent({
   );
 }
 
-export function Hero() {
+export function Hero({
+  businessPhone = CONTACT_DEFAULTS.businessPhone,
+  email = CONTACT_DEFAULTS.email,
+  supportEmail = CONTACT_DEFAULTS.supportEmail,
+}: {
+  businessPhone?: string;
+  email?: string;
+  supportEmail?: string;
+} = {}) {
+  const slides = buildSlides(businessPhone, email, supportEmail);
   const [trackIndex, setTrackIndex] = useState(0);
   const [enableTransition, setEnableTransition] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
@@ -191,24 +222,24 @@ export function Hero() {
   }, []);
 
   const isPaused = isHovered || isFocused || !isTabVisible || !isInView;
-  const activeSlideIndex = trackIndex % SLIDES.length;
+  const activeSlideIndex = trackIndex % slides.length;
   const intervalMs = reducedMotion ? REDUCED_INTERVAL_MS : SLIDE_INTERVAL_MS;
 
   useEffect(() => {
     if (isPaused) return;
     const timer = setInterval(() => {
       if (reducedMotion) {
-        setTrackIndex((prev) => (prev + 1) % SLIDES.length);
+        setTrackIndex((prev) => (prev + 1) % slides.length);
       } else {
         setEnableTransition(true);
         setTrackIndex((prev) => prev + 1);
       }
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [isPaused, reducedMotion, intervalMs]);
+  }, [isPaused, reducedMotion, intervalMs, slides.length]);
 
   function handleTransitionEnd() {
-    if (!reducedMotion && trackIndex >= SLIDES.length) {
+    if (!reducedMotion && trackIndex >= slides.length) {
       setEnableTransition(false);
       setTrackIndex(0);
       requestAnimationFrame(() => {
@@ -239,7 +270,7 @@ export function Hero() {
     setTrackIndex(idx);
   }
 
-  const extendedSlides = [...SLIDES, SLIDES[0]];
+  const extendedSlides = [...slides, slides[0]];
 
   return (
     <section
@@ -260,7 +291,7 @@ export function Hero() {
       <div className="wrap relative z-10">
         {reducedMotion ? (
           <div className="relative min-h-[420px] lg:min-h-[380px]">
-            {SLIDES.map((s, idx) => (
+            {slides.map((s, idx) => (
               <div
                 key={s.badge}
                 aria-hidden={activeSlideIndex !== idx}
@@ -292,7 +323,7 @@ export function Hero() {
                   <SlideContent
                     slide={s}
                     isFirst={idx === 0}
-                    isClone={idx === SLIDES.length}
+                    isClone={idx === slides.length}
                   />
                 </div>
               ))}
@@ -306,7 +337,7 @@ export function Hero() {
           aria-label="Hero slides"
           className="mt-10 flex items-center gap-3 border-t border-white/10 pt-5"
         >
-          {SLIDES.map((s, i) => {
+          {slides.map((s, i) => {
             const isCurrent = i === activeSlideIndex;
             const isCompleted = i < activeSlideIndex;
             return (

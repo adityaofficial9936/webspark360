@@ -74,19 +74,25 @@ describe("Phase 8.2 Structured Data (Schema.org) integrity", () => {
       name: "WebSpark360",
       address: "Noida, Uttar Pradesh, India",
       email: "hello@webspark360.com",
-      telephone: "+91 99367 06276",
+      supportEmail: "support@webspark360.com",
+      telephone: "+91 96548 20152",
     });
     assert.equal(org["@type"], "Organization");
     assert.equal(org["@id"], ORG_ID);
+    assert.equal(org.telephone, "+919654820152");
     assert.deepEqual(org.founder, { "@id": FOUNDER_ID });
     assert.equal(org.sameAs.length, 6);
     assert.equal("streetAddress" in org.address, false);
     assert.equal("aggregateRating" in org, false);
 
-    const founder = buildFounderPersonSchema("Noida, Uttar Pradesh, India");
+    const founder = buildFounderPersonSchema({
+      address: "Noida, Uttar Pradesh, India",
+      telephone: "+91 99367 06276",
+    });
     assert.equal(founder["@type"], "Person");
     assert.equal(founder["@id"], FOUNDER_ID);
     assert.equal(founder.name, "Aditya Yadav");
+    assert.equal(founder.telephone, "+919936706276");
 
     const website = buildWebSiteSchema();
     assert.equal(website["@type"], "WebSite");

@@ -216,12 +216,42 @@ export function trackQuoteRequest(params: {
   });
 }
 
-export function trackWhatsappClick(location: string) {
-  sendEvent("whatsapp_click", { click_location: location });
+export type ContactType = "business" | "founder";
+export type ContactMethod = "phone" | "whatsapp";
+
+function safePlacement(value: string): string {
+  const cleaned = value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_")
+    .slice(0, 40);
+  // Guard against accidental PII / numeric phone strings ever entering GA4 params
+  if (!cleaned || /\d{5,}/.test(cleaned)) return "website";
+  return cleaned;
 }
 
-export function trackPhoneClick(location: string) {
-  sendEvent("phone_click", { click_location: location });
+export function trackWhatsappClick(
+  location: string,
+  contactType: ContactType = "business",
+) {
+  const placement = safePlacement(location);
+  sendEvent("whatsapp_click", {
+    contact_type: contactType,
+    contact_method: "whatsapp",
+    placement,
+  });
+}
+
+export function trackPhoneClick(
+  location: string,
+  contactType: ContactType = "business",
+) {
+  const placement = safePlacement(location);
+  sendEvent("phone_click", {
+    contact_type: contactType,
+    contact_method: "phone",
+    placement,
+  });
 }
 
 export function trackEmailClick(location: string) {

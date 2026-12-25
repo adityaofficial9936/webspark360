@@ -1,25 +1,36 @@
 import Link from "next/link";
-import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
+import { Mail, Phone, MessageCircle, MapPin, UserRound } from "lucide-react";
 import { FooterContactForm } from "@/components/forms/FooterContactForm";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { IconTile } from "@/components/ui/IconTile";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { CookiePreferencesButton } from "@/components/analytics/CookiePreferencesButton";
+import { resolveContactConfig, type ResolvedContacts } from "@/config/contacts";
 import { SERVICES } from "@/config/services";
 import type { ServiceLink } from "./Navbar";
 
 export function Footer({
   settings,
+  contacts: passedContacts,
   services,
 }: {
   settings: Record<string, string>;
+  contacts?: ResolvedContacts;
   services?: ServiceLink[];
 }) {
   void services;
-  const email = settings.email || "hello@webspark360.com";
-  const phone = settings.phone || "+91 99367 06276";
-  const whatsapp = (settings.whatsapp || "919936706276").replace(/[^0-9]/g, "");
-  const address = settings.address || "Noida, Uttar Pradesh, India";
+  const contacts = passedContacts ?? resolveContactConfig(settings);
+  const {
+    email,
+    businessPhone,
+    businessTelHref,
+    businessWhatsappHref,
+    founderName,
+    founderPhone,
+    founderTelHref,
+    founderWhatsappHref,
+    address,
+  } = contacts;
 
   return (
     <footer id="site-footer" className="relative z-10">
@@ -41,31 +52,73 @@ export function Footer({
                 event="email_click"
                 location="footer_contact"
                 href={`mailto:${email}`}
-                className="group/card flex items-center gap-3 font-medium hover:text-accent"
+                className="group/card flex min-h-11 items-center gap-3 font-medium hover:text-accent"
               >
                 <IconTile icon={Mail} size="sm" animation="pulse" />
                 <span>{email}</span>
               </TrackedLink>
               <TrackedLink
                 event="phone_click"
-                location="footer_contact"
-                href={`tel:${phone.replace(/[^+0-9]/g, "")}`}
-                className="group/card flex items-center gap-3 font-medium hover:text-accent"
+                location="footer"
+                contactType="business"
+                href={businessTelHref}
+                className="group/card flex min-h-11 items-center gap-3 rounded-btn border border-accent/25 bg-bg px-3 py-2 font-semibold text-text shadow-xs transition-colors hover:border-accent hover:text-accent"
               >
                 <IconTile icon={Phone} size="sm" animation="pulse" />
-                <span>{phone}</span>
+                <span className="flex flex-col leading-tight">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    Business &amp; Sales (Primary)
+                  </span>
+                  <span className="tabular-nums">{businessPhone}</span>
+                </span>
               </TrackedLink>
-              <TrackedLink
-                event="whatsapp_click"
-                location="footer_contact"
-                href={`https://wa.me/${whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/card flex items-center gap-3 font-medium hover:text-accent"
-              >
-                <IconTile icon={MessageCircle} size="sm" animation="pulse" />
-                <span>WhatsApp Chat</span>
-              </TrackedLink>
+              {businessWhatsappHref && (
+                <TrackedLink
+                  event="whatsapp_click"
+                  location="footer"
+                  contactType="business"
+                  href={businessWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/card flex min-h-11 items-center gap-3 font-medium hover:text-accent"
+                >
+                  <IconTile icon={MessageCircle} size="sm" animation="pulse" />
+                  <span>WhatsApp Business ({businessPhone})</span>
+                </TrackedLink>
+              )}
+              {founderTelHref && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <TrackedLink
+                    event="phone_click"
+                    location="footer"
+                    contactType="founder"
+                    href={founderTelHref}
+                    className="group/card flex min-h-11 items-center gap-3 font-medium text-muted hover:text-accent"
+                  >
+                    <IconTile icon={UserRound} size="sm" animation="pulse" />
+                    <span className="flex flex-col leading-tight">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                        Founder Direct ({founderName})
+                      </span>
+                      <span className="tabular-nums text-text">{founderPhone}</span>
+                    </span>
+                  </TrackedLink>
+                  {founderWhatsappHref && (
+                    <TrackedLink
+                      event="whatsapp_click"
+                      location="footer"
+                      contactType="founder"
+                      href={founderWhatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg px-3 text-xs font-semibold text-text hover:border-accent hover:text-accent"
+                    >
+                      <MessageCircle aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+                      <span>Founder WhatsApp</span>
+                    </TrackedLink>
+                  )}
+                </div>
+              )}
               <p className="group/card flex items-center gap-3 text-muted">
                 <IconTile icon={MapPin} size="sm" animation="pulse" />
                 <span>{address}</span>
@@ -203,11 +256,35 @@ export function Footer({
                 </TrackedLink>
                 <TrackedLink
                   event="phone_click"
-                  location="footer_links"
-                  href={`tel:${phone.replace(/[^+0-9]/g, "")}`}
+                  location="footer"
+                  contactType="business"
+                  href={businessTelHref}
+                  className="font-semibold text-white"
                 >
-                  {phone}
+                  Business: {businessPhone}
                 </TrackedLink>
+                {businessWhatsappHref && (
+                  <TrackedLink
+                    event="whatsapp_click"
+                    location="footer"
+                    contactType="business"
+                    href={businessWhatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp Business
+                  </TrackedLink>
+                )}
+                {founderTelHref && (
+                  <TrackedLink
+                    event="phone_click"
+                    location="footer"
+                    contactType="founder"
+                    href={founderTelHref}
+                  >
+                    Founder Direct: {founderPhone}
+                  </TrackedLink>
+                )}
                 <span className="pt-1 text-white/55">{address}</span>
               </div>
             </div>

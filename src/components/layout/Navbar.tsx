@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { MegaPanel, type MegaPanelItem } from "@/components/layout/MegaPanel";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { CONTACT_DEFAULTS, toTelHref } from "@/config/contacts";
 import { SERVICES } from "@/config/services";
 import { money } from "@/lib/plan-utils";
 
@@ -72,11 +74,18 @@ type MenuKey = "Company" | "Services" | "Industries" | "Plans" | "Resources";
 export function Navbar({
   services,
   plans = [],
+  businessPhone = CONTACT_DEFAULTS.businessPhone,
+  businessTelHref,
 }: {
   services?: ServiceLink[];
   plans?: PlanLink[];
+  businessPhone?: string;
+  businessTelHref?: string;
 }) {
   void services;
+  const resolvedPhone = businessPhone || CONTACT_DEFAULTS.businessPhone;
+  const resolvedTelHref =
+    businessTelHref || toTelHref(resolvedPhone) || toTelHref(CONTACT_DEFAULTS.businessPhone);
   const pathname = usePathname();
   const [openMenuState, setOpenMenuState] = useState<{
     menu: MenuKey | null;
@@ -289,7 +298,22 @@ export function Navbar({
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2 lg:flex">
+          <TrackedLink
+            event="phone_click"
+            location="navbar"
+            contactType="business"
+            href={resolvedTelHref}
+            aria-label={`Call WebSpark360 Business ${resolvedPhone}`}
+            className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-btn px-2.5 text-xs font-semibold tabular-nums transition-colors xl:text-sm ${
+              scrolled
+                ? "text-text hover:bg-bg-soft hover:text-accent"
+                : "text-white/95 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Phone aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+            <span>{resolvedPhone}</span>
+          </TrackedLink>
           <Button asChild size="default" variant={scrolled ? "default" : "secondary"}>
             <Link href="/contact">Contact Us</Link>
           </Button>
@@ -436,7 +460,18 @@ export function Navbar({
                 </Link>
               </div>
             </div>
-            <div className="pt-6">
+            <div className="space-y-2.5 pt-6">
+              <TrackedLink
+                event="phone_click"
+                location="navbar"
+                contactType="business"
+                href={resolvedTelHref}
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-btn border border-border bg-bg-soft px-4 text-sm font-semibold tabular-nums text-text hover:border-accent hover:text-accent"
+              >
+                <Phone aria-hidden="true" className="h-4 w-4 text-accent" />
+                <span>Call Business: {resolvedPhone}</span>
+              </TrackedLink>
               <Button asChild size="lg" className="w-full">
                 <Link href="/contact" onClick={() => setMobileOpen(false)}>
                   Contact Us
