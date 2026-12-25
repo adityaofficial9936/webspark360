@@ -168,7 +168,7 @@ export function Footer({
               </h3>
               <div className="mt-2 flex flex-col items-start">
                 <Link href="/about">About Us</Link>
-                <Link href="/portfolio">Our Work</Link>
+                <Link href="/work">Our Work</Link>
                 <Link href="/pricing">Plans</Link>
                 <Link href="/blog">Blog</Link>
                 <Link href="/contact">Contact</Link>
@@ -180,7 +180,7 @@ export function Footer({
                 Services
               </h3>
               <div className="mt-2 flex flex-col items-start">
-                {SERVICES.slice(0, 5).map((s) => (
+                {SERVICES.map((s) => (
                   <Link key={s.slug} href={`/services/${s.slug}`}>
                     {s.title}
                   </Link>

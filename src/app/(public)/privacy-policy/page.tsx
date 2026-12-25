@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
 import { Intro, meta } from "@/components/sections/Public";
 import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ORG_ID,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+
+const PRIVACY_DESC =
+  "How WebSpark360 collects, uses, and protects your personal and project information.";
+
+const BREADCRUMBS = [
+  { label: "Home", path: "/" },
+  { label: "Privacy Policy", path: "/privacy-policy" },
+];
 
 export const metadata: Metadata = meta(
   "Privacy Policy",
-  "How WebSpark360 collects, uses, and protects your personal and project information.",
+  PRIVACY_DESC,
   "/privacy-policy",
 );
 
@@ -65,12 +79,29 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPolicyPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageSchema({
+        path: "/privacy-policy",
+        name: "Privacy Policy | WebSpark360",
+        description: PRIVACY_DESC,
+        type: "WebPage",
+        breadcrumbPath: "/privacy-policy",
+        aboutId: ORG_ID,
+      }),
+      buildBreadcrumbSchema(BREADCRUMBS, "/privacy-policy"),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <Intro
         eyebrow="LEGAL"
         title="Privacy Policy"
         description="Last updated: December 2026 · WebSpark360 (Noida, Uttar Pradesh, India)"
+        breadcrumbs={BREADCRUMBS}
       />
       <PolicyHoverExplorer
         sections={SECTIONS}

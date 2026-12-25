@@ -1,0 +1,213 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  LEGACY_SERVICE_REDIRECTS,
+  LEGACY_SERVICE_REDIRECT_MAP,
+  LEGACY_SERVICE_SLUGS,
+  SERVICES,
+} from "../src/config/services.ts";
+import {
+  ORG_ID,
+  WEBSITE_ID,
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildOrganizationSchema,
+  buildPricingOfferCatalogSchema,
+  buildServiceSchema,
+  buildServicesListSchema,
+  buildWebPageSchema,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "../src/lib/seo-schema.ts";
+import { validateIndexNowUrls } from "../src/lib/indexnow-core.ts";
+
+describe("Canonical services & legacy 308 consolidation", () => {
+  it("defines exactly 9 canonical services with zero legacy duplicates", () => {
+    assert.equal(SERVICES.length, 9);
+    const slugs = new Set(SERVICES.map((s) => s.slug));
+    assert.equal(slugs.size, 9);
+    for (const legacySlug of LEGACY_SERVICE_SLUGS) {
+      assert.equal(slugs.has(legacySlug), false, `Legacy slug ${legacySlug} must not be canonical`);
+    }
+  });
+
+  it("maps all 5 legacy service URLs cleanly to canonical targets without chains", () => {
+    assert.deepEqual(LEGACY_SERVICE_REDIRECT_MAP, {
+      "seo-and-growth": "seo-growth",
+      "shopify-and-e-commerce": "shopify-ecommerce",
+      "ai-and-automation": "ai-automation",
+      "crm-solutions": "crm-chatbots",
+      chatbots: "crm-chatbots",
+    });
+
+    const canonicalSet = new Set(SERVICES.map((s) => s.slug));
+    assert.equal(LEGACY_SERVICE_REDIRECTS.length, 5);
+    for (const r of LEGACY_SERVICE_REDIRECTS) {
+      assert.equal(canonicalSet.has(r.canonicalSlug), true);
+      assert.equal(LEGACY_SERVICE_SLUGS.has(r.canonicalSlug), false);
+    }
+  });
+
+  it("prevents IndexNow from submitting legacy redirected URLs", () => {
+    const legacyUrls = LEGACY_SERVICE_REDIRECTS.map(
+      (r) => `https://webspark360.com${r.source}`,
+    );
+    const { valid, rejected } = validateIndexNowUrls([
+      ...legacyUrls,
+      "https://webspark360.com/services/seo-growth",
+    ]);
+    assert.deepEqual(valid, ["https://webspark360.com/services/seo-growth"]);
+    assert.equal(rejected.length, 5);
+  });
+});
+
+describe("Phase 8.2 Structured Data (Schema.org) integrity", () => {
+  it("enforces consistent entity @ids without LocalBusiness/SearchAction/Product fabrication", () => {
+    const org = buildOrganizationSchema({
+      name: "WebSpark360",
+      address: "Noida, Uttar Pradesh, India",
+      email: "hello@webspark360.com",
+      telephone: "+91 99367 06276",
+    });
+    assert.equal(org["@type"], "Organization");
+    assert.equal(org["@id"], ORG_ID);
+    assert.equal(org.sameAs.length, 6);
+    assert.equal("streetAddress" in org.address, false);
+    assert.equal("aggregateRating" in org, false);
+
+    const website = buildWebSiteSchema();
+    assert.equal(website["@type"], "WebSite");
+    assert.equal(website["@id"], WEBSITE_ID);
+    assert.deepEqual(website.publisher, { "@id": ORG_ID });
+    assert.equal("potentialAction" in website, false);
+  });
+
+  it("builds valid /services ItemList without undefined origin & preserves INR Offer semantics", () => {
+    const list = buildServicesListSchema(
+      SERVICES.map((s) => ({
+        slug: s.slug,
+        name: s.title,
+        description: s.description,
+        imagePath: s.image,
+        startingPrice: s.startingPrice,
+      })),
+    );
+    assert.equal(list["@type"], "ItemList");
+    assert.equal(list.numberOfItems, 9);
+    for (const item of list.itemListElement) {
+      assert.match(item.item.url, /^https:\/\/webspark360\.com\/services\/[a-z-]+$/);
+      assert.equal(item.item.offers.priceCurrency, "INR");
+      assert.equal(item.item.offers.priceSpecification["@type"], "PriceSpecification");
+    }
+
+    const serviceNode = buildServiceSchema({
+      slug: "website-development",
+      name: "Website Development",
+      description: "Business websites built with Next.js",
+      startingPrice: 7999,
+      isStartingFrom: true,
+    });
+    assert.equal(serviceNode.provider["@id"], ORG_ID);
+    assert.equal(serviceNode.url, "https://webspark360.com/services/website-development");
+  });
+
+  it("models pricing packages accurately in INR without Product schema", () => {
+    const catalog = buildPricingOfferCatalogSchema({
+      websitePlans: [
+        { slug: "starter", name: "Starter", description: "1 page", price: 7999, isStartingFrom: false },
+        { slug: "premium", name: "Premium", description: "10 pages", price: 22999, isStartingFrom: true },
+      ],
+      specializedServices: [
+        { slug: "cloud-services", title: "Cloud Services", shortDescription: "DNS & SSL", startingPrice: 1500 },
+      ],
+    });
+    const raw = JSON.stringify(catalog);
+    assert.equal(raw.includes('"@type":"Product"'), false);
+    const starterOffer = catalog.itemListElement[0].itemListElement[0];
+    const premiumOffer = catalog.itemListElement[0].itemListElement[1];
+    assert.equal(starterOffer.price, 7999);
+    assert.equal(premiumOffer.priceSpecification.minPrice, 22999);
+    assert.equal("price" in premiumOffer, false);
+  });
+
+  it("builds BreadcrumbList, FAQPage (non-empty only), WebPage, BlogPosting, and escapes </script>", () => {
+    const crumbs = [
+      { label: "Home", path: "/" },
+      { label: "Services", path: "/services" },
+      { label: "SEO & Growth", path: "/services/seo-growth" },
+    ];
+    const breadcrumbNode = buildBreadcrumbSchema(crumbs, "/services/seo-growth");
+    assert.equal(breadcrumbNode.itemListElement.length, 3);
+    assert.equal(breadcrumbNode.itemListElement[0].item, "https://webspark360.com");
+    assert.equal(breadcrumbNode.itemListElement[2].item, "https://webspark360.com/services/seo-growth");
+
+    assert.equal(buildFaqSchema([], "/services/ui-ux-design"), null);
+    const faq = buildFaqSchema(
+      [{ question: "How long?", answer: "5 to 7 working days." }],
+      "/services/website-development",
+    );
+    assert.equal(faq?.["@type"], "FAQPage");
+    assert.equal(faq?.mainEntity.length, 1);
+
+    const post = buildBlogPostingSchema({
+      slug: "nextjs-seo-checklist",
+      headline: "Next.js SEO Checklist",
+      description: "Production technical SEO checklist",
+    });
+    assert.equal(post["@type"], "BlogPosting");
+    assert.equal(post.author["@type"], "Organization");
+    assert.deepEqual(post.publisher, { "@id": ORG_ID });
+
+    const page = buildWebPageSchema({
+      path: "/about",
+      name: "About WebSpark360",
+      description: "About",
+      type: "AboutPage",
+    });
+    assert.equal(page["@type"], "AboutPage");
+
+    const serialized = serializeJsonLd({ evil: "</script><script>alert(1)</script>" });
+    assert.equal(serialized.includes("</script>"), false);
+    assert.equal(serialized.includes("\\u003c/script>"), true);
+  });
+});
+
+describe("Source regression checks for Phase 8.2 fixes", () => {
+  it("fixes /services page origin bug, /about H1, Hero clone semantics, Navbar FAQ & Footer /work links", () => {
+    const root = process.cwd();
+    const servicesSrc = fs.readFileSync(
+      path.join(root, "src/app/(public)/services/page.tsx"),
+      "utf8",
+    );
+    assert.equal(/\$\{origin\}/.test(servicesSrc), false);
+
+    const aboutHeroSrc = fs.readFileSync(
+      path.join(root, "src/components/sections/AboutScrollHero.tsx"),
+      "utf8",
+    );
+    assert.equal(/<h1[\s>]/.test(aboutHeroSrc), true);
+
+    const heroSrc = fs.readFileSync(
+      path.join(root, "src/components/sections/Hero.tsx"),
+      "utf8",
+    );
+    assert.equal(/ctaHref:\s*"\/work"/.test(heroSrc), true);
+    assert.equal(/isClone/.test(heroSrc), true);
+
+    const navbarSrc = fs.readFileSync(
+      path.join(root, "src/components/layout/Navbar.tsx"),
+      "utf8",
+    );
+    assert.equal(/href:\s*"\/#faq"/.test(navbarSrc), false);
+
+    const footerSrc = fs.readFileSync(
+      path.join(root, "src/components/layout/Footer.tsx"),
+      "utf8",
+    );
+    assert.equal(/SERVICES\.slice\(0,\s*5\)/.test(footerSrc), false);
+    assert.equal(/href="\/portfolio">Our Work/.test(footerSrc), false);
+  });
+});

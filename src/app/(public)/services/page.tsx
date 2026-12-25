@@ -2,63 +2,87 @@ import { servicePlans } from "@/lib/service-plans";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { SERVICES, SERVICES_OVERVIEW } from "@/config/services";
-import { websitePlans } from "@/lib/catalog";
+import { copy, websitePlans } from "@/lib/catalog";
 import { money } from "@/lib/plan-utils";
-import { canonicalUrl } from "@/lib/site";
 import { ServiceImage } from "@/components/ui/ServiceImage";
 import { ServiceStickyNav } from "@/components/sections/ServiceStickyNav";
 import { ServiceShowcase } from "@/components/sections/ServiceShowcase";
 import { Process, meta } from "@/components/sections/Public";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import {
+  ORG_ID,
+  buildBreadcrumbSchema,
+  buildServicesListSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  ...meta(
-    "Services",
-    "Nine core IT services from WebSpark360: websites, mobile apps, custom software, UI/UX, SEO, Shopify, AI automation, CRM & chatbots, and cloud.",
-    "/services",
-  ),
-  openGraph: {
-    title: "Services | WebSpark360",
-    description: "Nine services, one team, from idea to launch and beyond.",
-    type: "website",
-    siteName: "WebSpark360",
-    locale: "en_IN",
-    url: canonicalUrl("/services"),
-    images: [{ url: SERVICES_OVERVIEW.image, alt: SERVICES_OVERVIEW.imageAlt }],
+const SERVICES_PAGE_DESC =
+  "Nine core IT services from WebSpark360: websites, mobile apps, custom software, UI/UX, SEO, Shopify, AI automation, CRM & chatbots, and cloud.";
+
+export const metadata = meta(
+  "IT Services & Software Solutions",
+  SERVICES_PAGE_DESC,
+  "/services",
+  {
+    image: SERVICES_OVERVIEW.image,
+    imageAlt: SERVICES_OVERVIEW.imageAlt,
   },
-};
+);
+
+const BREADCRUMBS = [
+  { label: "Home", path: "/" },
+  { label: "Services", path: "/services" },
+];
 
 export default async function ServicesPage() {
-  const [plans, specialized] = await Promise.all([websitePlans(), servicePlans()]);
+  const [plans, specialized, siteData] = await Promise.all([
+    websitePlans(),
+    servicePlans(),
+    copy(),
+  ]);
   const lowestPlan = plans[0];
   const startingPrice = lowestPlan ? money(lowestPlan.price) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "WebSpark360 Services",
-    itemListElement: SERVICES.map((s, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "Service",
-        name: s.title,
-        description: s.description,
-        url: `${origin}/services/${s.slug}`,
-      },
-    })),
+    "@graph": [
+      buildWebPageSchema({
+        path: "/services",
+        name: "IT Services & Software Solutions | WebSpark360",
+        description: SERVICES_PAGE_DESC,
+        type: "CollectionPage",
+        breadcrumbPath: "/services",
+        aboutId: ORG_ID,
+        primaryImagePath: SERVICES_OVERVIEW.image,
+      }),
+      buildBreadcrumbSchema(BREADCRUMBS, "/services"),
+      buildServicesListSchema(
+        SERVICES.map((s) => {
+          const matched = specialized.find((p) => p.slug === s.slug);
+          const dynamicStart =
+            s.slug === "website-development" && lowestPlan
+              ? lowestPlan.price
+              : matched?.startingPrice ?? s.startingPrice;
+          return {
+            slug: s.slug,
+            name: s.title,
+            description: s.description,
+            imagePath: s.image,
+            startingPrice: dynamicStart,
+          };
+        }),
+        siteData.siteName,
+      ),
+    ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
-        }}
-      />
+      <JsonLd data={jsonLd} />
 
       {/* 1. Page Header Banner */}
       <section className="wrap pt-8 pb-6">
@@ -77,13 +101,7 @@ export default async function ServicesPage() {
             className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/95 via-[#0B1220]/80 to-[#0B1220]/35"
           />
           <div className="relative z-10 max-w-2xl">
-            <nav aria-label="Breadcrumb" className="text-xs text-white/70">
-              <Link href="/" className="hover:text-white">
-                Home
-              </Link>
-              <span className="mx-2">/</span>
-              <span className="text-white">Services</span>
-            </nav>
+            <Breadcrumbs items={BREADCRUMBS} tone="dark" />
             <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-white/75">
               OUR SERVICES
             </p>

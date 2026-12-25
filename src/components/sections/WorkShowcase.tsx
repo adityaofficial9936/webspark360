@@ -12,6 +12,8 @@ import {
 } from "@/config/work";
 import { Button } from "@/components/ui/button";
 import { EarthGlobe3D } from "@/components/sections/EarthGlobe3D";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import type { BreadcrumbEntry } from "@/lib/seo-schema";
 
 function ProjectImageSlider({
   project,
@@ -95,7 +97,11 @@ function ProjectImageSlider({
   );
 }
 
-export function WorkShowcase() {
+export function WorkShowcase({
+  breadcrumbs,
+}: {
+  breadcrumbs?: BreadcrumbEntry[];
+}) {
   const [selectedIndustry, setSelectedIndustry] = useState<WorkIndustry>("All");
 
   const filteredProjects = useMemo(() => {
@@ -128,6 +134,9 @@ export function WorkShowcase() {
 
         <div className="wrap relative z-10 grid items-center gap-12 py-20 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-6">
+            {breadcrumbs && breadcrumbs.length > 0 && (
+              <Breadcrumbs items={breadcrumbs} tone="dark" className="mb-5" />
+            )}
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-sky-300 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" />
               Selected Work · Live Projects

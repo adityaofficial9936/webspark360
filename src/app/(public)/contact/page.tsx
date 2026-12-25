@@ -1,17 +1,29 @@
-import { SERVICES } from "@/config/services";
+import { LEGACY_SERVICE_SLUGS, SERVICES } from "@/config/services";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { meta } from "@/components/sections/Public";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ORG_ID,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+
+const CONTACT_TITLE = "Get a Free Project Quote";
+const CONTACT_DESC =
+  "Share your goals, preferred plan, and timeline with WebSpark360 for a personalized website, app, software, or AI quotation.";
+
+const BREADCRUMBS = [
+  { label: "Home", path: "/" },
+  { label: "Contact", path: "/contact" },
+];
 
 export function generateMetadata() {
-  return meta(
-    "Get a Free Quote",
-    "Share your goals, preferred plan and budget for a personalized project quotation.",
-    "/contact",
-  );
+  return meta(CONTACT_TITLE, CONTACT_DESC, "/contact");
 }
 
 export default async function ContactPage({
@@ -36,9 +48,12 @@ export default async function ContactPage({
   }));
   const selected = plans.find((p) => p.slug === param.parse(query.plan));
   const requested = param.parse(query.service);
+  const canonicalDbTitles = services
+    .filter((s) => !LEGACY_SERVICE_SLUGS.has(s.slug))
+    .map((s) => s.title);
   const serviceTitles = Array.from(new Set([
-    ...services.map((s) => s.title),
     ...SERVICES.map((s) => s.title),
+    ...canonicalDbTitles,
   ]));
   const service =
     selected?.service ||
@@ -46,8 +61,27 @@ export default async function ContactPage({
       ?.title ||
     SERVICES.find((s) => s.title === requested || s.slug === requested)?.title ||
     "";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageSchema({
+        path: "/contact",
+        name: `${CONTACT_TITLE} | WebSpark360`,
+        description: CONTACT_DESC,
+        type: "ContactPage",
+        breadcrumbPath: "/contact",
+        mainEntityId: ORG_ID,
+      }),
+      buildBreadcrumbSchema(BREADCRUMBS, "/contact"),
+    ],
+  };
+
   return (
-    <div className="wrap grid items-start gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
+    <div className="wrap py-10 lg:py-16">
+      <JsonLd data={jsonLd} />
+      <Breadcrumbs items={BREADCRUMBS} className="mb-6" />
+      <div className="grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
       <aside className="space-y-6 rounded-card border border-border-dark bg-ink-950 p-6 text-white shadow-lg sm:p-8">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-coral-500">
@@ -104,6 +138,7 @@ export default async function ContactPage({
         initialPlan={selected?.slug || ""}
         initialService={service}
       />
+      </div>
     </div>
   );
 }

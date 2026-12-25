@@ -44,7 +44,7 @@ const SLIDES: Array<{
     subtitle:
       "30+ happy customers across retail, manufacturing, engineering, and healthcare—built with structured timelines and transparent pricing.",
     ctaText: "View Our Work",
-    ctaHref: "/portfolio",
+    ctaHref: "/work",
     secondaryText: "Get Free Quote",
     secondaryHref: "/#footer-contact",
     cardTitle: "Delivery Highlights",
@@ -97,11 +97,13 @@ const REDUCED_INTERVAL_MS = 8000;
 function SlideContent({
   slide,
   isFirst,
+  isClone = false,
 }: {
   slide: (typeof SLIDES)[number];
   isFirst: boolean;
+  isClone?: boolean;
 }) {
-  const HeadingTag = isFirst ? "h1" : "h2";
+  const HeadingTag = isClone ? "p" : isFirst ? "h1" : "h2";
   return (
     <div className="grid w-full items-center gap-10 lg:grid-cols-12">
       <div className="lg:col-span-7">
@@ -287,7 +289,11 @@ export function Hero() {
                   aria-hidden={idx !== trackIndex}
                   className="w-full shrink-0"
                 >
-                  <SlideContent slide={s} isFirst={idx === 0} />
+                  <SlideContent
+                    slide={s}
+                    isFirst={idx === 0}
+                    isClone={idx === SLIDES.length}
+                  />
                 </div>
               ))}
             </div>

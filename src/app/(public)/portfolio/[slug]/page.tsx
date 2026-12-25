@@ -1,9 +1,18 @@
-import { canonicalUrl } from "@/lib/site";
-import { Cover } from "@/components/sections/Public";
+import Link from "next/link";
+import { Cover, meta } from "@/components/sections/Public";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CTA } from "@/components/sections/CTA";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { LEGACY_SERVICE_REDIRECT_MAP } from "@/config/services";
+import {
+  ORG_ID,
+  absoluteSeoUrl,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
 
 export const dynamic = "force-dynamic";
 
@@ -18,21 +27,16 @@ export async function generateMetadata({
   });
   if (!item) return { title: "Project Not Found | WebSpark360" };
 
-  const url = canonicalUrl(`/portfolio/${encodeURIComponent(slug)}`);
-
-  return {
-    alternates: { canonical: url },
-    title: `${item.title} | Portfolio | WebSpark360`,
-    description: item.summary,
-    openGraph: {
-      title: `${item.title} | WebSpark360`,
-      description: item.summary,
+  return meta(
+    `${item.title} | Portfolio`,
+    item.summary,
+    `/portfolio/${encodeURIComponent(slug)}`,
+    {
       type: "article",
-      siteName: "WebSpark360",
-      locale: "en_IN",
-      url,
+      image: item.images[0] || "/opengraph-image",
+      imageAlt: item.title,
     },
-  };
+  );
 }
 
 export default async function PortfolioDetailPage({
@@ -47,17 +51,60 @@ export default async function PortfolioDetailPage({
   });
   if (!item) notFound();
 
+  const pagePath = `/portfolio/${encodeURIComponent(slug)}`;
+  const breadcrumbs = [
+    { label: "Home", path: "/" },
+    { label: "Portfolio", path: "/portfolio" },
+    { label: item.title, path: pagePath },
+  ];
+  const canonicalServiceSlug = item.service
+    ? LEGACY_SERVICE_REDIRECT_MAP[item.service.slug] || item.service.slug
+    : null;
+  const creativeWorkId = `${absoluteSeoUrl(pagePath)}#project`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageSchema({
+        path: pagePath,
+        name: `${item.title} | Portfolio | WebSpark360`,
+        description: item.summary,
+        type: "WebPage",
+        breadcrumbPath: pagePath,
+        mainEntityId: creativeWorkId,
+        primaryImagePath: item.images[0] || "/opengraph-image",
+      }),
+      {
+        "@type": "CreativeWork",
+        "@id": creativeWorkId,
+        name: item.title,
+        description: item.summary,
+        creator: { "@id": ORG_ID },
+        ...(item.images[0] ? { image: absoluteSeoUrl(item.images[0]) } : {}),
+      },
+      buildBreadcrumbSchema(breadcrumbs, pagePath),
+    ],
+  };
+
   return (
     <>
-      <section className="bg-sun py-16 text-ink sm:py-20">
+      <JsonLd data={jsonLd} />
+      <section className="bg-sun py-12 text-ink sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs items={breadcrumbs} className="mb-4" />
           <p className="text-xs font-semibold uppercase tracking-wider text-ink">
             Case Study • {item.client}
           </p>
           <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{item.title}</h1>
-          {item.service && (
+          {item.service && canonicalServiceSlug && (
             <p className="mt-3 text-sm text-ink">
-              Service: {item.service.title}
+              Service:{" "}
+              <Link
+                href={`/services/${canonicalServiceSlug}`}
+                className="font-semibold underline underline-offset-4 hover:text-accent"
+              >
+                {item.service.title}
+              </Link>
             </p>
           )}
         </div>

@@ -6,21 +6,58 @@ import { GridBackground } from "@/components/sections/GridBackground";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { ServicesCarousel, type ServiceCardItem } from "@/components/sections/ServicesCarousel";
 import { Card } from "@/components/ui/card";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import type { BreadcrumbEntry } from "@/lib/seo-schema";
 
-export function meta(title: string, description: string, path?: string): Metadata {
-  const fullTitle = `${title} | WebSpark360`;
+export function meta(
+  title: string,
+  description: string,
+  path?: string,
+  options?: {
+    image?: string;
+    imageAlt?: string;
+    type?: "website" | "article";
+    index?: boolean;
+    follow?: boolean;
+  },
+): Metadata {
+  const fullTitle = title.includes("WebSpark360") ? title : `${title} | WebSpark360`;
   const url = path ? canonicalUrl(path) : undefined;
+  const imageUrl = options?.image || "/opengraph-image";
+  const imageAlt = options?.imageAlt || fullTitle;
+
   return {
     title: fullTitle,
     description,
     ...(url ? { alternates: { canonical: url } } : {}),
+    ...(options?.index === false
+      ? {
+          robots: {
+            index: false,
+            follow: options.follow ?? true,
+          },
+        }
+      : {}),
     openGraph: {
       title: fullTitle,
       description,
-      type: "website",
+      type: options?.type ?? "website",
       siteName: "WebSpark360",
       locale: "en_IN",
       ...(url ? { url } : {}),
+      images: [
+        {
+          url: imageUrl,
+          ...(imageUrl === "/opengraph-image" ? { width: 1200, height: 630 } : {}),
+          alt: imageAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [imageUrl],
     },
   };
 }
@@ -28,14 +65,19 @@ export function meta(title: string, description: string, path?: string): Metadat
 export function Intro({
   title,
   description,
+  breadcrumbs,
 }: {
   title: string;
   description?: string;
   eyebrow?: string;
+  breadcrumbs?: BreadcrumbEntry[];
 }) {
   return (
     <GridBackground theme="light" className="border-b border-border">
       <header className="wrap py-10 sm:py-12">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <Breadcrumbs items={breadcrumbs} className="mb-4" />
+        )}
         <h1 className="headline text-ink">{title}</h1>
         {description && <p className="mt-4 max-w-2xl text-lg text-ink/85">{description}</p>}
       </header>

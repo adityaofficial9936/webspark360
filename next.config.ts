@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_SERVICE_REDIRECTS } from "./src/config/services";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer"],
@@ -7,6 +8,13 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 86400,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [64, 128, 256, 384, 540],
+  },
+  async redirects() {
+    return LEGACY_SERVICE_REDIRECTS.map(({ source, destination }) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
   },
   // Serve current prices even when an older PDF snapshot ships with a deployment,
   // and serve root /{INDEXNOW_KEY}.txt cleanly without route conflicts.

@@ -20,6 +20,14 @@ const EXCLUDED_PATH_PREFIXES = [
   "/sitemap.xml",
 ];
 
+const EXCLUDED_EXACT_PATHS = new Set([
+  "/services/seo-and-growth",
+  "/services/shopify-and-e-commerce",
+  "/services/ai-and-automation",
+  "/services/crm-solutions",
+  "/services/chatbots",
+]);
+
 const TRACKING_QUERY_PARAMS = new Set([
   "fbclid",
   "gclid",
@@ -75,6 +83,7 @@ export function isEligibleIndexNowPath(pathname: string): boolean {
   if (!pathname.startsWith("/")) return false;
   const lower = pathname.toLowerCase();
   if (lower.endsWith(".txt")) return false;
+  if (EXCLUDED_EXACT_PATHS.has(lower)) return false;
   return !EXCLUDED_PATH_PREFIXES.some(
     (prefix) => lower === prefix || lower.startsWith(`${prefix}/`),
   );

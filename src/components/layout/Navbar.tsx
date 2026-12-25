@@ -41,6 +41,7 @@ const SIMPLE_PANELS: Record<
     exploreHref: "/about",
     items: [
       { title: "About Us", description: "Our Noida engineering team and story", href: "/about" },
+      { title: "Our Work", description: "Live shipped websites and platforms", href: "/work" },
       { title: "Contact", description: "Request a quote or talk to our experts", href: "/contact" },
     ],
   },
@@ -61,7 +62,7 @@ const SIMPLE_PANELS: Record<
     exploreHref: "/blog",
     items: [
       { title: "Blog", description: "Guides on web, SEO and automation", href: "/blog" },
-      { title: "FAQ", description: "Answers on timelines, hosting and billing", href: "/#faq" },
+      { title: "FAQ", description: "Answers on timelines, hosting and billing", href: "/services/website-development#faq" },
     ],
   },
 };

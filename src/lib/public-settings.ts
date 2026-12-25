@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { websitePlans } from "@/lib/catalog";
+import { LEGACY_SERVICE_SLUGS } from "@/config/services";
 
 const publicKeys = ["phone", "whatsapp", "email", "address", "instagram", "linkedin", "facebook"];
 
@@ -9,7 +10,8 @@ export async function publicLayoutData() {
     const [entries, services, plans] = await Promise.all([
       prisma.setting.findMany({ where: { key: { in: publicKeys } } }),
       prisma.service.findMany({
-        where: { isActive: true }, select: { title: true, slug: true },
+        where: { isActive: true, slug: { notIn: Array.from(LEGACY_SERVICE_SLUGS) } },
+        select: { title: true, slug: true },
         orderBy: { sortOrder: "asc" },
       }),
       websitePlans(),

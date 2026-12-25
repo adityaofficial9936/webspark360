@@ -9,24 +9,59 @@ import { PlanFinder } from "@/components/sections/PlanFinder";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/components/sections/CTA";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ORG_ID,
+  buildBreadcrumbSchema,
+  buildPricingOfferCatalogSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+
+const PRICING_TITLE = "Service Pricing & Website Packages";
+const PRICING_DESC =
+  "Compare transparent INR website packages and starting prices for mobile apps, custom software, UI/UX design, SEO, e-commerce, automation, CRM, and cloud services.";
+
+const BREADCRUMBS = [
+  { label: "Home", path: "/" },
+  { label: "Pricing", path: "/pricing" },
+];
 
 export function generateMetadata() {
-  return meta(
-    "Service pricing",
-    "Compare website packages and starting prices for apps, software, design, SEO, e-commerce, automation, CRM and cloud services.",
-    "/pricing",
-  );
+  return meta(PRICING_TITLE, PRICING_DESC, "/pricing");
 }
 
 export default async function PricingPage() {
   const [data, specialized] = await Promise.all([catalog(), servicePlans()]);
+  const offerCatalog = buildPricingOfferCatalogSchema({
+    websitePlans: data.plans,
+    specializedServices: specialized,
+  });
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageSchema({
+        path: "/pricing",
+        name: `${PRICING_TITLE} | WebSpark360`,
+        description: PRICING_DESC,
+        type: "CollectionPage",
+        breadcrumbPath: "/pricing",
+        aboutId: ORG_ID,
+        mainEntityId: offerCatalog["@id"],
+      }),
+      buildBreadcrumbSchema(BREADCRUMBS, "/pricing"),
+      offerCatalog,
+    ],
+  };
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <TrackOnMount event="pricing_view" section="pricing_page" />
       <Intro
         title="Plans and pricing"
         description="Compare website packages or explore starting prices for our other services."
+        breadcrumbs={BREADCRUMBS}
       />
       <div className="wrap block-space">
         <div className="flex flex-wrap items-center justify-between gap-4">

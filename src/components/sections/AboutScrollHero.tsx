@@ -2,10 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import type { BreadcrumbEntry } from "@/lib/seo-schema";
 
 interface AboutScrollHeroProps {
   siteName: string;
   address: string;
+  breadcrumbs?: BreadcrumbEntry[];
 }
 
 const STORY_LINES = [
@@ -30,7 +33,11 @@ const HIGHLIGHT_TOKENS = new Set([
   "transparency",
 ]);
 
-export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
+export function AboutScrollHero({
+  siteName,
+  address,
+  breadcrumbs,
+}: AboutScrollHeroProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const reducedMotion = useReducedMotion();
@@ -96,11 +103,14 @@ export function AboutScrollHero({ siteName, address }: AboutScrollHeroProps) {
         />
 
         <div className="wrap relative z-10 py-24 sm:py-28">
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <Breadcrumbs items={breadcrumbs} tone="dark" className="mb-5" />
+          )}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                ABOUT {siteName.toUpperCase()}
-              </p>
+              <h1 className="font-heading text-xl font-bold tracking-tight text-white sm:text-2xl">
+                About {siteName}
+              </h1>
               <p className="mt-1 text-sm text-white/60">{address}</p>
             </div>
             <p className="font-mono text-xs tracking-[0.12em] text-white/50">

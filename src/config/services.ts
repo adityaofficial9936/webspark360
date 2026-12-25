@@ -241,8 +241,33 @@ export const EXPECTED_SERVICE_IMAGES = [
   },
 ];
 
+export const LEGACY_SERVICE_REDIRECT_MAP: Record<string, string> = {
+  "seo-and-growth": "seo-growth",
+  "shopify-and-e-commerce": "shopify-ecommerce",
+  "ai-and-automation": "ai-automation",
+  "crm-solutions": "crm-chatbots",
+  chatbots: "crm-chatbots",
+};
+
+export const LEGACY_SERVICE_SLUGS = new Set(Object.keys(LEGACY_SERVICE_REDIRECT_MAP));
+
+export const LEGACY_SERVICE_REDIRECTS = Object.entries(LEGACY_SERVICE_REDIRECT_MAP).map(
+  ([legacySlug, canonicalSlug]) => ({
+    legacySlug,
+    canonicalSlug,
+    source: `/services/${legacySlug}`,
+    destination: `/services/${canonicalSlug}`,
+  }),
+);
+
 export function getServiceBySlug(slug: string): ServiceConfig | undefined {
   return SERVICES.find((s) => s.slug === slug);
+}
+
+export function getCanonicalLegacySlugsFor(canonicalSlug: string): string[] {
+  return Object.entries(LEGACY_SERVICE_REDIRECT_MAP)
+    .filter(([, target]) => target === canonicalSlug)
+    .map(([legacy]) => legacy);
 }
 
 export function getServicesByGroup(group: MenuGroup): ServiceConfig[] {

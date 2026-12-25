@@ -24,6 +24,13 @@ import { SectionHeading } from "@/components/sections/SectionHeading";
 import { Card } from "@/components/ui/card";
 import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
 import { CTA } from "@/components/sections/CTA";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ORG_ID,
+  buildOrganizationSchema,
+  buildWebPageSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo-schema";
 import type { SplitHoverItem } from "@/components/sections/SplitHoverExplorer";
 
 const AiHumanInteractive = dynamic(() =>
@@ -166,28 +173,30 @@ export default async function HomePage() {
 
   const schema = {
     "@context": "https://schema.org",
-    "@type": ["Organization", "LocalBusiness"],
-    "@id": "https://" + data.primaryDomain + "/#business",
-    telephone: data.phone,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: data.address.split(",")[0]?.trim(),
-      addressRegion: data.address.split(",")[1]?.trim(),
-      addressCountry: "IN",
-    },
-    name: data.siteName,
-    url: "https://" + data.primaryDomain,
-    email: data.email,
+    "@graph": [
+      buildOrganizationSchema({
+        name: data.siteName,
+        description: HOME_DESCRIPTION,
+        email: data.email,
+        telephone: data.phone,
+        address: data.address,
+      }),
+      buildWebSiteSchema(),
+      buildWebPageSchema({
+        path: "/",
+        name: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        type: "WebPage",
+        mainEntityId: ORG_ID,
+        aboutId: ORG_ID,
+        primaryImagePath: "/opengraph-image",
+      }),
+    ],
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(schema).replaceAll("<", "\\u003c"),
-        }}
-      />
+      <JsonLd data={schema} />
 
       {/* 1. Hero (pinned while remaining page slides over it) */}
       <div className="sticky top-[72px] z-0">

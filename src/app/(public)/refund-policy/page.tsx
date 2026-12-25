@@ -1,10 +1,24 @@
 import type { Metadata } from "next";
 import { Intro, meta } from "@/components/sections/Public";
 import { PolicyHoverExplorer } from "@/components/sections/PolicyHoverExplorer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  ORG_ID,
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+} from "@/lib/seo-schema";
+
+const REFUND_DESC =
+  "Refund and cancellation terms for WebSpark360 website, app, and software projects.";
+
+const BREADCRUMBS = [
+  { label: "Home", path: "/" },
+  { label: "Refund Policy", path: "/refund-policy" },
+];
 
 export const metadata: Metadata = meta(
   "Refund & Cancellation Policy",
-  "Refund and cancellation terms for WebSpark360 website, app, and software projects.",
+  REFUND_DESC,
   "/refund-policy",
 );
 
@@ -53,12 +67,29 @@ const SECTIONS = [
 ];
 
 export default function RefundPolicyPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageSchema({
+        path: "/refund-policy",
+        name: "Refund & Cancellation Policy | WebSpark360",
+        description: REFUND_DESC,
+        type: "WebPage",
+        breadcrumbPath: "/refund-policy",
+        aboutId: ORG_ID,
+      }),
+      buildBreadcrumbSchema(BREADCRUMBS, "/refund-policy"),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <Intro
         eyebrow="LEGAL"
         title="Refund & Cancellation Policy"
         description="Last updated: December 2026 · WebSpark360 (Noida, Uttar Pradesh, India)"
+        breadcrumbs={BREADCRUMBS}
       />
       <PolicyHoverExplorer
         sections={SECTIONS}

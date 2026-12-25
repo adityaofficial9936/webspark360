@@ -1,7 +1,7 @@
 import { origin as baseUrl } from "@/lib/site";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
-import { SERVICES } from "@/config/services";
+import { LEGACY_SERVICE_SLUGS, SERVICES } from "@/config/services";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/services",
     "/pricing",
-    "/portfolio",
-    "/blog",
+    "/work",
     "/about",
     "/contact",
     "/privacy-policy",
@@ -39,7 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const serviceSlugs = new Set([
       ...SERVICES.map((s) => s.slug),
-      ...services.map((s) => s.slug),
+      ...services
+        .map((s) => s.slug)
+        .filter((slug) => !LEGACY_SERVICE_SLUGS.has(slug)),
     ]);
 
     return [
@@ -47,14 +48,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...Array.from(serviceSlugs).map((slug) => ({
         url: `${baseUrl}/services/${encodeURIComponent(slug)}`,
       })),
-      ...posts.map((p) => ({
-        url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
-        lastModified: p.updatedAt,
-      })),
-      ...portfolio.map((item) => ({
-        url: `${baseUrl}/portfolio/${encodeURIComponent(item.slug)}`,
-        lastModified: item.updatedAt,
-      })),
+      ...(posts.length > 0
+        ? [
+            { url: `${baseUrl}/blog` },
+            ...posts.map((p) => ({
+              url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
+              lastModified: p.updatedAt,
+            })),
+          ]
+        : []),
+      ...(portfolio.length > 0
+        ? [
+            { url: `${baseUrl}/portfolio` },
+            ...portfolio.map((item) => ({
+              url: `${baseUrl}/portfolio/${encodeURIComponent(item.slug)}`,
+              lastModified: item.updatedAt,
+            })),
+          ]
+        : []),
     ];
   } catch {
     return [
