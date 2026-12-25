@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronDown,
   Store,
   Factory,
   Compass,
@@ -57,7 +58,6 @@ export interface SplitHoverItem {
 export function SplitHoverExplorer({
   items,
   defaultCtaLabel = "View Solutions",
-  ariaLabel = "Interactive directory",
 }: {
   items: SplitHoverItem[];
   defaultCtaLabel?: string;
@@ -69,29 +69,25 @@ export function SplitHoverExplorer({
 
   return (
     <div
-      className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
+      className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12"
       onMouseLeave={() => setActiveIndex(null)}
     >
-      {/* Left column: clean list with hairline dividers */}
-      <div
-        role="tablist"
-        aria-label={ariaLabel}
-        className="divide-y divide-border lg:col-span-6"
-      >
+      {/* Left column: native <details> items render full descriptions & links in initial SSR HTML */}
+      <div className="divide-y divide-border lg:col-span-6">
         {items.map((item, idx) => {
           const Icon = EXPLORER_ICONS[item.icon] ?? Globe;
           const isActive = activeIndex === idx;
+          const linkText = item.ctaLabel ?? `${defaultCtaLabel} for ${item.title}`;
 
           return (
-            <div key={item.id}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onFocus={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(isActive ? null : idx)}
-                className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 border-l-2 px-4 py-3.5 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-accent ${
+            <details
+              key={item.id}
+              onMouseEnter={() => setActiveIndex(idx)}
+              onFocusCapture={() => setActiveIndex(idx)}
+              className="group"
+            >
+              <summary
+                className={`flex min-h-14 w-full cursor-pointer list-none items-center justify-between gap-3 border-l-2 px-4 py-3.5 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden ${
                   isActive
                     ? "border-l-accent bg-bg text-text shadow-xs"
                     : "border-l-transparent text-muted hover:border-l-accent/50 hover:text-text"
@@ -99,55 +95,53 @@ export function SplitHoverExplorer({
               >
                 <span className="flex items-center gap-3.5">
                   <Icon
+                    aria-hidden="true"
                     className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
                       isActive ? "text-accent" : "text-muted"
                     }`}
                   />
                   <span
                     className={`font-heading text-base font-bold transition-colors duration-200 ${
-                      isActive ? "text-text" : "text-muted"
+                      isActive ? "text-text" : "text-text/80 group-hover:text-text"
                     }`}
                   >
                     {item.title}
                   </span>
                 </span>
-                <ArrowRight
-                  className={`h-4 w-4 shrink-0 transition-all duration-200 ${
-                    isActive
-                      ? "translate-x-0 text-accent opacity-100"
-                      : "-translate-x-1 opacity-0"
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180 ${
+                    isActive ? "text-accent" : "text-muted"
                   }`}
                 />
-              </button>
+              </summary>
 
-              {/* Mobile inline card when tapped */}
-              {isActive && (
-                <div className="my-2 rounded-card border border-border bg-bg p-5 shadow-sm lg:hidden">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3 font-heading text-lg font-bold text-text">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                    {item.description}
-                  </p>
-                  <Link
-                    href={item.href}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4"
-                  >
-                    {item.ctaLabel ?? defaultCtaLabel}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+              {/* Accessible, Find-in-Page & SSR-rendered description + contextual service link */}
+              <div className="mb-4 ml-4 rounded-card border border-border bg-bg p-5 shadow-xs">
+                <div className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-btn bg-accent/10 text-accent lg:hidden">
+                  <Icon aria-hidden="true" className="h-4 w-4" />
                 </div>
-              )}
-            </div>
+                <p className="text-sm leading-relaxed text-muted">
+                  {item.description}
+                </p>
+                <Link
+                  href={item.href}
+                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {linkText}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
+            </details>
           );
         })}
       </div>
 
-      {/* Right column: disappears when not hovering (reserved stage for 3D background) */}
-      <div className="hidden min-h-[260px] items-center lg:col-span-6 lg:flex">
+      {/* Right column: desktop hover/focus spotlight stage (fades clean when idle for 3D backdrop) */}
+      <div
+        className="hidden min-h-[260px] items-center lg:sticky lg:top-28 lg:col-span-6 lg:flex"
+        aria-hidden={!current}
+      >
         <div
           className={`relative w-full overflow-hidden rounded-[20px] border border-border bg-bg p-8 shadow-md transition-all duration-300 ease-out ${
             current
@@ -157,7 +151,6 @@ export function SplitHoverExplorer({
         >
           {current && CurrentIcon && (
             <>
-              {/* Faint watermark icon top-right */}
               <CurrentIcon
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-4 -top-4 h-36 w-36 text-accent/[0.07]"
@@ -166,7 +159,7 @@ export function SplitHoverExplorer({
 
               <div className="relative z-10">
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-[12px] bg-accent text-white shadow-sm">
-                  <CurrentIcon className="h-6 w-6" strokeWidth={1.75} />
+                  <CurrentIcon aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
                 </span>
                 <h3 className="mt-5 font-heading text-2xl font-bold text-text">
                   {current.title}
@@ -177,10 +170,10 @@ export function SplitHoverExplorer({
                 <div className="mt-6">
                   <Link
                     href={current.href}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+                    className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    {current.ctaLabel ?? defaultCtaLabel}
-                    <ArrowRight className="h-4 w-4" />
+                    {current.ctaLabel ?? `${defaultCtaLabel} for ${current.title}`}
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </Link>
                 </div>
               </div>

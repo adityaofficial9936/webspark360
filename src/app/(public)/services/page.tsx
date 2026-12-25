@@ -171,13 +171,27 @@ export default async function ServicesPage() {
                 : "Website packages with clear deliverables and post-launch support."}
             </p>
           </div>
-          <Link
-            href="/pricing"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-footer-bg px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-footer-bg/90"
-          >
-            View all plans
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/pricing"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-footer-bg px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-footer-bg/90"
+            >
+              View all plans
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/work"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-bg-soft px-5 py-3 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
+            >
+              See live client work
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex min-h-11 items-center px-3 py-2 text-sm font-semibold text-accent hover:underline"
+            >
+              About our team →
+            </Link>
+          </div>
         </div>
       </section>
 

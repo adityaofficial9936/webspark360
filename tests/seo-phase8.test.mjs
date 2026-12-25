@@ -294,3 +294,61 @@ describe("Phase 8.4 all-9 service pages editorial, FAQ, and linking checks", () 
   });
 });
 
+describe("Phase 8.5 internal linking, SSR accessibility & architecture checks", () => {
+  it("renders industry explorer descriptions/links and legal clauses without hover gating", () => {
+    const root = process.cwd();
+    const splitSrc = fs.readFileSync(
+      path.join(root, "src/components/sections/SplitHoverExplorer.tsx"),
+      "utf8",
+    );
+    assert.equal(/<details/.test(splitSrc), true);
+    assert.equal(/<summary/.test(splitSrc), true);
+    assert.equal(/\{isActive &&/.test(splitSrc), false);
+
+    const policySrc = fs.readFileSync(
+      path.join(root, "src/components/sections/PolicyHoverExplorer.tsx"),
+      "utf8",
+    );
+    assert.equal(/<details\s+open/.test(policySrc), true);
+    assert.equal(/onMouseLeave=\{\(\)\s*=>\s*setActiveIndex\(null\)\}/.test(policySrc), false);
+    assert.equal(/\{current &&/.test(policySrc), false);
+  });
+
+  it("connects all /work projects to valid canonical services without misrepresenting technology", () => {
+    const canonicalSlugs = new Set(SERVICES.map((s) => s.slug));
+    for (const proj of WORK_PROJECTS) {
+      assert.ok(proj.services.length >= 2, `${proj.id} must link to at least 2 relevant services`);
+      for (const svc of proj.services) {
+        assert.equal(canonicalSlugs.has(svc.slug), true, `${proj.id} invalid service slug ${svc.slug}`);
+      }
+    }
+
+    const rrr = WORK_PROJECTS.find((p) => p.id === "rrr-engineering");
+    assert.ok(rrr?.services.some((s) => s.slug === "website-development"));
+
+    const moonlet = WORK_PROJECTS.find((p) => p.id === "moonlet-ecommerce");
+    const moonletShopLink = moonlet?.services.find((s) => s.slug === "shopify-ecommerce");
+    assert.ok(moonletShopLink);
+    assert.equal(/custom/i.test(moonletShopLink.label), true);
+
+    const montoya = WORK_PROJECTS.find((p) => p.id === "montoya-tennis");
+    assert.ok(montoya?.services.some((s) => s.slug === "custom-software"));
+  });
+
+  it("ensures /pricing anchor coverage, homepage hub coverage, and semantic breadcrumbs", () => {
+    const root = process.cwd();
+    const homeSrc = fs.readFileSync(path.join(root, "src/app/(public)/page.tsx"), "utf8");
+    assert.equal(/href="\/about"/.test(homeSrc), true);
+    assert.equal(/href="\/work"/.test(homeSrc), true);
+
+    const pricingSrc = fs.readFileSync(path.join(root, "src/app/(public)/pricing/page.tsx"), "utf8");
+    assert.equal(/id="website-development"/.test(pricingSrc), true);
+    assert.equal(/href="\/services\/website-development"/.test(pricingSrc), true);
+    assert.equal(/id=\{service\.slug\}/.test(pricingSrc), true);
+
+    const breadcrumbSrc = fs.readFileSync(path.join(root, "src/components/ui/Breadcrumbs.tsx"), "utf8");
+    assert.equal(/aria-label="Breadcrumb"/.test(breadcrumbSrc), true);
+    assert.equal(/aria-current="page"/.test(breadcrumbSrc), true);
+  });
+});
+

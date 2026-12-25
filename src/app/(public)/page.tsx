@@ -99,6 +99,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Retail & Shops",
     description: "Product showcases, online catalogues, WhatsApp ordering, and local SEO to bring footfall and online sales.",
     href: "/services/shopify-ecommerce",
+    ctaLabel: "Explore Shopify & E-Commerce Services",
     icon: "Store",
   },
   {
@@ -106,6 +107,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Manufacturing & Industrial",
     description: "B2B product websites, dealer enquiry pipelines, and custom CRM workflows built for industrial teams.",
     href: "/services/custom-software",
+    ctaLabel: "Explore Custom Software Solutions",
     icon: "Factory",
   },
   {
@@ -113,6 +115,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Engineering Firms",
     description: "Technical project portfolios, specification showcases, and structured quotation workflows.",
     href: "/services/website-development",
+    ctaLabel: "Explore Website Development Services",
     icon: "Compass",
   },
   {
@@ -120,6 +123,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Healthcare & Clinics",
     description: "Clinic digitization, appointment booking flows, patient portals, and automated follow-up reminders.",
     href: "/services/crm-chatbots",
+    ctaLabel: "Explore CRM & Chatbot Systems",
     icon: "Stethoscope",
   },
   {
@@ -127,6 +131,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Education & Coaching",
     description: "Institute websites, course portals, student enquiry management, and automated admissions chat.",
     href: "/services/ai-automation",
+    ctaLabel: "Explore AI & Workflow Automation",
     icon: "GraduationCap",
   },
   {
@@ -134,6 +139,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Logistics & Transport",
     description: "Shipment tracking portals, booking forms, internal dispatch dashboards, and cloud reliability.",
     href: "/services/cloud-services",
+    ctaLabel: "Explore Cloud & Hosting Services",
     icon: "Truck",
   },
   {
@@ -141,6 +147,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Real Estate & Construction",
     description: "Property showcases, project galleries, lead capture pipelines, and high-intent SEO landing pages.",
     href: "/services/seo-growth",
+    ctaLabel: "Explore Technical SEO & Growth",
     icon: "Building2",
   },
   {
@@ -148,6 +155,7 @@ const INDUSTRIES: SplitHoverItem[] = [
     title: "Hospitality & Food",
     description: "Fast mobile-first websites, digital menus, table or booking flows, and mobile companion apps.",
     href: "/services/mobile-app-development",
+    ctaLabel: "Explore Mobile App & PWA Solutions",
     icon: "Utensils",
   },
 ];
@@ -230,10 +238,26 @@ export default async function HomePage() {
       {/* 4. Why WebSpark360 */}
       <section className="border-y border-border bg-bg-soft">
         <div className="wrap block-space">
-          <SectionHeading
-            eyebrow="WHY WEBSPARK360"
-            title="Built for businesses that want reliable delivery"
-          />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="WHY WEBSPARK360"
+              title="Built for businesses that want reliable delivery"
+            />
+            <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+              <Link
+                href="/about"
+                className="text-accent underline underline-offset-4 hover:text-accent-hover"
+              >
+                About our team →
+              </Link>
+              <Link
+                href="/work"
+                className="text-text hover:text-accent hover:underline"
+              >
+                See shipped work →
+              </Link>
+            </div>
+          </div>
           <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {WHY_ITEMS.map(({ icon, anim, title, body }) => (
               <Card key={title} hoverable>

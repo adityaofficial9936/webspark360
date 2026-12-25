@@ -222,7 +222,7 @@ export default async function ServiceDetailPage({
                   </Link>
                 </Button>
                 <Button variant="secondary" size="lg" asChild>
-                  <Link href={website ? "/pricing" : `/pricing#${slug}`}>
+                  <Link href={website ? "/pricing#website-development" : `/pricing#${slug}`}>
                     View Pricing
                   </Link>
                 </Button>
@@ -569,7 +569,7 @@ export default async function ServiceDetailPage({
                 </Link>
               </Button>
               <Button variant="ghost-on-dark" size="lg" asChild>
-                <Link href={website ? "/pricing" : `/pricing#${slug}`}>
+                <Link href={website ? "/pricing#website-development" : `/pricing#${slug}`}>
                   Compare Pricing
                 </Link>
               </Button>

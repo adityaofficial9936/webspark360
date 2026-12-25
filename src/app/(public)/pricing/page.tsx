@@ -79,11 +79,38 @@ export default async function PricingPage() {
           </Button>
         </div>
 
-        <PricingTabs
-          plans={data.plans}
-          extras={data.extras}
-          care={data.care}
-        />
+        <section id="website-development" aria-labelledby="website-plans-heading" className="scroll-mt-28 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                WEBSITE PACKAGES
+              </p>
+              <h2 id="website-plans-heading" className="mt-1 font-heading text-2xl font-bold text-text sm:text-3xl">
+                Website Development Plans
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+              <Link
+                href="/services/website-development"
+                className="text-accent underline underline-offset-4 hover:text-accent-hover"
+              >
+                Website development details →
+              </Link>
+              <Link
+                href="/work"
+                className="text-text hover:text-accent hover:underline"
+              >
+                See live builds →
+              </Link>
+            </div>
+          </div>
+
+          <PricingTabs
+            plans={data.plans}
+            extras={data.extras}
+            care={data.care}
+          />
+        </section>
 
         <div id="finder" className="scroll-mt-28">
           <PlanFinder />
@@ -124,13 +151,20 @@ export default async function PricingPage() {
                     ))}
                   </ul>
                 </div>
-                <div className="mt-6">
+                <div className="mt-6 space-y-2.5">
                   <Link
                     href={`/contact?service=${encodeURIComponent(service.title)}`}
+                    aria-label={`Request a quote for ${service.title}`}
                     className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-btn border border-border bg-bg-soft px-4 text-xs font-semibold text-text transition-colors hover:border-accent hover:bg-accent hover:text-white"
                   >
                     Request a quote
                     <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="inline-flex min-h-9 w-full items-center justify-center text-xs font-semibold text-accent hover:underline"
+                  >
+                    View {service.title} details →
                   </Link>
                 </div>
               </div>

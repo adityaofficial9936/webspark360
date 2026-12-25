@@ -278,6 +278,26 @@ export function WorkShowcase({
                       ))}
                     </div>
 
+                    {project.services.length > 0 && (
+                      <div className="border-t border-border pt-4">
+                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+                          Related WebSpark360 Services
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {project.services.map((svc) => (
+                            <Link
+                              key={`${project.id}-${svc.slug}`}
+                              href={`/services/${svc.slug}`}
+                              className="inline-flex min-h-9 items-center gap-1 rounded-full border border-accent/25 bg-accent/5 px-3 py-1 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                              {svc.label}
+                              <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-3 pt-2">
                       <a
                         href={project.liveUrl}
@@ -289,7 +309,11 @@ export function WorkShowcase({
                         <ArrowUpRight className="h-4 w-4" />
                       </a>
                       <Link
-                        href="/contact"
+                        href={
+                          project.services[0]
+                            ? `/contact?service=${encodeURIComponent(project.services[0].serviceTitle)}`
+                            : "/contact"
+                        }
                         className="inline-flex min-h-11 items-center rounded-btn border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:border-accent/40 hover:text-accent"
                       >
                         Build Similar
@@ -306,6 +330,30 @@ export function WorkShowcase({
             ))}
           </div>
         )}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft p-6">
+          <div>
+            <p className="font-heading text-lg font-bold text-text">
+              Explore services &amp; transparent INR pricing
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Every project is custom-built and documented with clear milestones and code ownership.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/services"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg px-4 text-sm font-semibold text-text hover:border-accent hover:text-accent"
+            >
+              Explore All 9 Services
+            </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-btn bg-footer-bg px-4 text-sm font-semibold text-white hover:bg-footer-bg/90"
+            >
+              Compare Plans &amp; Pricing
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

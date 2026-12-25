@@ -7,6 +7,12 @@ export type WorkIndustry =
   | "Education"
   | "Custom Software & CRM";
 
+export interface WorkServiceLink {
+  slug: string;
+  label: string;
+  serviceTitle: string;
+}
+
 export interface WorkProject {
   id: string;
   title: string;
@@ -15,6 +21,7 @@ export interface WorkProject {
   summary: string;
   highlights: string[];
   tags: string[];
+  services: WorkServiceLink[];
   image: string;
   images?: string[];
   imageAlt: string;
@@ -49,6 +56,11 @@ export const WORK_PROJECTS: WorkProject[] = [
       "Mobile-Responsive & SEO Ready",
     ],
     tags: ["Next.js", "Tailwind CSS", "Responsive UI", "Lead Generation"],
+    services: [
+      { slug: "website-development", label: "Website Development", serviceTitle: "Website Development" },
+      { slug: "seo-growth", label: "SEO & Technical Setup", serviceTitle: "SEO & Growth" },
+      { slug: "crm-chatbots", label: "WhatsApp Lead & CRM Flows", serviceTitle: "CRM & Chatbots" },
+    ],
     image: "/images/work/rrr-engineering.webp",
     images: [
       "/images/work/rrr-engineering.webp",
@@ -70,6 +82,10 @@ export const WORK_PROJECTS: WorkProject[] = [
       "Built-in AI Support & WhatsApp Chat",
     ],
     tags: ["Next.js", "E-commerce", "AI Support", "Responsive UI"],
+    services: [
+      { slug: "shopify-ecommerce", label: "E-Commerce Storefront (Custom Next.js)", serviceTitle: "Shopify & E-commerce" },
+      { slug: "ai-automation", label: "AI Support & Workflow Automation", serviceTitle: "AI & Automation" },
+    ],
     image: "/images/work/moonlet.webp",
     images: [
       "/images/work/moonlet.webp",
@@ -91,6 +107,10 @@ export const WORK_PROJECTS: WorkProject[] = [
       "High-Impact Sports Hero & Locations",
     ],
     tags: ["Next.js", "Booking Platform", "Responsive UI", "Auth Flow"],
+    services: [
+      { slug: "custom-software", label: "Custom Software & Booking Portals", serviceTitle: "Custom Software" },
+      { slug: "website-development", label: "Website Development", serviceTitle: "Website Development" },
+    ],
     image: "/images/work/montoya-tennis.webp",
     images: [
       "/images/work/montoya-tennis.webp",
@@ -112,6 +132,10 @@ export const WORK_PROJECTS: WorkProject[] = [
       "High-Contrast Editorial Dark UI",
     ],
     tags: ["Next.js", "Fitness & Wellness", "Memberships", "Responsive UI"],
+    services: [
+      { slug: "website-development", label: "Website Development", serviceTitle: "Website Development" },
+      { slug: "ui-ux-design", label: "UI/UX & Editorial Design", serviceTitle: "UI/UX Design" },
+    ],
     image: "/images/work/fitness-factory.webp",
     imageAlt: "Fitness Factory Pittsburgh gym website homepage with virtual tour and memberships",
     liveUrl: "https://fitnessfactorypgh-a912.vercel.app/",
@@ -129,6 +153,10 @@ export const WORK_PROJECTS: WorkProject[] = [
       "Order Tracking, Login & Bag Flow",
     ],
     tags: ["E-commerce", "3D Showcase", "Editorial UI", "Responsive Design"],
+    services: [
+      { slug: "shopify-ecommerce", label: "E-Commerce Storefront (Custom UI)", serviceTitle: "Shopify & E-commerce" },
+      { slug: "ui-ux-design", label: "UI/UX & Interactive Design", serviceTitle: "UI/UX Design" },
+    ],
     image: "/images/work/croshiya-store.webp",
     images: [
       "/images/work/croshiya-store.webp",
@@ -150,6 +178,10 @@ export const WORK_PROJECTS: WorkProject[] = [
       "Editorial Dark-Gold Heritage UI",
     ],
     tags: ["E-commerce", "Custom Builder", "Quote Flow", "Responsive UI"],
+    services: [
+      { slug: "shopify-ecommerce", label: "E-Commerce & Quote Storefront (Custom)", serviceTitle: "Shopify & E-commerce" },
+      { slug: "custom-software", label: "Custom Builder & Quote Workflow", serviceTitle: "Custom Software" },
+    ],
     image: "/images/work/frontline-coins.webp",
     images: [
       "/images/work/frontline-coins.webp",

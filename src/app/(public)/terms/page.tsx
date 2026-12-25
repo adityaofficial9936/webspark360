@@ -44,7 +44,7 @@ export default async function Terms() {
       <JsonLd data={jsonLd} />
       <Intro
         title="Terms of service"
-        description="Hover or select any clause group to inspect scope, milestone payments, hosting, and ownership terms."
+        description="Review project scope, 40/30/30 milestone payments, hosting, and ownership terms."
         breadcrumbs={BREADCRUMBS}
       />
       <PolicyHoverExplorer
