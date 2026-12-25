@@ -230,6 +230,11 @@ export default async function ServiceDetailPage({
                   <Badge variant="sun">From {money(price)}</Badge>
                 )}
               </div>
+              {price != null && cfgService?.scopeClarifier && (
+                <p className="text-xs text-muted">
+                  {cfgService.scopeClarifier}
+                </p>
+              )}
             </div>
             <div className="lg:col-span-6">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border border-border bg-[#EAF0FB] shadow-sm">
@@ -510,9 +515,14 @@ export default async function ServiceDetailPage({
                         className="object-cover object-top"
                       />
                     </div>
-                    <p className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      {project.industry}
-                    </p>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                        {project.industry}
+                      </p>
+                      <span className="rounded-full border border-border bg-bg-soft px-2 py-0.5 text-[10px] font-medium text-muted">
+                        {project.engagementType}
+                      </span>
+                    </div>
                     <h3 className="mt-1 font-heading text-lg font-bold text-text">
                       {project.title}
                     </h3>
@@ -527,7 +537,9 @@ export default async function ServiceDetailPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
                     >
-                      Visit Live Site
+                      {project.engagementType === "Live Client Website"
+                        ? "Visit Live Site"
+                        : "View Live Showcase"}
                       <ArrowUpRight className="h-4 w-4" />
                     </a>
                     <Link

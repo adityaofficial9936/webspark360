@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Code2, ShieldCheck, FileCheck2, Building2 } from "lucide-react";
 import { copy } from "@/lib/catalog";
 import { Process, meta } from "@/components/sections/Public";
 import { AboutScrollHero } from "@/components/sections/AboutScrollHero";
@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ORG_ID,
   buildBreadcrumbSchema,
+  buildFounderPersonSchema,
   buildWebPageSchema,
 } from "@/lib/seo-schema";
 
@@ -37,6 +38,7 @@ export default async function About() {
         breadcrumbPath: "/about",
         mainEntityId: ORG_ID,
       }),
+      buildFounderPersonSchema(data.address),
       buildBreadcrumbSchema(BREADCRUMBS, "/about"),
     ],
   };
@@ -50,6 +52,103 @@ export default async function About() {
         breadcrumbs={BREADCRUMBS}
       />
       <Process />
+      <section
+        id="engineering-standards"
+        aria-labelledby="standards-heading"
+        className="wrap scroll-mt-24 pt-12 lg:pt-16"
+      >
+        <div className="max-w-2xl space-y-2">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            LEADERSHIP &amp; OPERATING PRINCIPLES
+          </p>
+          <h2 id="standards-heading" className="section-title text-text">
+            How we operate &amp; protect client ownership
+          </h2>
+          <p className="text-sm leading-relaxed text-muted sm:text-base">
+            Founded by <strong className="font-semibold text-text">Aditya Yadav</strong> in Noida, Uttar Pradesh, WebSpark360 builds on three years of independent delivery—running on written scope documents, transparent INR milestones, and clear technical handover.
+          </p>
+        </div>
+
+        <div className="mt-6 rounded-card border border-border bg-bg-soft p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                FOUNDER &amp; CEO
+              </p>
+              <h3 className="mt-1 font-heading text-xl font-bold text-text">
+                Aditya Yadav
+              </h3>
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+                Leading WebSpark360 from Noida, Uttar Pradesh, India—helping startups and growing businesses transition from manual workflows to reliable websites, custom software, and automation systems.
+              </p>
+            </div>
+            <div className="text-xs text-muted sm:text-right">
+              <p className="font-semibold text-text">{data.address}</p>
+              <a href={`mailto:${data.email}`} className="mt-1 inline-block font-semibold text-accent hover:underline">
+                {data.email}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {[
+            {
+              icon: Building2,
+              title: "Built in Noida, serving India & remote teams",
+              body: "Operating from Noida, Uttar Pradesh, India with 3+ years of delivery experience across 50+ projects and 30+ customers in engineering, retail, coaching, wellness, and B2B operations.",
+            },
+            {
+              icon: FileCheck2,
+              title: "40 / 30 / 30 milestones & itemized quotes",
+              body: "Every project starts with a written scope and 15-day quotation specifying pages or modules, 2–4 consolidated revision rounds, package bug-fix support (30–90 days), and timelines starting after advance and asset handover.",
+            },
+            {
+              icon: ShieldCheck,
+              title: "Client domain, hosting & source-code handover",
+              body: "Domain registrations and hosting remain provider costs paid by the client; third-party plugins, APIs, and stock assets retain their own license terms, and website source code is handed over after full applicable payment.",
+            },
+            {
+              icon: Code2,
+              title: "Verified modern production engineering",
+              body: "Active delivery built on Next.js, React, TypeScript, Tailwind CSS, Node.js, PostgreSQL, Prisma, and Razorpay integrations—clearly separating live core stacks from per-scope third-party integrations.",
+            },
+          ].map(({ icon: Icon, title, body }) => (
+            <div
+              key={title}
+              className="rounded-card border border-border bg-bg p-6 shadow-sm"
+            >
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-btn bg-accent/10 text-accent">
+                <Icon aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <h3 className="mt-4 font-heading text-lg font-bold text-text">
+                {title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft px-6 py-4 text-xs text-muted sm:text-sm">
+          <p>
+            Direct engineering contact:{" "}
+            <a href={`mailto:${data.email}`} className="font-semibold text-accent hover:underline">
+              {data.email}
+            </a>
+            {data.phone ? (
+              <>
+                {" · "}
+                <a href={`tel:${data.phone.replace(/[^+0-9]/g, "")}`} className="font-semibold text-text hover:text-accent hover:underline">
+                  {data.phone}
+                </a>
+              </>
+            ) : null}
+          </p>
+          <Link href="/terms" className="font-semibold text-accent hover:underline">
+            Review Milestone &amp; Ownership Terms →
+          </Link>
+        </div>
+      </section>
       <section className="wrap py-12 lg:py-16">
         <div className="grid gap-6 rounded-card border border-border bg-bg-soft p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-2 lg:col-span-6">

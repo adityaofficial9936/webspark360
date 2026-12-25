@@ -20,6 +20,7 @@ import { SERVICES } from "@/config/services";
 import { Hero } from "@/components/sections/Hero";
 import { StatsRow } from "@/components/sections/StatsRow";
 import { Services, Stories, Process } from "@/components/sections/Public";
+import { FAQ } from "@/components/sections/FAQ";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { Card } from "@/components/ui/card";
 import { IconTile, type IconTileAnimation } from "@/components/ui/IconTile";
@@ -27,6 +28,7 @@ import { CTA } from "@/components/sections/CTA";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ORG_ID,
+  buildFaqSchema,
   buildOrganizationSchema,
   buildWebPageSchema,
   buildWebSiteSchema,
@@ -160,6 +162,39 @@ const INDUSTRIES: SplitHoverItem[] = [
   },
 ];
 
+const HOME_FAQS = [
+  {
+    question: "What do WebSpark360's website packages include and how do milestone payments work?",
+    answer:
+      "One-time website packages cover Starter (₹7,999 for 1 page), Professional (₹13,999 for up to 5 pages), Premium (₹22,999+ with CMS and admin dashboard), and Elite (₹34,999+ for custom applications and CRM). Projects follow a 40% advance, 30% on completion of development, and 30% before launch payment schedule, with quotations valid for 15 days.",
+  },
+  {
+    question: "Will I own my domain name, hosting account, and website source code?",
+    answer:
+      "Domain registrations and hosting are provider costs paid directly by the client. Website source code is handed over after full applicable payment, while third-party plugins, paid APIs, and stock assets retain their own license terms and are billed before purchase.",
+  },
+  {
+    question: "What is the difference between entry-scope starting prices and full custom software quotes?",
+    answer:
+      "Starting prices across specialized services (such as ₹10,000 for mobile MVP/prototype scope or ₹15,000 for starter e-commerce or core custom software dashboards) cover focused entry builds. Multi-screen mobile apps, bespoke ERPs, or extra features require a detailed itemized quotation.",
+  },
+  {
+    question: "How long does it take to launch a website or custom platform?",
+    answer:
+      "Delivery begins after advance payment and receipt of required content, assets, and access: Starter launches in 5–7 working days, Professional in 15–20 working days, Premium in 15–25 working days, and Elite/custom builds in 25–45+ working days (subject to timely feedback).",
+  },
+  {
+    question: "Do you handle SSL, DNS setup, technical SEO, and post-launch support?",
+    answer:
+      "Yes. All website plans include SSL, initial DNS and deployment, with package-specific bug-fix support (30 days on Starter/Professional, 60 days on Premium, 90 days on Elite). Rankings and traffic are not guaranteed, and ongoing maintenance or extra features are quoted separately (or via optional ₹599–₹2,999/mo care plans).",
+  },
+  {
+    question: "Where is WebSpark360 based and do you work with clients outside Noida?",
+    answer:
+      "WebSpark360 is based in Noida, Uttar Pradesh, India, serving local businesses across Noida and Delhi NCR as well as Pan-India and international clients remotely with structured discovery and milestone reviews.",
+  },
+];
+
 export default async function HomePage() {
   const [data, plans, testimonials, portfolio] = await Promise.all([
     copy(),
@@ -178,6 +213,8 @@ export default async function HomePage() {
 
   const projectsNum = parseInt(String(data.projectsDelivered || "50"), 10) || 50;
   const customersNum = parseInt(String(data.happyCustomers || "30"), 10) || 30;
+
+  const faqSchema = buildFaqSchema(HOME_FAQS, "/");
 
   const schema = {
     "@context": "https://schema.org",
@@ -199,6 +236,7 @@ export default async function HomePage() {
         aboutId: ORG_ID,
         primaryImagePath: "/opengraph-image",
       }),
+      ...(faqSchema ? [faqSchema] : []),
     ],
   };
 
@@ -398,7 +436,41 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 11. Final CTA */}
+      {/* 11. Buyer FAQs (SSR <details> matched 1:1 to FAQPage schema) */}
+      <section id="faq" className="scroll-mt-24 border-t border-border bg-bg-soft py-14 lg:py-16">
+        <div className="wrap grid gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              FREQUENT QUESTIONS
+            </p>
+            <h2 className="section-title text-text">
+              Clear answers before you start
+            </h2>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">
+              Everything business owners ask about our one-time packages, source-code ownership, hosting setup, and delivery timelines.
+            </p>
+            <div className="flex flex-wrap gap-4 pt-1 text-sm font-semibold">
+              <Link
+                href="/pricing#website-development"
+                className="text-accent underline underline-offset-4 hover:text-accent-hover"
+              >
+                Compare INR Pricing →
+              </Link>
+              <Link
+                href="/services"
+                className="text-text hover:text-accent hover:underline"
+              >
+                Explore All 9 Services
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-8">
+            <FAQ items={HOME_FAQS} />
+          </div>
+        </div>
+      </section>
+
+      {/* 12. Final CTA */}
       <CTA />
       </div>
     </>

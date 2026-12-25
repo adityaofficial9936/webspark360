@@ -7,6 +7,10 @@ export type WorkIndustry =
   | "Education"
   | "Custom Software & CRM";
 
+export type WorkEngagementType =
+  | "Live Client Website"
+  | "UI & Architecture Showcase";
+
 export interface WorkServiceLink {
   slug: string;
   label: string;
@@ -18,6 +22,8 @@ export interface WorkProject {
   title: string;
   client: string;
   industry: Exclude<WorkIndustry, "All">;
+  engagementType: WorkEngagementType;
+  provenanceNote: string;
   summary: string;
   highlights: string[];
   tags: string[];
@@ -48,6 +54,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "RRR Engineering Pvt. Ltd.",
     client: "RRR Engineering",
     industry: "Engineering & Industrial",
+    engagementType: "Live Client Website",
+    provenanceNote: "Deployed live on client business domain (rrrengineeringpvtltd.com).",
     summary:
       "Industrial power solutions website showcasing 5 to 1010 kVA generators, electrical panels, and transformers with instant WhatsApp quoting and supplied brand showcase.",
     highlights: [
@@ -74,6 +82,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "Moonlet — Luxury Jewelry Store",
     client: "Moonlet",
     industry: "Retail & E-commerce",
+    engagementType: "UI & Architecture Showcase",
+    provenanceNote: "Interactive e-commerce showcase demonstrating custom Next.js catalog, COD & AI support flows.",
     summary:
       "Modern D2C jewelry e-commerce storefront featuring category browsing, search, wishlist, shopping bag, Cash on Delivery flow, and built-in AI support assistant.",
     highlights: [
@@ -99,6 +109,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "Montoya Tennis Academy",
     client: "Montoya Tennis",
     industry: "Education",
+    engagementType: "UI & Architecture Showcase",
+    provenanceNote: "Interactive platform showcase demonstrating coaching schedules, authentication & booking flows.",
     summary:
       "Modern sports coaching academy platform with structured training programs, coach profiles, multi-location schedules, member sign-in/registration, and session booking.",
     highlights: [
@@ -124,6 +136,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "Fitness Factory Pittsburgh",
     client: "Fitness Factory",
     industry: "Healthcare",
+    engagementType: "UI & Architecture Showcase",
+    provenanceNote: "Interactive fitness web showcase demonstrating membership tiers, trainers & editorial dark UI.",
     summary:
       "Bold 24/7 neighborhood gym and wellness platform featuring virtual facility tours, flexible memberships, trainer profiles, blog content, and instant sign-up.",
     highlights: [
@@ -145,6 +159,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "Croshiya Store — Handmade Crochet",
     client: "Croshiya Store",
     industry: "Retail & E-commerce",
+    engagementType: "UI & Architecture Showcase",
+    provenanceNote: "Interactive custom storefront showcase demonstrating 3D product display, bag & tracking UI.",
     summary:
       "Editorial D2C fashion storefront for handmade crochet cardigans, totes, and accessories featuring an interactive 3D hanging-rack product showcase, order tracking, and shopping bag.",
     highlights: [
@@ -170,6 +186,8 @@ export const WORK_PROJECTS: WorkProject[] = [
     title: "Frontline Coins — Custom Challenge Coins",
     client: "Frontline Coins",
     industry: "Retail & E-commerce",
+    engagementType: "UI & Architecture Showcase",
+    provenanceNote: "Interactive custom commerce showcase demonstrating collection filtering, builder UI & quoting.",
     summary:
       "Premium e-commerce and custom quote platform for military, law enforcement, and first responder challenge coins featuring 13+ collections, custom coin builder, cart, and quote requests.",
     highlights: [

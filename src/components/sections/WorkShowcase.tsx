@@ -206,6 +206,13 @@ export function WorkShowcase({
 
       {/* 3. Stacked One-Over-One Project Deck */}
       <section id="work-stack" className="wrap py-16 sm:py-20">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft px-5 py-4 text-xs text-muted sm:text-sm">
+          <p>
+            <strong className="font-semibold text-text">Transparency Note:</strong>{" "}
+            Confirmed external client engagements (<span className="font-medium text-emerald-700">Live Client Website</span>) are clearly labeled separately from interactive demonstration builds (<span className="font-medium text-text">UI &amp; Architecture Showcase</span>).
+          </p>
+        </div>
+
         {filteredProjects.length === 0 ? (
           <div className="rounded-card border border-border bg-bg-soft p-12 text-center">
             <p className="font-heading text-xl font-bold text-text">
@@ -237,12 +244,21 @@ export function WorkShowcase({
                 <div className="grid items-center gap-8 lg:grid-cols-12">
                   {/* Left: Project details */}
                   <div className="space-y-5 lg:col-span-5">
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono text-xs font-semibold tracking-[0.12em] text-accent">
                         PROJECT {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
                         {project.industry}
+                      </span>
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                          project.engagementType === "Live Client Website"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : "border-border bg-bg-soft text-text/80"
+                        }`}
+                      >
+                        {project.engagementType}
                       </span>
                     </div>
 
@@ -250,6 +266,9 @@ export function WorkShowcase({
                       <h2 className="font-heading text-2xl font-bold text-text sm:text-3xl">
                         {project.title}
                       </h2>
+                      <p className="mt-1.5 font-mono text-[11px] text-muted">
+                        {project.provenanceNote}
+                      </p>
                       <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                         {project.summary}
                       </p>
@@ -303,9 +322,16 @@ export function WorkShowcase({
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${
+                          project.engagementType === "Live Client Website"
+                            ? "Visit Live Website"
+                            : "View Live Showcase"
+                        } for ${project.title}`}
                         className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover"
                       >
-                        Visit Live Website
+                        {project.engagementType === "Live Client Website"
+                          ? "Visit Live Website"
+                          : "View Live Showcase"}
                         <ArrowUpRight className="h-4 w-4" />
                       </a>
                       <Link
@@ -330,7 +356,38 @@ export function WorkShowcase({
             ))}
           </div>
         )}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft p-6">
+        {/* Verified Internal Systems Proof */}
+        <div className="mt-12 rounded-card border border-border bg-bg p-6 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                IN-HOUSE PRODUCTION PLATFORM
+              </p>
+              <h2 className="font-heading text-xl font-bold text-text sm:text-2xl">
+                WebSpark360 Client Portal, Quotation Engine &amp; Field Sales CRM
+              </h2>
+              <p className="text-sm leading-relaxed text-muted">
+                Beyond external storefronts and websites, our own platform runs a live Next.js, PostgreSQL &amp; Prisma architecture with role-based logins (`Admin`, `Salesperson`, `Client`), automated PDF quotations, Razorpay milestone invoicing, and transactional email tracking.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/services/custom-software"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg-soft px-4 text-xs font-semibold text-text hover:border-accent hover:text-accent"
+              >
+                Custom Software &amp; Portals →
+              </Link>
+              <Link
+                href="/services/crm-chatbots"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-btn border border-border bg-bg-soft px-4 text-xs font-semibold text-text hover:border-accent hover:text-accent"
+              >
+                Custom CRM Architecture →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft p-6">
           <div>
             <p className="font-heading text-lg font-bold text-text">
               Explore services &amp; transparent INR pricing

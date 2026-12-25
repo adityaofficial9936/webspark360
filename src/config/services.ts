@@ -25,6 +25,7 @@ export interface ServiceConfig {
   menuGroup: MenuGroup;
   icon: ServiceIconName;
   startingPrice: number;
+  scopeClarifier: string;
   order: number;
 }
 
@@ -58,6 +59,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "build",
     icon: "Globe",
     startingPrice: servicePrices["Website Development"],
+    scopeClarifier: "One-time business builds · Hosting & domain billed directly by provider",
     order: 1,
   },
   {
@@ -78,6 +80,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "build",
     icon: "Smartphone",
     startingPrice: servicePrices["Mobile App Development"],
+    scopeClarifier: "Starter MVP / UI prototype / PWA scope · Full native apps quoted by screen count & APIs",
     order: 2,
   },
   {
@@ -98,6 +101,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "build",
     icon: "Code2",
     startingPrice: servicePrices["Custom Software"],
+    scopeClarifier: "Starter single-workflow dashboard/portal · Multi-role systems quoted by modules",
     order: 3,
   },
   {
@@ -118,6 +122,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "design-grow",
     icon: "Palette",
     startingPrice: servicePrices["UI/UX Design"],
+    scopeClarifier: "Entry wireframe / landing UI sprint · Multi-screen design systems quoted by screen count",
     order: 4,
   },
   {
@@ -138,6 +143,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "design-grow",
     icon: "TrendingUp",
     startingPrice: servicePrices["SEO & Growth"],
+    scopeClarifier: "Technical SEO audit & core fixes · Ongoing retainers quoted separately",
     order: 5,
   },
   {
@@ -158,6 +164,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "design-grow",
     icon: "ShoppingCart",
     startingPrice: servicePrices["Shopify & E-commerce"],
+    scopeClarifier: "Starter catalog setup & payments · Custom builds & large catalogs quoted by scope",
     order: 6,
   },
   {
@@ -178,6 +185,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "automate-scale",
     icon: "Bot",
     startingPrice: servicePrices["AI & Automation"],
+    scopeClarifier: "Single focused workflow or assistant · Third-party API tokens billed separately",
     order: 7,
   },
   {
@@ -198,6 +206,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "automate-scale",
     icon: "MessageSquare",
     startingPrice: servicePrices["CRM & Chatbots"],
+    scopeClarifier: "Starter lead pipeline & widget setup · Multi-rep flows & WhatsApp API scoped per project",
     order: 8,
   },
   {
@@ -218,6 +227,7 @@ export const SERVICES: ServiceConfig[] = [
     menuGroup: "automate-scale",
     icon: "Cloud",
     startingPrice: servicePrices["Cloud Services"],
+    scopeClarifier: "DNS, SSL, redirect or deployment setup · Cloud & domain hosting billed directly",
     order: 9,
   },
 ];

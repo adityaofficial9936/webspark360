@@ -1,5 +1,6 @@
 export const SEO_CANONICAL_ORIGIN = "https://webspark360.com";
 export const ORG_ID = `${SEO_CANONICAL_ORIGIN}/#business`;
+export const FOUNDER_ID = `${SEO_CANONICAL_ORIGIN}/#founder`;
 export const WEBSITE_ID = `${SEO_CANONICAL_ORIGIN}/#website`;
 export const LOGO_ID = `${SEO_CANONICAL_ORIGIN}/#logo`;
 
@@ -73,6 +74,7 @@ export function buildOrganizationSchema(params: {
     image: absoluteSeoUrl("/opengraph-image"),
     email,
     telephone,
+    founder: { "@id": FOUNDER_ID },
     address: parseIndianPostalAddress(params.address),
     areaServed: {
       "@type": "Country",
@@ -108,6 +110,18 @@ export function buildWebSiteSchema() {
     name: "WebSpark360",
     inLanguage: "en-IN",
     publisher: { "@id": ORG_ID },
+  };
+}
+
+export function buildFounderPersonSchema(addressText?: string) {
+  return {
+    "@type": "Person",
+    "@id": FOUNDER_ID,
+    name: "Aditya Yadav",
+    jobTitle: "Founder & CEO",
+    worksFor: { "@id": ORG_ID },
+    url: absoluteSeoUrl("/about"),
+    address: parseIndianPostalAddress(addressText),
   };
 }
 

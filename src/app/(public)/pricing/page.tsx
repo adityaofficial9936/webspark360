@@ -1,4 +1,5 @@
 import { servicePlans } from "@/lib/service-plans";
+import { SERVICES } from "@/config/services";
 import Link from "next/link";
 import { Download, Check, ArrowRight } from "lucide-react";
 import { catalog } from "@/lib/catalog";
@@ -129,7 +130,9 @@ export default async function PricingPage() {
             </p>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {specialized.map((service) => (
+            {specialized.map((service) => {
+              const cfg = SERVICES.find((s) => s.slug === service.slug);
+              return (
               <div
                 key={service.slug} id={service.slug}
                 className="scroll-mt-28 flex h-full flex-col justify-between rounded-card border border-border bg-bg p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
@@ -142,6 +145,11 @@ export default async function PricingPage() {
                   <p className="mt-4 font-heading text-2xl font-bold tabular-nums text-accent">
                     <span className="text-sm font-medium text-muted">From </span>{money(service.startingPrice)}
                   </p>
+                  {cfg?.scopeClarifier && (
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted">
+                      {cfg.scopeClarifier}
+                    </p>
+                  )}
                   <ul className="mt-4 space-y-2 border-t border-border pt-3.5 text-xs text-text">
                     {service.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2">
@@ -168,7 +176,8 @@ export default async function PricingPage() {
                   </Link>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 

@@ -11,11 +11,13 @@ import {
 import { SERVICE_PAGE_CONTENT } from "../src/config/service-pages.ts";
 import { WORK_PROJECTS } from "../src/config/work.ts";
 import {
+  FOUNDER_ID,
   ORG_ID,
   WEBSITE_ID,
   buildBlogPostingSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
+  buildFounderPersonSchema,
   buildOrganizationSchema,
   buildPricingOfferCatalogSchema,
   buildServiceSchema,
@@ -76,9 +78,15 @@ describe("Phase 8.2 Structured Data (Schema.org) integrity", () => {
     });
     assert.equal(org["@type"], "Organization");
     assert.equal(org["@id"], ORG_ID);
+    assert.deepEqual(org.founder, { "@id": FOUNDER_ID });
     assert.equal(org.sameAs.length, 6);
     assert.equal("streetAddress" in org.address, false);
     assert.equal("aggregateRating" in org, false);
+
+    const founder = buildFounderPersonSchema("Noida, Uttar Pradesh, India");
+    assert.equal(founder["@type"], "Person");
+    assert.equal(founder["@id"], FOUNDER_ID);
+    assert.equal(founder.name, "Aditya Yadav");
 
     const website = buildWebSiteSchema();
     assert.equal(website["@type"], "WebSite");
@@ -349,6 +357,52 @@ describe("Phase 8.5 internal linking, SSR accessibility & architecture checks", 
     const breadcrumbSrc = fs.readFileSync(path.join(root, "src/components/ui/Breadcrumbs.tsx"), "utf8");
     assert.equal(/aria-label="Breadcrumb"/.test(breadcrumbSrc), true);
     assert.equal(/aria-current="page"/.test(breadcrumbSrc), true);
+  });
+});
+
+describe("Phase 8.7 E-E-A-T, homepage FAQs & transparent provenance checks", () => {
+  it("renders homepage FAQ section paired 1:1 with FAQPage JSON-LD", () => {
+    const homeSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/app/(public)/page.tsx"),
+      "utf8",
+    );
+    assert.equal(/HOME_FAQS/.test(homeSrc), true);
+    assert.equal(/buildFaqSchema\(HOME_FAQS,\s*"\/"\)/.test(homeSrc), true);
+    assert.equal(/<FAQ items=\{HOME_FAQS\} \/>/.test(homeSrc), true);
+  });
+
+  it("distinguishes verified client engagements vs UI showcases on /work without domain-only heuristics", () => {
+    assert.equal(WORK_PROJECTS.length, 6);
+    for (const proj of WORK_PROJECTS) {
+      assert.ok(
+        proj.engagementType === "Live Client Website" ||
+          proj.engagementType === "UI & Architecture Showcase",
+        `${proj.id} missing valid engagementType`,
+      );
+      assert.ok(proj.provenanceNote.length > 20, `${proj.id} missing provenanceNote`);
+    }
+    const rrr = WORK_PROJECTS.find((p) => p.id === "rrr-engineering");
+    assert.equal(rrr?.engagementType, "Live Client Website");
+    const showcaseIds = ["moonlet-ecommerce", "montoya-tennis", "fitness-factory", "croshiya-store", "frontline-coins"];
+    for (const id of showcaseIds) {
+      assert.equal(
+        WORK_PROJECTS.find((p) => p.id === id)?.engagementType,
+        "UI & Architecture Showcase",
+      );
+    }
+  });
+
+  it("provides scope clarifiers for all 9 services and Founder Aditya Yadav details on /about", () => {
+    const root = process.cwd();
+    const pricingSrc = fs.readFileSync(path.join(root, "src/app/(public)/pricing/page.tsx"), "utf8");
+    const aboutSrc = fs.readFileSync(path.join(root, "src/app/(public)/about/page.tsx"), "utf8");
+
+    for (const svc of SERVICES) {
+      assert.ok(svc.scopeClarifier && svc.scopeClarifier.length > 20, `${svc.slug} missing scopeClarifier`);
+    }
+    assert.equal(/scopeClarifier/.test(pricingSrc), true);
+    assert.equal(/id="engineering-standards"/.test(aboutSrc), true);
+    assert.equal(/Aditya Yadav/.test(aboutSrc), true);
   });
 });
 
