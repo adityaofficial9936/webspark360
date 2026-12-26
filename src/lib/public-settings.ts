@@ -2,9 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { websitePlans } from "@/lib/catalog";
 import { LEGACY_SERVICE_SLUGS } from "@/config/services";
 import { resolveContactConfig } from "@/config/contacts";
+import { resolveBrandConfig } from "@/config/brand";
 
 const publicKeys = [
   "siteName",
+  "alternateName",
+  "brandDescription",
+  "brandLogoUrl",
+  "brandSocialProfiles",
   "phone",
   "whatsapp",
   "founderName",
@@ -18,6 +23,10 @@ const publicKeys = [
   "instagram",
   "linkedin",
   "facebook",
+  "youtube",
+  "x",
+  "reddit",
+  "github",
 ];
 
 export async function publicLayoutData() {
@@ -36,6 +45,7 @@ export async function publicLayoutData() {
       settings[key] = value.trim();
     }
     const contacts = resolveContactConfig(settings);
+    const brand = resolveBrandConfig(settings);
     settings.phone = contacts.businessPhone;
     settings.whatsapp = contacts.businessWhatsapp;
     settings.founderPhone = contacts.founderPhone;
@@ -44,6 +54,7 @@ export async function publicLayoutData() {
     return {
       settings,
       contacts,
+      brand,
       services,
       plans: plans.map((p) => ({
         slug: p.slug,
@@ -56,6 +67,7 @@ export async function publicLayoutData() {
   } catch {
     console.warn("Public settings unavailable. Using default business contacts.");
     const contacts = resolveContactConfig({});
-    return { settings, contacts, services: [], plans: [] };
+    const brand = resolveBrandConfig({});
+    return { settings, contacts, brand, services: [], plans: [] };
   }
 }

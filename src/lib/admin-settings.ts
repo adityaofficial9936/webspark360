@@ -1,10 +1,22 @@
 import { z } from "zod";
 
+const DEFAULT_ALT_NAME = "WebSpark 360";
+const DEFAULT_BRAND_DESC =
+  "WebSpark360 provides web development, mobile apps, custom software, UI/UX design, SEO, e-commerce, CRM & chatbots, AI automation, and cloud services for growing businesses.";
+const DEFAULT_BRAND_LOGO = "https://webspark360.com/logo/webspark360-brand-mark.png";
+
 const text = z.string().trim().min(1).max(180);
-const social = z.union([
-  z.literal(""),
-  z.url({ protocol: /^https$/ }).max(500),
-]);
+const brandLogoUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (s) =>
+      s === "" ||
+      /^\/(?!\/)/.test(s) ||
+      z.url({ protocol: /^https$/ }).safeParse(s).success,
+    "Use an HTTPS URL or local `/logo/...` path",
+  );
 const stat = z.string().regex(/^\d+\+?$/, "Enter a count with an optional +");
 const percent = z
   .string()
@@ -23,6 +35,17 @@ const whatsappDigitsSchema = z
 export const settingsSchema = z
   .object({
     siteName: text,
+    alternateName: text.optional().default(DEFAULT_ALT_NAME),
+    brandDescription: z
+      .string()
+      .trim()
+      .min(20, "Brand description should be at least 20 characters")
+      .max(400)
+      .optional()
+      .default(DEFAULT_BRAND_DESC),
+    brandLogoUrl: brandLogoUrlSchema
+      .optional()
+      .default(DEFAULT_BRAND_LOGO),
     email: z.email(),
     supportEmail: z.email(),
     techEmail: z.email(),
@@ -35,9 +58,10 @@ export const settingsSchema = z
     address: text,
     projectsDelivered: stat,
     happyCustomers: stat,
-    instagram: social,
-    linkedin: social,
-    facebook: social,
+    instagram: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).optional().default(""),
+    linkedin: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).optional().default(""),
+    facebook: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).optional().default(""),
+    brandSocialProfiles: z.string().max(10000).optional(),
     quoteValidityDays: z.string().regex(/^[1-9]\d{0,2}$/),
     advance: percent,
     development: percent,
@@ -67,14 +91,17 @@ export const settingGroups = [
     ],
   ],
   ["Public figures", ["projectsDelivered", "happyCustomers"]],
-  ["Social profiles", ["instagram", "linkedin", "facebook"]],
   [
     "Quotation defaults",
     ["quoteValidityDays", "advance", "development", "launch"],
   ],
 ] as const;
+
 export const settingLabels: Record<string, string> = {
-  siteName: "Company name",
+  siteName: "Official company name",
+  alternateName: "Alternative brand name",
+  brandDescription: "Company Entity Description",
+  brandLogoUrl: "Official Logo URL (Organization schema)",
   email: "Enquiry email",
   supportEmail: "Support email",
   techEmail: "Technical email",
@@ -90,6 +117,7 @@ export const settingLabels: Record<string, string> = {
   instagram: "Instagram URL",
   linkedin: "LinkedIn URL",
   facebook: "Facebook URL",
+  brandSocialProfiles: "Brand & Social Media Profiles",
   quoteValidityDays: "Validity in days",
   advance: "Advance (%)",
   development: "Development (%)",

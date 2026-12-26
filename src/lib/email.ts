@@ -77,7 +77,7 @@ function escapeHtml(text:string){
 return text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")
 }
 export function branded(title:string,text:string){
-return '<div style="background:#fff7e6;padding:24px;color:#111;font:16px/1.6 Arial"><div style="max-width:580px;margin:auto;border:2px solid #111;border-radius:16px;padding:24px;background:white"><strong style="font-size:22px">WebSpark<span style="color:#c94f32">360</span></strong><h2>'+escapeHtml(title)+'</h2>'+escapeHtml(text).replaceAll("\n","<br>")+'</div></div>'
+return '<div style="background:#f8fafc;padding:24px;color:#0b1220;font:16px/1.6 Arial,sans-serif"><div style="max-width:580px;margin:auto;border:1px solid #e2e8f0;border-radius:16px;padding:24px;background:white"><strong style="font-size:22px;color:#0b1220">WebSpark<span style="color:#0066ff">360</span></strong><h2 style="color:#0b1220">'+escapeHtml(title)+'</h2>'+escapeHtml(text).replaceAll("\n","<br>")+'</div></div>'
 }
 export const siteUrl=process.env.NEXT_PUBLIC_SITE_URL || origin
 export async function notify(to:string|null,title:string,body:string,path:string,key:string){
@@ -88,7 +88,7 @@ const url=new URL(path,siteUrl).href
 const text=body+"\n\n"+url
 const result=await new Resend(process.env.RESEND_API_KEY).emails.send({
 from:process.env.RESEND_FROM_EMAIL || "WebSpark360 <"+email+">",to:to||email,replyTo:email,
-subject:title+" | WebSpark360",text,html:branded(title,body).replace("</div></div>",'<p><a style="background:#ebbd6c;color:#111;padding:10px;display:inline-block" href="'+escapeHtml(url)+'">Open WebSpark360</a></p></div></div>')
+subject:title+" | WebSpark360",text,html:branded(title,body).replace("</div></div>",'<p><a style="background:#1b67b2;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block" href="'+escapeHtml(url)+'">Open WebSpark360</a></p></div></div>')
 },{idempotencyKey:key})
 if(result.data)return true
 }catch{}

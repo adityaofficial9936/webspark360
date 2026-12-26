@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { active, copy, websitePlans } from "@/lib/catalog";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon";
 import { meta } from "@/components/sections/Public";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -225,6 +226,31 @@ export default async function ContactPage({
             <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>{data.address}</span>
           </p>
+          {data.brand.verifiedCompanyProfiles.length > 0 && (
+            <div className="w-full pt-3">
+              <p className="mb-2 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
+                Official Company Profiles
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {data.brand.verifiedCompanyProfiles.map((prof) => (
+                  <TrackedLink
+                    key={prof.id}
+                    event="social_click"
+                    platform={prof.id}
+                    location="contact_page"
+                    href={prof.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WebSpark360 on ${prof.shortLabel}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-btn border border-white/15 bg-white/5 px-2.5 py-1.5 font-sans text-xs font-medium text-white/85 hover:border-primary hover:bg-white/10 hover:text-white"
+                  >
+                    <SocialPlatformIcon platform={prof.id} className="h-3.5 w-3.5" />
+                    <span>{prof.shortLabel}</span>
+                  </TrackedLink>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
       <ContactForm

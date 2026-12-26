@@ -3,15 +3,7 @@ export const ORG_ID = `${SEO_CANONICAL_ORIGIN}/#business`;
 export const FOUNDER_ID = `${SEO_CANONICAL_ORIGIN}/#founder`;
 export const WEBSITE_ID = `${SEO_CANONICAL_ORIGIN}/#website`;
 export const LOGO_ID = `${SEO_CANONICAL_ORIGIN}/#logo`;
-
-export const OFFICIAL_SOCIAL_PROFILES = [
-  "https://www.instagram.com/webspark.360",
-  "https://www.linkedin.com/in/webspark-tech-a13086456/",
-  "https://x.com/webspark3600",
-  "https://www.facebook.com/profile.php?id=61598089490283",
-  "https://www.reddit.com/user/webspakr360/",
-  "https://www.youtube.com/@adityayadav-d6m4z",
-] as const;
+export const DEFAULT_BRAND_LOGO_PATH = "/logo/webspark360-brand-mark.png";
 
 export interface BreadcrumbEntry {
   label: string;
@@ -28,6 +20,24 @@ export function absoluteSeoUrl(path = "/"): string {
 
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
+
+function filterHttpsUrls(urls?: string[]): string[] {
+  if (!Array.isArray(urls) || urls.length === 0) return [];
+  const seen = new Set<string>();
+  for (const raw of urls) {
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "https:") {
+        seen.add(parsed.href);
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return Array.from(seen);
 }
 
 function parseIndianPostalAddress(addressText?: string) {
@@ -57,20 +67,28 @@ export function formatE164Telephone(
 
 export function buildOrganizationSchema(params: {
   name?: string;
+  alternateName?: string;
   description?: string;
+  logoUrl?: string;
   email?: string;
   supportEmail?: string;
   telephone?: string;
   address?: string;
+  sameAs?: string[];
 }) {
   const email = params.email?.trim() || "hello@webspark360.com";
   const supportEmail = params.supportEmail?.trim() || "support@webspark360.com";
   const telephone = formatE164Telephone(params.telephone, "+919654820152");
+  const logoHref = params.logoUrl?.trim()?.startsWith("https://")
+    ? params.logoUrl.trim()
+    : absoluteSeoUrl(params.logoUrl || DEFAULT_BRAND_LOGO_PATH);
+  const verifiedSameAs = filterHttpsUrls(params.sameAs);
 
   return {
     "@type": "Organization",
     "@id": ORG_ID,
     name: params.name?.trim() || "WebSpark360",
+    alternateName: params.alternateName?.trim() || "WebSpark 360",
     url: SEO_CANONICAL_ORIGIN,
     description:
       params.description?.trim() ||
@@ -78,8 +96,10 @@ export function buildOrganizationSchema(params: {
     logo: {
       "@type": "ImageObject",
       "@id": LOGO_ID,
-      url: absoluteSeoUrl("/icon.svg"),
-      contentUrl: absoluteSeoUrl("/icon.svg"),
+      url: logoHref,
+      contentUrl: logoHref,
+      width: 512,
+      height: 512,
       caption: "WebSpark360 Logo",
     },
     image: absoluteSeoUrl("/opengraph-image"),
@@ -109,16 +129,20 @@ export function buildOrganizationSchema(params: {
         availableLanguage: ["English", "Hindi"],
       },
     ],
-    sameAs: [...OFFICIAL_SOCIAL_PROFILES],
+    ...(verifiedSameAs.length > 0 ? { sameAs: verifiedSameAs } : {}),
   };
 }
 
-export function buildWebSiteSchema() {
+export function buildWebSiteSchema(params?: {
+  name?: string;
+  alternateName?: string;
+}) {
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: SEO_CANONICAL_ORIGIN,
-    name: "WebSpark360",
+    name: params?.name?.trim() || "WebSpark360",
+    alternateName: params?.alternateName?.trim() || "WebSpark 360",
     inLanguage: "en-IN",
     publisher: { "@id": ORG_ID },
   };
@@ -133,6 +157,7 @@ export function buildFounderPersonSchema(
         address?: string;
         telephone?: string | null;
         email?: string;
+        sameAs?: string[];
       },
 ) {
   const opts =
@@ -143,6 +168,7 @@ export function buildFounderPersonSchema(
     opts.telephone === undefined
       ? "+919936706276"
       : formatE164Telephone(opts.telephone, "");
+  const founderSameAs = filterHttpsUrls(opts.sameAs);
 
   return {
     "@type": "Person",
@@ -153,6 +179,7 @@ export function buildFounderPersonSchema(
     url: absoluteSeoUrl("/about"),
     ...(telephone ? { telephone } : {}),
     ...(opts.email?.trim() ? { email: opts.email.trim() } : {}),
+    ...(founderSameAs.length > 0 ? { sameAs: founderSameAs } : {}),
     address: parseIndianPostalAddress(opts.address),
   };
 }

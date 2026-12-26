@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { ArrowRight, Code2, ShieldCheck, FileCheck2, Building2, Phone, MessageCircle } from "lucide-react";
+import { z } from "zod";
 import { copy } from "@/lib/catalog";
+import { prisma } from "@/lib/prisma";
 import { Process, meta } from "@/components/sections/Public";
 import { AboutScrollHero } from "@/components/sections/AboutScrollHero";
 import { CTA } from "@/components/sections/CTA";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import {
+  FOUNDER_ID,
   ORG_ID,
   buildBreadcrumbSchema,
   buildFounderPersonSchema,
@@ -27,7 +30,52 @@ export function generateMetadata() {
 }
 
 export default async function About() {
-  const data = await copy();
+  const [data, founderAuthor] = await Promise.all([
+    copy(),
+    prisma.blogAuthor
+      .findFirst({
+        where: {
+          isActive: true,
+          OR: [{ schemaPersonId: FOUNDER_ID }, { slug: "aditya-yadav" }],
+        },
+        select: { socialLinks: true, bio: true },
+      })
+      .catch(() => null),
+  ]);
+
+  const founderSocials = z
+    .object({
+      linkedin: z.string().optional(),
+      youtube: z.string().optional(),
+      x: z.string().optional(),
+      instagram: z.string().optional(),
+    })
+    .catch({})
+    .parse(founderAuthor?.socialLinks);
+  const founderSameAs = [
+    founderSocials.linkedin,
+    founderSocials.youtube,
+    founderSocials.x,
+    founderSocials.instagram,
+  ].filter((u): u is string => Boolean(u && u.startsWith("https://")));
+
+  const founderProfileLinks = (
+    [
+      founderSocials.linkedin
+        ? { platform: "linkedin", label: "LinkedIn", url: founderSocials.linkedin }
+        : null,
+      founderSocials.youtube
+        ? { platform: "youtube", label: "YouTube", url: founderSocials.youtube }
+        : null,
+      founderSocials.x
+        ? { platform: "x", label: "X", url: founderSocials.x }
+        : null,
+      founderSocials.instagram
+        ? { platform: "instagram", label: "Instagram", url: founderSocials.instagram }
+        : null,
+    ] as const
+  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -45,6 +93,7 @@ export default async function About() {
         address: data.address,
         telephone: data.contacts.founderPhoneE164,
         email: data.email,
+        sameAs: founderSameAs,
       }),
       buildBreadcrumbSchema(BREADCRUMBS, "/about"),
     ],
@@ -88,6 +137,27 @@ export default async function About() {
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
                 Leading WebSpark360 from Noida, Uttar Pradesh, India—helping startups and growing businesses transition from manual workflows to reliable websites, custom software, and automation systems. Direct contact open for business partnerships and founder discussions.
               </p>
+              {founderProfileLinks.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Founder Profiles:
+                  </span>
+                  {founderProfileLinks.map((prof) => (
+                    <TrackedLink
+                      key={prof.platform}
+                      event="social_click"
+                      platform={prof.platform}
+                      location="about_founder"
+                      href={prof.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-8 items-center rounded-btn border border-border bg-white px-2.5 py-1 font-semibold text-text hover:border-accent hover:text-accent"
+                    >
+                      {prof.label}
+                    </TrackedLink>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="space-y-2 text-xs text-muted sm:text-right">
               <p className="font-semibold text-text">{data.address}</p>

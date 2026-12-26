@@ -223,8 +223,27 @@ export function Navbar({
             const isOpen = openMenu === key;
             const panelId = `${key.toLowerCase()}-mega-menu`;
 
-            if (key === "Services" || key === "Plans") {
-              const href = key === "Services" ? "/services" : "/pricing";
+            const primaryHref =
+              key === "Company"
+                ? "/about"
+                : key === "Services"
+                  ? "/services"
+                  : key === "Plans"
+                    ? "/pricing"
+                    : key === "Resources"
+                      ? "/blog"
+                      : null;
+
+            const navLabel =
+              key === "Company"
+                ? "About Us"
+                : key === "Plans"
+                  ? "Pricing"
+                  : key === "Resources"
+                    ? "Blog"
+                    : key;
+
+            if (primaryHref) {
               return (
                 <div
                   key={key}
@@ -233,17 +252,17 @@ export function Navbar({
                   onMouseLeave={handleLeave}
                 >
                   <Link
-                    href={href}
+                    href={primaryHref}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     aria-haspopup="true"
                     onFocus={() => openImmediately(key)}
                     onClick={() => setOpenMenu(null)}
-                    className={`flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium ${
+                    className={`flex min-h-11 items-center gap-1 whitespace-nowrap rounded-btn px-2.5 text-sm font-medium ${
                       scrolled ? "text-text hover:text-accent" : "text-white/90 hover:text-white"
                     }`}
                   >
-                    {key}
+                    {navLabel}
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-150 ${
                         isOpen ? (scrolled ? "rotate-180 text-accent" : "rotate-180 text-white") : ""
@@ -268,11 +287,11 @@ export function Navbar({
                   aria-haspopup="true"
                   onClick={() => setOpenMenu(isOpen ? null : key)}
                   onFocus={() => openImmediately(key)}
-                  className={`flex min-h-11 items-center gap-1 rounded-btn px-3 text-sm font-medium ${
+                  className={`flex min-h-11 items-center gap-1 whitespace-nowrap rounded-btn px-2.5 text-sm font-medium ${
                     scrolled ? "text-text hover:text-accent" : "text-white/90 hover:text-white"
                   }`}
                 >
-                  {key}
+                  {navLabel}
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-150 ${
                       isOpen ? (scrolled ? "rotate-180 text-accent" : "rotate-180 text-white") : ""
@@ -284,7 +303,8 @@ export function Navbar({
           })}
           <Link
             href="/work"
-            className={`flex min-h-11 items-center rounded-btn px-3 text-sm font-medium transition-colors ${
+            onClick={() => setOpenMenu(null)}
+            className={`flex min-h-11 items-center whitespace-nowrap rounded-btn px-2.5 text-sm font-medium transition-colors ${
               scrolled
                 ? pathname === "/work"
                   ? "text-accent font-semibold"
@@ -294,7 +314,7 @@ export function Navbar({
                   : "text-white/90 hover:text-white"
             }`}
           >
-            Work
+            Our Work
           </Link>
         </nav>
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-coolgray px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm text-center">
-        <Link href="/" className="text-2xl font-bold text-navy">
-          WebSpark<span className="text-orange">360</span>
+        <Link href="/" className="inline-flex items-center justify-center">
+          <BrandLogo tone="dark" />
         </Link>
         <h1 className="mt-4 text-xl font-semibold text-navy">Reset your password</h1>
         <p className="mt-2 text-sm text-slate-600">

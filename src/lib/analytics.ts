@@ -377,6 +377,16 @@ export function trackCaseStudyLiveSiteClick(params: {
   });
 }
 
+export function trackSocialProfileClick(params: {
+  platform: string;
+  placement: string;
+}) {
+  sendEvent("social_profile_click", {
+    social_platform: sanitizeSlugOrToken(params.platform, "social"),
+    placement: sanitizeSlugOrToken(params.placement, "footer"),
+  });
+}
+
 export function trackPurchase(params: {
   transactionId: string;
   value: number;

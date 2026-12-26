@@ -2,6 +2,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { prisma } from "./prisma";
 import { resolveContactConfig } from "@/config/contacts";
+import { resolveBrandConfig } from "@/config/brand";
 
 export const active = {
   where: { isActive: true },
@@ -13,6 +14,17 @@ export const copy = cache(async () => {
       key: {
         in: [
           "siteName",
+          "alternateName",
+          "brandDescription",
+          "brandLogoUrl",
+          "brandSocialProfiles",
+          "instagram",
+          "linkedin",
+          "facebook",
+          "youtube",
+          "x",
+          "reddit",
+          "github",
           "tagline",
           "heroSubtitle",
           "ctaTitle",
@@ -47,8 +59,10 @@ export const copy = cache(async () => {
     rows.map(({ key, value }) => [key, value]),
   );
   const contacts = resolveContactConfig(values);
+  const brand = resolveBrandConfig(values);
   return {
     siteName: contacts.siteName,
+    brand,
     tagline: values.tagline,
     heroSubtitle: values.heroSubtitle,
     ctaTitle: values.ctaTitle,

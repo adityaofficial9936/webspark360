@@ -7,6 +7,7 @@ import { getSession, signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/button";
 
 const loginSchema = z.object({
@@ -57,8 +58,8 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-coolgray px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="text-center">
-          <Link href="/" className="text-2xl font-bold text-navy">
-            WebSpark<span className="text-orange">360</span>
+          <Link href="/" className="inline-flex items-center justify-center">
+            <BrandLogo tone="dark" />
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-navy">Sign in to your account</h1>
           <p className="mt-1 text-sm text-slate-600">Access your client portal, sales dashboard, or admin panel</p>

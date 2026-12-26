@@ -79,9 +79,10 @@ describe("Phase 8.2 Structured Data (Schema.org) integrity", () => {
     });
     assert.equal(org["@type"], "Organization");
     assert.equal(org["@id"], ORG_ID);
+    assert.equal(org.alternateName, "WebSpark 360");
     assert.equal(org.telephone, "+919654820152");
     assert.deepEqual(org.founder, { "@id": FOUNDER_ID });
-    assert.equal(org.sameAs.length, 6);
+    assert.equal("sameAs" in org, false);
     assert.equal("streetAddress" in org.address, false);
     assert.equal("aggregateRating" in org, false);
 

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { settingsSchema, settingLabels } from "@/lib/admin-settings";
+import { parseAndValidateBrandSocialProfiles } from "@/config/brand";
 import { notifyIndexNowPaths } from "@/lib/indexnow";
 
 export async function updateSettings(form: FormData) {
@@ -14,14 +15,41 @@ export async function updateSettings(form: FormData) {
   if (!result.success) {
     const issue = result.error.issues[0];
     return {
-      error: settingLabels[String(issue.path[0])] + " — " + issue.message,
+      error:
+        (settingLabels[String(issue.path[0])] || String(issue.path[0])) +
+        " — " +
+        issue.message,
     };
   }
-  const { advance, development, launch, ...values } = result.data;
+  const {
+    advance,
+    development,
+    launch,
+    brandSocialProfiles,
+    ...values
+  } = result.data;
+
   const entries: Record<string, string> = {
     ...values,
     paymentSplit: JSON.stringify([advance, development, launch]),
   };
+
+  if (brandSocialProfiles !== undefined) {
+    const validatedSocials = parseAndValidateBrandSocialProfiles(brandSocialProfiles);
+    if (!validatedSocials.ok) {
+      return { error: validatedSocials.error };
+    }
+    const rec = validatedSocials.record;
+    entries.brandSocialProfiles = JSON.stringify(rec);
+    // Keep individual social keys in sync for backward compatibility
+    entries.instagram = rec.instagram.url;
+    entries.linkedin = rec.linkedin.url;
+    entries.facebook = rec.facebook.url;
+    entries.youtube = rec.youtube.url;
+    entries.x = rec.x.url;
+    entries.reddit = rec.reddit.url;
+    entries.github = rec.github.url;
+  }
 
   const keys = Object.keys(entries);
   const existingRows = await prisma.setting.findMany({
@@ -46,6 +74,10 @@ export async function updateSettings(form: FormData) {
     const notifyPaths = new Set<string>();
     const homeKeys = new Set([
       "siteName",
+      "alternateName",
+      "brandDescription",
+      "brandLogoUrl",
+      "brandSocialProfiles",
       "email",
       "supportEmail",
       "techEmail",

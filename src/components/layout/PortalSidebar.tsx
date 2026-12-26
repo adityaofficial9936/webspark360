@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { LayoutDashboard, FolderKanban, Receipt, LifeBuoy, FileText } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const links = [
   ["Dashboard", "", LayoutDashboard],
@@ -17,8 +18,8 @@ export function PortalSidebar() {
   return (
     <aside className="md:w-60 shrink-0 bg-ink-950 text-white border-border-dark max-md:border-b md:border-r p-3">
       <div className="flex justify-between items-center md:block">
-        <Link href="/" className="p-2 text-xl font-heading font-bold text-cream">
-          WebSpark360
+        <Link href="/" className="inline-flex items-center p-2">
+          <BrandLogo tone="light" />
         </Link>
         <button
           className="underline min-h-11 px-2 text-xs text-cream/80 hover:text-sun"

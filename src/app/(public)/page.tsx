@@ -220,14 +220,20 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganizationSchema({
-        name: data.siteName,
-        description: HOME_DESCRIPTION,
+        name: data.brand.siteName,
+        alternateName: data.brand.alternateName,
+        description: data.brand.brandDescription || HOME_DESCRIPTION,
+        logoUrl: data.brand.brandLogoUrl,
         email: data.email,
         supportEmail: data.supportEmail,
         telephone: data.contacts.businessPhoneE164,
         address: data.address,
+        sameAs: data.brand.sameAsUrls,
       }),
-      buildWebSiteSchema(),
+      buildWebSiteSchema({
+        name: data.brand.siteName,
+        alternateName: data.brand.alternateName,
+      }),
       buildWebPageSchema({
         path: "/",
         name: HOME_TITLE,

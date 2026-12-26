@@ -4,16 +4,18 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 import {
   trackEmailClick,
   trackPhoneClick,
+  trackSocialProfileClick,
   trackWhatsappClick,
   type ContactType,
 } from "@/lib/analytics";
 
-type TrackKind = "whatsapp_click" | "phone_click" | "email_click";
+type TrackKind = "whatsapp_click" | "phone_click" | "email_click" | "social_click";
 
 export function TrackedLink({
   event,
   location,
   contactType = "business",
+  platform,
   children,
   onClick,
   ...props
@@ -21,6 +23,7 @@ export function TrackedLink({
   event: TrackKind;
   location: string;
   contactType?: ContactType;
+  platform?: string;
   children: ReactNode;
 }) {
   return (
@@ -40,6 +43,11 @@ export function TrackedLink({
           e.stopPropagation();
           e.nativeEvent.stopImmediatePropagation();
           trackEmailClick(location);
+        } else if (event === "social_click") {
+          trackSocialProfileClick({
+            platform: platform || "social",
+            placement: location,
+          });
         }
         onClick?.(e);
       }}
