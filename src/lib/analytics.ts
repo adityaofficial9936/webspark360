@@ -339,6 +339,44 @@ export function trackBlogShareClick(params: {
   });
 }
 
+export function trackCaseStudyView(params: {
+  slug: string;
+  industry?: string;
+  service?: string;
+}) {
+  sendEvent("view_case_study", {
+    project_slug: sanitizeSlugOrToken(params.slug, "case_study"),
+    project_industry: sanitizeSlugOrToken(params.industry, "general"),
+    project_service: sanitizeSlugOrToken(params.service, "general"),
+  });
+}
+
+export function trackCaseStudyCtaClick(params: {
+  slug: string;
+  industry?: string;
+  service?: string;
+  destination?: string;
+}) {
+  sendEvent("case_study_cta_click", {
+    project_slug: sanitizeSlugOrToken(params.slug, "case_study"),
+    project_industry: sanitizeSlugOrToken(params.industry, "general"),
+    project_service: sanitizeSlugOrToken(params.service, "general"),
+    cta_destination: sanitizeSlugOrToken(params.destination, "contact"),
+  });
+}
+
+export function trackCaseStudyLiveSiteClick(params: {
+  slug: string;
+  industry?: string;
+  service?: string;
+}) {
+  sendEvent("case_study_live_site_click", {
+    project_slug: sanitizeSlugOrToken(params.slug, "case_study"),
+    project_industry: sanitizeSlugOrToken(params.industry, "general"),
+    project_service: sanitizeSlugOrToken(params.service, "general"),
+  });
+}
+
 export function trackPurchase(params: {
   transactionId: string;
   value: number;

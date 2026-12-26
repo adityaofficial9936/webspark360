@@ -358,36 +358,86 @@ model PostRevision {
   @@index([postId, createdAt])
 }
 
+enum CaseStudyStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CaseStudyProvenance {
+  CLIENT_PROJECT
+  INTERNAL_PLATFORM
+  UI_SHOWCASE
+  EXPERIMENTAL
+}
+
 model PortfolioItem {
-  sortOrder  Int      @default(0)
-  isActive   Boolean  @default(true)
-  id         String   @id @default(cuid())
-  title      String
-  slug       String   @unique
-  client     String
-  summary    String   @db.Text
-  results    String?  @db.Text
-  images     String[]
-  serviceId  String?
-  service    Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  isFeatured Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                       String              @id @default(cuid())
+  sortOrder                Int                 @default(0)
+  status                   CaseStudyStatus     @default(DRAFT)
+  isActive                 Boolean             @default(true)
+  provenance               CaseStudyProvenance @default(CLIENT_PROJECT)
+  title                    String
+  slug                     String              @unique
+  client                   String
+  clientWebsite            String?
+  industry                 String?
+  projectType              String?
+  summary                  String              @db.Text
+  requirements             String?             @db.Text
+  challenges               String?             @db.Text
+  solution                 String?             @db.Text
+  approach                 String?             @db.Text
+  implementedFeatures      String[]            @default([])
+  techStack                String[]            @default([])
+  projectDuration          String?
+  completedAt              DateTime?
+  featuredImage            String?
+  featuredImageAlt         String?
+  featuredImageCaption     String?
+  screenshots              Json                @default("[]")
+  beforeAfter              Json                @default("[]")
+  results                  String?             @db.Text
+  verifiedOutcomes         String[]            @default([])
+  images                   String[]            @default([])
+  serviceId                String?
+  service                  Service?            @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  testimonialId            String?
+  testimonial              Testimonial?        @relation(fields: [testimonialId], references: [id], onDelete: SetNull)
+  relatedServices          String[]            @default([])
+  relatedPostIds           String[]            @default([])
+  seoTitle                 String?
+  seoDescription           String?             @db.Text
+  ogImage                  String?
+  noindex                  Boolean             @default(false)
+  clientPermissionApproved Boolean             @default(false)
+  disclosureNote           String?
+  publishedAt              DateTime?
+  archivedAt               DateTime?
+  viewCount                Int                 @default(0)
+  ctaClickCount            Int                 @default(0)
+  liveSiteClickCount       Int                 @default(0)
+  isFeatured               Boolean             @default(false)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
 
   @@index([isFeatured])
+  @@index([status, publishedAt])
+  @@index([provenance, status])
 }
 
 model Testimonial {
-  sortOrder Int      @default(0)
-  id        String   @id @default(cuid())
-  name      String
-  role      String
-  company   String
-  text      String   @db.Text
-  rating    Int      @default(5)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sortOrder   Int             @default(0)
+  id          String          @id @default(cuid())
+  name        String
+  role        String
+  company     String
+  text        String          @db.Text
+  rating      Int             @default(5)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  caseStudies PortfolioItem[]
 
   @@index([isActive])
 }

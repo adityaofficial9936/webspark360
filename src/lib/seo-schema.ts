@@ -509,3 +509,50 @@ export function buildBlogCollectionItemListSchema(
     })),
   };
 }
+
+export function buildCaseStudySchema(params: {
+  slug: string;
+  name: string;
+  description: string;
+  imagePath?: string | null;
+  industry?: string | null;
+  keywords?: string[];
+  datePublished?: string | Date | null;
+  dateModified?: string | Date | null;
+  clientWebsite?: string | null;
+}) {
+  const url = absoluteSeoUrl(`/portfolio/${encodeURIComponent(params.slug)}`);
+  const isoPublished =
+    params.datePublished instanceof Date
+      ? params.datePublished.toISOString()
+      : params.datePublished || undefined;
+  const isoModified =
+    params.dateModified instanceof Date
+      ? params.dateModified.toISOString()
+      : params.dateModified || isoPublished;
+
+  return {
+    "@type": "CreativeWork",
+    "@id": `${url}#case-study`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+    },
+    url,
+    name: params.name,
+    headline: params.name,
+    description: params.description,
+    image: absoluteSeoUrl(params.imagePath || "/opengraph-image"),
+    inLanguage: "en-IN",
+    ...(params.industry?.trim() ? { genre: params.industry.trim() } : {}),
+    ...(params.keywords && params.keywords.length > 0
+      ? { keywords: params.keywords.join(", ") }
+      : {}),
+    ...(isoPublished ? { datePublished: isoPublished } : {}),
+    ...(isoModified ? { dateModified: isoModified } : {}),
+    ...(params.clientWebsite?.trim() ? { sameAs: params.clientWebsite.trim() } : {}),
+    author: { "@id": ORG_ID },
+    creator: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+  };
+}

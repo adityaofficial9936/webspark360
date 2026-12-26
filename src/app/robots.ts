@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         "/forgot-password",
         "/pricing/download",
         "/blog/preview",
+        "/portfolio/preview",
       ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,

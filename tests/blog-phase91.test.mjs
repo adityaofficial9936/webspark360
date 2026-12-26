@@ -332,7 +332,7 @@ describe("Phase 9.1 Structured Data, Phase 13 Contracts, Security & Route Archit
       path.join(root, "src/lib/admin-catalog.ts"),
       "utf8",
     );
-    assert.equal(/\["post",\s*"termsSection",\s*"infrastructureTerm"\]\.includes\(kind\)\)\s*return\s*\["ADMIN"\]/.test(adminCatalogSrc), true);
+    assert.equal(/\["post",\s*"portfolioItem",\s*"termsSection",\s*"infrastructureTerm"\]\.includes\(kind\)\)\s*return\s*\["ADMIN"\]/.test(adminCatalogSrc), true);
 
     const sidebarSrc = fs.readFileSync(
       path.join(root, "src/components/layout/AdminSidebar.tsx"),

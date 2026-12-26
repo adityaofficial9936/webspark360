@@ -10,10 +10,30 @@ import {
   type WorkIndustry,
   type WorkProject,
 } from "@/config/work";
+import { SERVICES } from "@/config/services";
+import {
+  PROVENANCE_LABELS,
+  type CaseStudyProvenanceValue,
+} from "@/lib/case-study-workflow";
 import { Button } from "@/components/ui/button";
 import { EarthGlobe3D } from "@/components/sections/EarthGlobe3D";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import type { BreadcrumbEntry } from "@/lib/seo-schema";
+
+export interface PublishedWorkCaseStudyCard {
+  id: string;
+  slug: string;
+  title: string;
+  client: string;
+  industry: string;
+  provenance: CaseStudyProvenanceValue;
+  summary: string;
+  image: string;
+  imageAlt: string;
+  clientWebsite: string | null;
+  techStack: string[];
+  relatedServices: string[];
+}
 
 function ProjectImageSlider({
   project,
@@ -99,15 +119,59 @@ function ProjectImageSlider({
 
 export function WorkShowcase({
   breadcrumbs,
+  caseStudies = [],
 }: {
   breadcrumbs?: BreadcrumbEntry[];
+  caseStudies?: PublishedWorkCaseStudyCard[];
 }) {
   const [selectedIndustry, setSelectedIndustry] = useState<WorkIndustry>("All");
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState<string>("all");
+  const [selectedProvenance, setSelectedProvenance] = useState<string>("all");
 
   const filteredProjects = useMemo(() => {
-    if (selectedIndustry === "All") return WORK_PROJECTS;
-    return WORK_PROJECTS.filter((p) => p.industry === selectedIndustry);
-  }, [selectedIndustry]);
+    return WORK_PROJECTS.filter((p) => {
+      if (selectedIndustry !== "All" && p.industry !== selectedIndustry) {
+        return false;
+      }
+      if (
+        selectedServiceSlug !== "all" &&
+        !p.services.some((s) => s.slug === selectedServiceSlug)
+      ) {
+        return false;
+      }
+      if (selectedProvenance !== "all") {
+        const matchesClient =
+          selectedProvenance === "CLIENT_PROJECT" &&
+          p.engagementType === "Live Client Website";
+        const matchesShowcase =
+          selectedProvenance === "UI_SHOWCASE" &&
+          p.engagementType === "UI & Architecture Showcase";
+        if (!matchesClient && !matchesShowcase) return false;
+      }
+      return true;
+    });
+  }, [selectedIndustry, selectedServiceSlug, selectedProvenance]);
+
+  const filteredCaseStudies = useMemo(() => {
+    return caseStudies.filter((cs) => {
+      if (selectedIndustry !== "All" && cs.industry !== selectedIndustry) {
+        return false;
+      }
+      if (
+        selectedServiceSlug !== "all" &&
+        !cs.relatedServices.includes(selectedServiceSlug)
+      ) {
+        return false;
+      }
+      if (
+        selectedProvenance !== "all" &&
+        cs.provenance !== selectedProvenance
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [caseStudies, selectedIndustry, selectedServiceSlug, selectedProvenance]);
 
   return (
     <div className="bg-bg">
@@ -169,38 +233,73 @@ export function WorkShowcase({
         </div>
       </section>
 
-      {/* 2. Industry Navigation Bar under the Hero */}
+      {/* 2. Industry, Service & Provenance Navigation Bar under the Hero */}
       <div className="sticky top-[72px] z-30 border-b border-border bg-bg/95 backdrop-blur-md">
-        <div className="wrap flex items-center gap-2 overflow-x-auto py-3.5 no-scrollbar">
-          {WORK_INDUSTRIES.map((industry) => {
-            const isActive = selectedIndustry === industry;
-            const count =
-              industry === "All"
-                ? WORK_PROJECTS.length
-                : WORK_PROJECTS.filter((p) => p.industry === industry).length;
+        <div className="wrap flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {WORK_INDUSTRIES.map((industry) => {
+              const isActive = selectedIndustry === industry;
+              const count =
+                industry === "All"
+                  ? WORK_PROJECTS.length
+                  : WORK_PROJECTS.filter((p) => p.industry === industry).length;
 
-            return (
-              <button
-                key={industry}
-                type="button"
-                onClick={() => setSelectedIndustry(industry)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
-                  isActive
-                    ? "border-accent bg-accent text-white shadow-[0_6px_18px_-6px_rgba(27,103,178,0.55)]"
-                    : "border-border bg-bg-soft text-text/80 hover:border-accent/40 hover:bg-bg hover:text-accent"
-                }`}
-              >
-                <span>{industry}</span>
-                <span
-                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] ${
-                    isActive ? "bg-white/20 text-white" : "bg-border/70 text-muted"
+              return (
+                <button
+                  key={industry}
+                  type="button"
+                  onClick={() => setSelectedIndustry(industry)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                    isActive
+                      ? "border-accent bg-accent text-white shadow-[0_6px_18px_-6px_rgba(27,103,178,0.55)]"
+                      : "border-border bg-bg-soft text-text/80 hover:border-accent/40 hover:bg-bg hover:text-accent"
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{industry}</span>
+                  <span
+                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] ${
+                      isActive ? "bg-white/20 text-white" : "bg-border/70 text-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <label htmlFor="work-service-filter" className="sr-only">
+              Filter by service
+            </label>
+            <select
+              id="work-service-filter"
+              value={selectedServiceSlug}
+              onChange={(e) => setSelectedServiceSlug(e.target.value)}
+              className="h-9 rounded-btn border border-border bg-bg-soft px-2.5 text-xs font-medium text-text focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <option value="all">All Services</option>
+              {SERVICES.map((svc) => (
+                <option key={svc.slug} value={svc.slug}>
+                  {svc.title}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="work-provenance-filter" className="sr-only">
+              Filter by project type
+            </label>
+            <select
+              id="work-provenance-filter"
+              value={selectedProvenance}
+              onChange={(e) => setSelectedProvenance(e.target.value)}
+              className="h-9 rounded-btn border border-border bg-bg-soft px-2.5 text-xs font-medium text-text focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <option value="all">All Project Types</option>
+              <option value="CLIENT_PROJECT">Genuine Client Projects</option>
+              <option value="UI_SHOWCASE">UI &amp; Architecture Showcases</option>
+              <option value="INTERNAL_PLATFORM">Internal Platforms</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -213,19 +312,98 @@ export function WorkShowcase({
           </p>
         </div>
 
-        {filteredProjects.length === 0 ? (
+        {/* Verified Client Case Studies (Rendered in SSR HTML when published in CMS) */}
+        {filteredCaseStudies.length > 0 && (
+          <div className="mb-14 space-y-6">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                DETAILED CASE STUDIES
+              </p>
+              <h2 className="mt-1 font-heading text-2xl font-bold text-text sm:text-3xl">
+                In-Depth Client Project Breakdowns
+              </h2>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredCaseStudies.map((cs) => (
+                <article
+                  key={cs.id}
+                  className="flex flex-col justify-between overflow-hidden rounded-card border border-border bg-bg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] w-full border-b border-border bg-bg-soft">
+                      <Image
+                        src={cs.image}
+                        alt={cs.imageAlt}
+                        fill
+                        unoptimized={cs.image.startsWith("https:")}
+                        sizes="(max-width: 768px) 100vw, 380px"
+                        loading="lazy"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                    <div className="space-y-3 p-5">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                            cs.provenance === "CLIENT_PROJECT"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                              : "border-border bg-bg-soft text-ink"
+                          }`}
+                        >
+                          {PROVENANCE_LABELS[cs.provenance]}
+                        </span>
+                        <span className="font-medium text-accent">{cs.industry}</span>
+                      </div>
+                      <h3 className="font-heading text-xl font-bold text-text">
+                        {cs.title}
+                      </h3>
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted">
+                        {cs.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border px-5 py-3.5 text-xs">
+                    <Link
+                      href={`/portfolio/${encodeURIComponent(cs.slug)}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+                    >
+                      View Case Study
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                    {cs.clientWebsite && (
+                      <a
+                        href={cs.clientWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-muted hover:text-text"
+                      >
+                        Live Site ↗
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {filteredProjects.length === 0 && filteredCaseStudies.length === 0 ? (
           <div className="rounded-card border border-border bg-bg-soft p-12 text-center">
             <p className="font-heading text-xl font-bold text-text">
-              More {selectedIndustry} projects coming soon
+              No matching projects found
             </p>
             <p className="mt-2 text-sm text-muted">
-              We&apos;re adding live previews and screenshots one by one. Switch to &ldquo;All&rdquo; to view our featured live project, or ask us for a private walkthrough.
+              We&apos;re adding live previews and detailed case studies progressively. Reset filters to view all projects and case studies.
             </p>
             <Button
               type="button"
               variant="outline"
               className="mt-6"
-              onClick={() => setSelectedIndustry("All")}
+              onClick={() => {
+                setSelectedIndustry("All");
+                setSelectedServiceSlug("all");
+                setSelectedProvenance("all");
+              }}
             >
               View All Projects
             </Button>

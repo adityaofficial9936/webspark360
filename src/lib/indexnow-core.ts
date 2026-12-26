@@ -16,6 +16,7 @@ const EXCLUDED_PATH_PREFIXES = [
   "/design-system",
   "/pricing/download",
   "/blog/preview",
+  "/portfolio/preview",
   "/opengraph-image",
   "/robots.txt",
   "/sitemap.xml",

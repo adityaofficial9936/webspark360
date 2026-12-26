@@ -154,9 +154,9 @@ export const labels: Record<Kind, string> = {
   testimonial: "Testimonials",
 };
 export function editors(kind: Kind): Role[] {
-  if (["post", "termsSection", "infrastructureTerm"].includes(kind))
+  if (["post", "portfolioItem", "termsSection", "infrastructureTerm"].includes(kind))
     return ["ADMIN"];
-  if (["service", "portfolioItem"].includes(kind))
+  if (["service"].includes(kind))
     return ["ADMIN", "SALES", "DEVELOPER"];
   return ["ADMIN", "SALES"];
 }

@@ -1,4 +1,4 @@
-import { PostStatus } from "@prisma/client";
+import { CaseStudyStatus, PostStatus } from "@prisma/client";
 import type { MetadataRoute } from "next";
 import { MIN_INDEXABLE_CATEGORY_POSTS } from "@/config/blog";
 import { LEGACY_SERVICE_SLUGS, SERVICES } from "@/config/services";
@@ -76,6 +76,36 @@ async function loadIndexableBlogEntries(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+async function loadIndexableCaseStudyEntries(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const items = await prisma.portfolioItem.findMany({
+      where: {
+        status: CaseStudyStatus.PUBLISHED,
+        isActive: true,
+        noindex: false,
+      },
+      select: { slug: true, updatedAt: true },
+    });
+    return items.map((item) => ({
+      url: `${baseUrl}/portfolio/${encodeURIComponent(item.slug)}`,
+      lastModified: item.updatedAt,
+    }));
+  } catch {
+    try {
+      const legacy = await prisma.portfolioItem.findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+      });
+      return legacy.map((item) => ({
+        url: `${baseUrl}/portfolio/${encodeURIComponent(item.slug)}`,
+        lastModified: item.updatedAt,
+      }));
+    } catch {
+      return [];
+    }
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
@@ -92,16 +122,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [services, blogEntries, portfolio] = await Promise.all([
+    const [services, blogEntries, caseStudyEntries] = await Promise.all([
       prisma.service.findMany({
         where: { isActive: true },
         select: { slug: true, updatedAt: true },
       }),
       loadIndexableBlogEntries(),
-      prisma.portfolioItem.findMany({
-        where: { isActive: true },
-        select: { slug: true, updatedAt: true },
-      }),
+      loadIndexableCaseStudyEntries(),
     ]);
 
     const serviceSlugs = new Set([
@@ -117,15 +144,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${baseUrl}/services/${encodeURIComponent(slug)}`,
       })),
       ...blogEntries,
-      ...(portfolio.length > 0
-        ? [
-            { url: `${baseUrl}/portfolio` },
-            ...portfolio.map((item) => ({
-              url: `${baseUrl}/portfolio/${encodeURIComponent(item.slug)}`,
-              lastModified: item.updatedAt,
-            })),
-          ]
-        : []),
+      ...caseStudyEntries,
     ];
   } catch {
     return [

@@ -39,7 +39,7 @@ const links = [
   ["Care plans", "care-plans", Heart, "sales"],
   ["Terms", "terms", Scale, "admin"],
   ["Blog", "blog", BookOpen, "editor"],
-  ["Portfolio", "portfolio", Images],
+  ["Case Studies", "portfolio", Images, "editor"],
   ["Testimonials", "testimonials", MessageSquare, "sales"],
   ["Clients","clients",Users,"sales"],
   ["Projects", "projects", FolderKanban],
@@ -96,7 +96,9 @@ export function AdminSidebar({ role }: { role: Role }) {
               aria-label={label}
               title={label}
               aria-current={
-                pathname === href || (href === "/admin/blog" && pathname.startsWith("/admin/blog/"))
+                pathname === href ||
+                (href === "/admin/blog" && pathname.startsWith("/admin/blog/")) ||
+                (href === "/admin/portfolio" && pathname.startsWith("/admin/portfolio/"))
                   ? "page"
                   : undefined
               }

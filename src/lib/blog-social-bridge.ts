@@ -130,3 +130,35 @@ export const PHASE_13_PLATFORMS: ReadonlyArray<{
   { id: "reddit", label: "Reddit", supportsCarousel: false, supportsVideoScript: false },
   { id: "youtube", label: "YouTube", supportsCarousel: false, supportsVideoScript: true },
 ] as const;
+
+/**
+ * Phase 13 Extension Contract — Case Study Social Syndication Bridge
+ * Keeps published client case studies reusable across social platforms cleanly
+ * without storing social OAuth tokens or automated job state in PortfolioItem.
+ */
+export interface CaseStudySourcePayload {
+  caseStudyId: string;
+  slug: string;
+  canonicalUrl: string;
+  title: string;
+  client: string;
+  industry: string | null;
+  summary: string;
+  techStack: string[];
+  featuredImageUrl: string | null;
+  featuredImageAlt: string | null;
+  screenshotUrls: string[];
+  publishedAtIso: string | null;
+}
+
+export function buildCaseStudyUtmUrl(
+  canonicalUrl: string,
+  platform: SocialPlatform,
+  slug: string,
+): string {
+  const url = new URL(canonicalUrl);
+  url.searchParams.set("utm_source", platform);
+  url.searchParams.set("utm_medium", "social");
+  url.searchParams.set("utm_campaign", `case_study_${slug.slice(0, 64)}`);
+  return url.toString();
+}
