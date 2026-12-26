@@ -1,9 +1,80 @@
-import { origin as baseUrl } from "@/lib/site";
+import { PostStatus } from "@prisma/client";
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
+import { MIN_INDEXABLE_CATEGORY_POSTS } from "@/config/blog";
 import { LEGACY_SERVICE_SLUGS, SERVICES } from "@/config/services";
+import { isCategoryIndexable } from "@/lib/blog-workflow";
+import { prisma } from "@/lib/prisma";
+import { origin as baseUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+async function loadIndexableBlogEntries(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const [posts, categories] = await Promise.all([
+      prisma.post.findMany({
+        where: {
+          status: PostStatus.PUBLISHED,
+          isPublished: true,
+          noindex: false,
+        },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.blogCategory.findMany({
+        where: { isActive: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          _count: {
+            select: {
+              posts: {
+                where: {
+                  status: PostStatus.PUBLISHED,
+                  isPublished: true,
+                  noindex: false,
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    if (posts.length === 0) return [];
+
+    const categoryUrls = categories
+      .filter((c) => isCategoryIndexable(c._count.posts, MIN_INDEXABLE_CATEGORY_POSTS))
+      .map((c) => ({
+        url: `${baseUrl}/blog/category/${encodeURIComponent(c.slug)}`,
+        lastModified: c.updatedAt,
+      }));
+
+    return [
+      { url: `${baseUrl}/blog` },
+      ...categoryUrls,
+      ...posts.map((p) => ({
+        url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
+        lastModified: p.updatedAt,
+      })),
+    ];
+  } catch {
+    try {
+      const legacyPosts = await prisma.post.findMany({
+        where: { isPublished: true },
+        select: { slug: true, updatedAt: true },
+      });
+      if (legacyPosts.length === 0) return [];
+      return [
+        { url: `${baseUrl}/blog` },
+        ...legacyPosts.map((p) => ({
+          url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
+          lastModified: p.updatedAt,
+        })),
+      ];
+    } catch {
+      return [];
+    }
+  }
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
@@ -21,15 +92,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [services, posts, portfolio] = await Promise.all([
+    const [services, blogEntries, portfolio] = await Promise.all([
       prisma.service.findMany({
         where: { isActive: true },
         select: { slug: true, updatedAt: true },
       }),
-      prisma.post.findMany({
-        where: { isPublished: true },
-        select: { slug: true, updatedAt: true },
-      }),
+      loadIndexableBlogEntries(),
       prisma.portfolioItem.findMany({
         where: { isActive: true },
         select: { slug: true, updatedAt: true },
@@ -48,15 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...Array.from(serviceSlugs).map((slug) => ({
         url: `${baseUrl}/services/${encodeURIComponent(slug)}`,
       })),
-      ...(posts.length > 0
-        ? [
-            { url: `${baseUrl}/blog` },
-            ...posts.map((p) => ({
-              url: `${baseUrl}/blog/${encodeURIComponent(p.slug)}`,
-              lastModified: p.updatedAt,
-            })),
-          ]
-        : []),
+      ...blogEntries,
       ...(portfolio.length > 0
         ? [
             { url: `${baseUrl}/portfolio` },

@@ -416,11 +416,20 @@ export function buildBlogPostingSchema(params: {
   headline: string;
   description: string;
   imagePath?: string | null;
+  canonicalUrlOverride?: string | null;
   datePublished?: string | Date | null;
   dateModified?: string | Date | null;
   authorName?: string | null;
+  authorPersonId?: string | null;
+  authorUrl?: string | null;
+  articleSection?: string | null;
+  wordCount?: number | null;
+  readingTimeMin?: number | null;
 }) {
-  const url = absoluteSeoUrl(`/blog/${encodeURIComponent(params.slug)}`);
+  const defaultUrl = absoluteSeoUrl(`/blog/${encodeURIComponent(params.slug)}`);
+  const url = params.canonicalUrlOverride?.trim()
+    ? params.canonicalUrlOverride.trim()
+    : defaultUrl;
   const isoPublished =
     params.datePublished instanceof Date
       ? params.datePublished.toISOString()
@@ -430,6 +439,15 @@ export function buildBlogPostingSchema(params: {
       ? params.dateModified.toISOString()
       : params.dateModified || isoPublished;
 
+  const authorNode = params.authorName?.trim()
+    ? {
+        "@type": "Person",
+        ...(params.authorPersonId?.trim() ? { "@id": params.authorPersonId.trim() } : {}),
+        name: params.authorName.trim(),
+        ...(params.authorUrl?.trim() ? { url: absoluteSeoUrl(params.authorUrl.trim()) } : {}),
+      }
+    : { "@type": "Organization", "@id": ORG_ID, name: "WebSpark360" };
+
   return {
     "@type": "BlogPosting",
     "@id": `${url}#article`,
@@ -437,14 +455,57 @@ export function buildBlogPostingSchema(params: {
       "@type": "WebPage",
       "@id": `${url}#webpage`,
     },
+    url,
     headline: params.headline,
     description: params.description,
     image: absoluteSeoUrl(params.imagePath || "/opengraph-image"),
+    inLanguage: "en-IN",
     ...(isoPublished ? { datePublished: isoPublished } : {}),
     ...(isoModified ? { dateModified: isoModified } : {}),
-    author: params.authorName?.trim()
-      ? { "@type": "Person", name: params.authorName.trim() }
-      : { "@type": "Organization", "@id": ORG_ID, name: "WebSpark360" },
+    ...(params.articleSection?.trim() ? { articleSection: params.articleSection.trim() } : {}),
+    ...(params.wordCount && params.wordCount > 0 ? { wordCount: params.wordCount } : {}),
+    ...(params.readingTimeMin && params.readingTimeMin > 0
+      ? { timeRequired: `PT${params.readingTimeMin}M` }
+      : {}),
+    author: authorNode,
     publisher: { "@id": ORG_ID },
+  };
+}
+
+export function buildBlogCollectionItemListSchema(
+  articles: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    imagePath?: string | null;
+    datePublished?: string | Date | null;
+  }>,
+  listPath = "/blog",
+) {
+  const url = absoluteSeoUrl(listPath);
+  return {
+    "@type": "ItemList",
+    "@id": `${url}#article-list`,
+    name: "WebSpark360 Articles",
+    numberOfItems: articles.length,
+    itemListElement: articles.map((article, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "BlogPosting",
+        headline: article.title,
+        description: article.description,
+        url: absoluteSeoUrl(`/blog/${encodeURIComponent(article.slug)}`),
+        image: absoluteSeoUrl(article.imagePath || "/opengraph-image"),
+        ...(article.datePublished
+          ? {
+              datePublished:
+                article.datePublished instanceof Date
+                  ? article.datePublished.toISOString()
+                  : article.datePublished,
+            }
+          : {}),
+      },
+    })),
   };
 }

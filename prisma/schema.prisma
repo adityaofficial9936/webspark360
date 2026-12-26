@@ -72,6 +72,8 @@ model User {
   invoices   Invoice[] @relation("ClientInvoices")
   tickets    Ticket[]  @relation("ClientTickets")
   salesLeads Lead[]    @relation("SalespersonLeads")
+  blogAuthor BlogAuthor?
+  mediaAssets MediaAsset[]
 
   @@index([role])
 }
@@ -211,22 +213,149 @@ model Ticket {
   @@index([clientId, status])
 }
 
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+model BlogCategory {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  serviceSlug String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  posts Post[]
+
+  @@index([isActive, sortOrder])
+}
+
+model BlogTag {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  posts     PostTag[]
+}
+
+model BlogAuthor {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  designation    String
+  bio            String   @db.Text
+  avatarImage    String?
+  expertise      String[] @default([])
+  socialLinks    Json     @default("{}")
+  schemaPersonId String?
+  userId         String?  @unique
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  posts Post[]
+
+  @@index([isActive, sortOrder])
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  url          String   @unique
+  altText      String
+  caption      String?
+  width        Int?
+  height       Int?
+  mimeType     String?
+  sizeBytes    Int?
+  source       String   @default("external")
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([createdAt])
+}
+
 model Post {
-  sortOrder      Int       @default(0)
-  id             String    @id @default(cuid())
-  title          String
-  slug           String    @unique
-  excerpt        String
-  content        String    @db.Text
-  coverImage     String?
-  isPublished    Boolean   @default(false)
-  publishedAt    DateTime?
-  seoTitle       String?
-  seoDescription String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id                String         @id @default(cuid())
+  sortOrder         Int            @default(0)
+  title             String
+  slug              String         @unique
+  excerpt           String         @db.Text
+  content           String         @db.Text
+  coverImage        String?
+  coverImageAlt     String?
+  coverImageCaption String?
+  ogImage           String?
+  canonicalOverride String?
+  noindex           Boolean        @default(false)
+  primaryKeyword    String?
+  status            PostStatus     @default(DRAFT)
+  isPublished       Boolean        @default(false)
+  scheduledAt       DateTime?
+  publishedAt       DateTime?
+  archivedAt        DateTime?
+  readingTimeMin    Int            @default(1)
+  isFeatured        Boolean        @default(false)
+  viewCount         Int            @default(0)
+  ctaClickCount     Int            @default(0)
+  authorId          String?
+  author            BlogAuthor?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  categoryId        String?
+  category          BlogCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  relatedServices   String[]       @default([])
+  relatedPostIds    String[]       @default([])
+  seoTitle          String?
+  seoDescription    String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  tags      PostTag[]
+  revisions PostRevision[]
 
   @@index([isPublished, publishedAt])
+  @@index([status, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([categoryId, status])
+  @@index([authorId, status])
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    BlogTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+model PostRevision {
+  id             String     @id @default(cuid())
+  postId         String
+  post           Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String
+  excerpt        String     @db.Text
+  content        String     @db.Text
+  seoTitle       String?
+  seoDescription String?
+  status         PostStatus
+  savedById      String?
+  savedByName    String?
+  note           String?
+  createdAt      DateTime   @default(now())
+
+  @@index([postId, createdAt])
 }
 
 model PortfolioItem {

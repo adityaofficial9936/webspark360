@@ -1,10 +1,13 @@
-import { Cover, meta } from "@/components/sections/Public";
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { CTA } from "@/components/sections/CTA";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { BlogArticleView } from "@/components/blog/BlogArticleView";
+import { BlogTrackView } from "@/components/blog/BlogClientWidgets";
+import { meta } from "@/components/sections/Public";
 import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  getPublishedPostBySlug,
+  getRelatedPublishedPosts,
+} from "@/lib/blog-data";
+import { parseMarkdownArticle } from "@/lib/blog-markdown";
 import {
   buildBlogPostingSchema,
   buildBreadcrumbSchema,
@@ -17,84 +20,100 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+}) {
   const { slug } = await params;
-  const post = await prisma.post.findUnique({ where: { slug } });
-  if (!post?.isPublished) return { title: "Article Not Found | WebSpark360" };
+  const post = await getPublishedPostBySlug(slug);
+  if (!post) {
+    return meta("Article Not Found", "This article is unavailable.", "/blog", {
+      index: false,
+      follow: true,
+    });
+  }
 
-  return meta(
-    post.seoTitle || `${post.title} | Blog`,
+  const baseMeta = meta(
+    post.seoTitle || post.title,
     post.seoDescription || post.excerpt,
-    `/blog/${encodeURIComponent(slug)}`,
+    `/blog/${encodeURIComponent(post.slug)}`,
     {
       type: "article",
-      image: post.coverImage || "/opengraph-image",
-      imageAlt: post.title,
+      image: post.ogImage || post.coverImage || "/opengraph-image",
+      imageAlt: post.coverImageAlt || post.seoTitle || post.title,
+      index: !post.noindex,
+      follow: true,
     },
   );
+
+  if (post.canonicalOverride?.trim()) {
+    return {
+      ...baseMeta,
+      alternates: { canonical: post.canonicalOverride.trim() },
+    };
+  }
+  return baseMeta;
 }
 
-export default async function BlogDetailPage({
+export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await prisma.post.findUnique({ where: { slug } });
-  if (!post || !post.isPublished) notFound();
+  const post = await getPublishedPostBySlug(slug);
+  if (!post) notFound();
 
-  const pagePath = `/blog/${encodeURIComponent(slug)}`;
+  const [relatedPosts, parsed] = await Promise.all([
+    getRelatedPublishedPosts(post, 3),
+    Promise.resolve(parseMarkdownArticle(post.content)),
+  ]);
+
+  const postPath = `/blog/${encodeURIComponent(post.slug)}`;
   const breadcrumbs = [
     { label: "Home", path: "/" },
     { label: "Blog", path: "/blog" },
-    { label: post.title, path: pagePath },
+    ...(post.category
+      ? [
+          {
+            label: post.category.name,
+            path: `/blog/category/${encodeURIComponent(post.category.slug)}`,
+          },
+        ]
+      : []),
+    { label: post.title, path: postPath },
   ];
-  const blogPosting = buildBlogPostingSchema({
-    slug,
-    headline: post.title,
-    description: post.seoDescription || post.excerpt,
-    imagePath: post.coverImage,
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-  });
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       buildWebPageSchema({
-        path: pagePath,
-        name: post.seoTitle || `${post.title} | Blog | WebSpark360`,
+        path: postPath,
+        name: `${post.seoTitle || post.title} | WebSpark360`,
         description: post.seoDescription || post.excerpt,
-        type: "WebPage",
-        breadcrumbPath: pagePath,
-        mainEntityId: blogPosting["@id"],
-        primaryImagePath: post.coverImage || "/opengraph-image",
+        breadcrumbPath: postPath,
+        primaryImagePath: post.ogImage || post.coverImage || "/opengraph-image",
       }),
-      blogPosting,
-      buildBreadcrumbSchema(breadcrumbs, pagePath),
+      buildBreadcrumbSchema(breadcrumbs, postPath),
+      buildBlogPostingSchema({
+        slug: post.slug,
+        headline: post.title,
+        description: post.seoDescription || post.excerpt,
+        imagePath: post.ogImage || post.coverImage || "/opengraph-image",
+        canonicalUrlOverride: post.canonicalOverride,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        authorName: post.author?.name,
+        authorPersonId: post.author?.schemaPersonId,
+        articleSection: post.category?.name,
+        wordCount: parsed.wordCount,
+        readingTimeMin: post.readingTimeMin || parsed.readingTimeMin,
+      }),
     ],
   };
 
   return (
     <>
       <JsonLd data={jsonLd} />
-      <article className="bg-cream py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs items={breadcrumbs} className="mb-6" />
-          <Cover src={post.coverImage} title={post.title} />
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">
-            {post.title}
-          </h1>
-          {post.publishedAt && (
-            <p className="mt-3 text-sm text-ink">
-              Published {post.publishedAt.toLocaleDateString("en-IN")}
-            </p>
-          )}
-          <div className="mt-8 whitespace-pre-line text-base leading-relaxed text-ink">
-            {post.content}
-          </div>
-        </div>
-      </article>
-      <CTA />
+      <BlogTrackView slug={post.slug} category={post.category?.slug} />
+      <BlogArticleView post={post} relatedPosts={relatedPosts} />
     </>
   );
 }

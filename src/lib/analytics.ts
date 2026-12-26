@@ -295,6 +295,50 @@ export function trackBeginCheckout(params: { invoiceId: string; value: number })
   });
 }
 
+function sanitizeSlugOrToken(val: string | undefined, fallback = "none"): string {
+  const cleaned = (val || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "_")
+    .slice(0, 80);
+  if (!cleaned || /\d{6,}/.test(cleaned)) return fallback;
+  return cleaned;
+}
+
+export function trackBlogView(params: { slug: string; category?: string }) {
+  sendEvent("view_blog_post", {
+    article_slug: sanitizeSlugOrToken(params.slug, "article"),
+    article_category: sanitizeSlugOrToken(params.category, "general"),
+  });
+}
+
+export function trackBlogCtaClick(params: {
+  slug: string;
+  category?: string;
+  destinationCategory?: string;
+}) {
+  sendEvent("blog_cta_click", {
+    article_slug: sanitizeSlugOrToken(params.slug, "article"),
+    article_category: sanitizeSlugOrToken(params.category, "general"),
+    cta_destination_category: sanitizeSlugOrToken(
+      params.destinationCategory,
+      "contact",
+    ),
+  });
+}
+
+export function trackBlogShareClick(params: {
+  slug: string;
+  category?: string;
+  platform: string;
+}) {
+  sendEvent("blog_share_click", {
+    article_slug: sanitizeSlugOrToken(params.slug, "article"),
+    article_category: sanitizeSlugOrToken(params.category, "general"),
+    share_platform: sanitizeSlugOrToken(params.platform, "copy_link"),
+  });
+}
+
 export function trackPurchase(params: {
   transactionId: string;
   value: number;

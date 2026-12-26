@@ -38,7 +38,7 @@ const links = [
   ["Add-ons", "add-ons", PlusCircle, "sales"],
   ["Care plans", "care-plans", Heart, "sales"],
   ["Terms", "terms", Scale, "admin"],
-  ["Blog", "blog", BookOpen],
+  ["Blog", "blog", BookOpen, "editor"],
   ["Portfolio", "portfolio", Images],
   ["Testimonials", "testimonials", MessageSquare, "sales"],
   ["Clients","clients",Users,"sales"],
@@ -83,7 +83,8 @@ export function AdminSidebar({ role }: { role: Role }) {
         {links.map(([label, slug, Icon, permission]) => {
           if (
             (permission === "admin" && role !== "ADMIN") ||
-            (permission === "sales" && role === "DEVELOPER")
+            (permission === "sales" && role === "DEVELOPER") ||
+            (permission === "editor" && role === "SALES")
           )
             return null;
           const href = slug ? "/admin/" + slug : "/admin";
@@ -94,7 +95,11 @@ export function AdminSidebar({ role }: { role: Role }) {
               href={href}
               aria-label={label}
               title={label}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={
+                pathname === href || (href === "/admin/blog" && pathname.startsWith("/admin/blog/"))
+                  ? "page"
+                  : undefined
+              }
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center gap-3 rounded-btn border border-transparent px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-white"
             >
