@@ -269,10 +269,22 @@ export const blogCategorySchema = z.object({
 
 export const blogAuthorSchema = z.object({
   id: z.string().trim().min(1).max(120).optional(),
-  name: z.string().trim().min(2).max(120),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Full name must be at least 2 characters")
+    .max(120, "Full name must be at most 120 characters"),
   slug: slugSchema,
-  designation: z.string().trim().min(2).max(120),
-  bio: z.string().trim().min(10).max(2000),
+  designation: z
+    .string()
+    .trim()
+    .min(2, "Designation must be at least 2 characters (e.g., Founder & CEO)")
+    .max(120, "Designation must be at most 120 characters"),
+  bio: z
+    .string()
+    .trim()
+    .min(10, "Author bio must be at least 10 characters")
+    .max(2000, "Author bio must be at most 2000 characters"),
   avatarImage: safeAssetOrEmpty,
   expertise: z.array(z.string().trim().min(1).max(60)).max(12).default([]),
   schemaPersonId: z
@@ -290,6 +302,46 @@ export const blogAuthorSchema = z.object({
   youtube: safeAssetOrEmpty,
   isActive: z.boolean().default(true),
 });
+
+export type AuthorFormFieldErrors = Partial<
+  Record<
+    "name" | "slug" | "designation" | "bio" | "avatarImage" | "schemaPersonId" | "linkedin" | "x" | "instagram" | "youtube",
+    string
+  >
+>;
+
+export function validateAuthorFormClient(input: {
+  id?: string;
+  name: string;
+  slug: string;
+  designation: string;
+  bio: string;
+  avatarImage: string;
+  expertise: string[];
+  schemaPersonId: string;
+  linkedin: string;
+  x: string;
+  instagram: string;
+  youtube: string;
+  isActive: boolean;
+}): { ok: true } | { ok: false; fieldErrors: AuthorFormFieldErrors; summary: string } {
+  const parsed = blogAuthorSchema.safeParse(input);
+  if (parsed.success) return { ok: true };
+
+  const fieldErrors: AuthorFormFieldErrors = {};
+  for (const issue of parsed.error.issues) {
+    const key = String(issue.path[0] || "") as keyof AuthorFormFieldErrors;
+    if (key && !fieldErrors[key]) {
+      fieldErrors[key] = issue.message;
+    }
+  }
+  const first = parsed.error.issues[0];
+  return {
+    ok: false,
+    fieldErrors,
+    summary: first?.message || "Please review the highlighted author fields.",
+  };
+}
 
 export const mediaAssetSchema = z.object({
   url: safeAssetOrEmpty.refine((v) => Boolean(v), "Image URL or path is required"),

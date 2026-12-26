@@ -1,0 +1,56 @@
+name: Publish Due Scheduled Blog Posts
+
+on:
+  # Runs every 30 minutes (~1,440-1,488 billed minutes/month on private repos, within GitHub's 2,000 free min/month tier).
+  # Note: GitHub Actions scheduled workflows experience queue jitter (~3-20+ min) and do NOT guarantee exact clock-minute triggers.
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webspark360-blog-scheduler
+  cancel-in-progress: false
+
+jobs:
+  publish-due-posts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger WebSpark360 blog scheduler endpoint
+        env:
+          CRON_ENDPOINT: ${{ secrets.WEBSPARK_CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Configuration pending: CRON_SECRET repository secret is not set yet. Skipping safely without exposing credentials."
+            {
+              echo "### Scheduled Blog Publisher — Configuration Pending"
+              echo "- Status: **Skipped safely**"
+              echo "- Action required: Set \`CRON_SECRET\` in both Vercel Environment Variables (Production) and GitHub Actions Secrets."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          TARGET_URL="${CRON_ENDPOINT:-https://webspark360.com/api/cron/publish-blog}"
+          RESPONSE=$(curl -sS --max-time 25 -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Accept: application/json" \
+            -w "\nHTTP_STATUS:%{http_code}" \
+            "$TARGET_URL")
+          STATUS=$(printf '%s\n' "$RESPONSE" | sed -n 's/^HTTP_STATUS://p')
+          BODY=$(printf '%s\n' "$RESPONSE" | sed '/^HTTP_STATUS:/d')
+          echo "Scheduler response status: $STATUS"
+          echo "$BODY"
+
+          if [ "$STATUS" = "503" ] && [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+            echo "Server CRON_SECRET is pending configuration in Vercel (HTTP 503). Skipping scheduled run cleanly."
+            exit 0
+          fi
+
+          if [ "$STATUS" != "200" ]; then
+            echo "Scheduler request failed with HTTP $STATUS." >&2
+            exit 1
+          fi

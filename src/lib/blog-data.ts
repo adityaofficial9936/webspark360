@@ -513,8 +513,9 @@ export async function getAdminBlogWorkspaceContext() {
 }
 
 export async function listAdminScheduledAndRecentPosts() {
+  const snapshotMs = Date.now();
   try {
-    const [scheduled, recentlyPublished] = await Promise.all([
+    const [scheduled, drafts, recentlyPublished] = await Promise.all([
       prisma.post.findMany({
         where: { status: PostStatus.SCHEDULED },
         include: {
@@ -522,6 +523,15 @@ export async function listAdminScheduledAndRecentPosts() {
           category: { select: { name: true } },
         },
         orderBy: [{ scheduledAt: "asc" }],
+      }),
+      prisma.post.findMany({
+        where: { status: PostStatus.DRAFT },
+        include: {
+          author: { select: { name: true } },
+          category: { select: { name: true } },
+        },
+        orderBy: [{ updatedAt: "desc" }],
+        take: 20,
       }),
       prisma.post.findMany({
         where: { status: PostStatus.PUBLISHED },
@@ -533,9 +543,15 @@ export async function listAdminScheduledAndRecentPosts() {
         take: 20,
       }),
     ]);
-    return { scheduled, recentlyPublished, schemaReady: true };
+    return { scheduled, drafts, recentlyPublished, snapshotMs, schemaReady: true };
   } catch {
-    return { scheduled: [], recentlyPublished: [], schemaReady: false };
+    return {
+      scheduled: [],
+      drafts: [],
+      recentlyPublished: [],
+      snapshotMs,
+      schemaReady: false,
+    };
   }
 }
 

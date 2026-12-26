@@ -20,7 +20,13 @@ import {
   isCategoryIndexable,
   resolveWorkflowState,
   slugifyText,
+  validateAuthorFormClient,
 } from "../src/lib/blog-workflow.ts";
+import {
+  MAX_CRON_BATCH_SIZE,
+  processScheduledBatch,
+  verifyCronAuthorization,
+} from "../src/lib/blog-scheduler-core.ts";
 import {
   PHASE_13_PLATFORMS,
   buildSocialUtmUrl,
@@ -399,5 +405,191 @@ describe("Phase 9.1 Structured Data, Phase 13 Contracts, Security & Route Archit
     assert.equal(sanitizeSafeUrl("http://insecure.example/x.png"), null);
     assert.equal(sanitizeSafeUrl("vbscript:msgbox(1)"), null);
     assert.equal(parsed.blocks.some((b) => b.type === "code"), true);
+  });
+});
+
+describe("Phase 9.1.2 Author Validation, Cron Auth & Scheduled Publishing", () => {
+  it("gives clear inline author field errors on empty/short names without weakening server min(2) rules or requiring avatar", () => {
+    const emptyRes = validateAuthorFormClient({
+      name: "",
+      slug: "",
+      designation: "",
+      bio: "",
+      avatarImage: "",
+      expertise: [],
+      schemaPersonId: "",
+      linkedin: "",
+      x: "",
+      instagram: "",
+      youtube: "",
+      isActive: true,
+    });
+    assert.equal(emptyRes.ok, false);
+    if (!emptyRes.ok) {
+      assert.match(emptyRes.fieldErrors.name || "", /at least 2 characters/i);
+      assert.match(emptyRes.fieldErrors.designation || "", /at least 2 characters/i);
+      assert.match(emptyRes.fieldErrors.bio || "", /at least 10 characters/i);
+    }
+
+    const oneChar = blogAuthorSchema.safeParse({
+      name: "A",
+      slug: "a",
+      designation: "CEO",
+      bio: "Enough bio characters right here.",
+      avatarImage: "",
+      expertise: [],
+      schemaPersonId: "",
+      linkedin: "",
+      x: "",
+      instagram: "",
+      youtube: "",
+      isActive: true,
+    });
+    assert.equal(oneChar.success, false);
+
+    const validWithoutAvatar = blogAuthorSchema.safeParse({
+      name: "Aditya Yadav",
+      slug: "aditya-yadav",
+      designation: "Founder & CEO",
+      bio: "Founder & CEO of WebSpark360 in Noida leading Next.js & SEO systems.",
+      avatarImage: "",
+      expertise: ["Next.js", "SEO"],
+      schemaPersonId: "https://webspark360.com/#founder",
+      linkedin: "https://www.linkedin.com/in/webspark-tech-a13086456/",
+      x: "",
+      instagram: "https://www.instagram.com/webspark360/",
+      youtube: "https://www.youtube.com/@adityayadav-d6m4z",
+      isActive: true,
+    });
+    assert.equal(validWithoutAvatar.success, true);
+    if (validWithoutAvatar.success) {
+      assert.equal(validWithoutAvatar.data.avatarImage, null);
+      assert.equal(
+        validWithoutAvatar.data.instagram,
+        "https://www.instagram.com/webspark360/",
+      );
+    }
+  });
+
+  it("fails closed when CRON_SECRET is missing/short and validates Bearer tokens in constant time", () => {
+    const missingEnv = verifyCronAuthorization("Bearer some-token", undefined);
+    assert.equal(missingEnv.ok, false);
+    if (!missingEnv.ok) assert.equal(missingEnv.status, 503);
+
+    const shortEnv = verifyCronAuthorization("Bearer short", "short");
+    assert.equal(shortEnv.ok, false);
+    if (!shortEnv.ok) assert.equal(shortEnv.status, 503);
+
+    const validSecret = "ws360_prod_cron_token_9876543210";
+    const missingHeader = verifyCronAuthorization(null, validSecret);
+    assert.equal(missingHeader.ok, false);
+    if (!missingHeader.ok) assert.equal(missingHeader.status, 401);
+
+    const wrongHeader = verifyCronAuthorization("Bearer wrong_token_0000", validSecret);
+    assert.equal(wrongHeader.ok, false);
+    if (!wrongHeader.ok) assert.equal(wrongHeader.status, 401);
+
+    const validHeader = verifyCronAuthorization(`Bearer ${validSecret}`, validSecret);
+    assert.equal(validHeader.ok, true);
+  });
+
+  it("promotes only due posts atomically, skips concurrent conflicts & future timestamps, and honors noindex", async () => {
+    const now = new Date("2026-12-26T12:00:00.000Z");
+    let receivedLimit = 0;
+
+    const result = await processScheduledBatch({
+      now,
+      batchSize: 99,
+      store: {
+        async findDuePosts(limit) {
+          receivedLimit = limit;
+          return [
+            {
+              id: "due-public",
+              slug: "website-cost-india",
+              noindex: false,
+              scheduledAt: new Date("2026-12-26T11:55:00.000Z"),
+              categorySlug: "website-development",
+            },
+            {
+              id: "concurrent-taken",
+              slug: "already-claimed",
+              noindex: false,
+              scheduledAt: new Date("2026-12-26T11:50:00.000Z"),
+              categorySlug: "seo-growth",
+            },
+            {
+              id: "due-noindex",
+              slug: "internal-release-note",
+              noindex: true,
+              scheduledAt: new Date("2026-12-26T11:45:00.000Z"),
+              categorySlug: null,
+            },
+            {
+              id: "future-post-guard",
+              slug: "not-yet-due",
+              noindex: false,
+              scheduledAt: new Date("2026-12-26T12:30:00.000Z"),
+              categorySlug: null,
+            },
+          ];
+        },
+        async promotePostAtomically(candidate) {
+          return candidate.id !== "concurrent-taken";
+        },
+      },
+    });
+
+    assert.equal(receivedLimit, MAX_CRON_BATCH_SIZE);
+    assert.equal(result.checked, 4);
+    assert.equal(result.promotedCount, 2);
+    assert.equal(result.skippedConcurrentCount, 2);
+    assert.deepEqual(result.promotedSlugs, [
+      "website-cost-india",
+      "internal-release-note",
+    ]);
+    assert.deepEqual(result.promotedCategorySlugs, ["website-development"]);
+    assert.deepEqual(result.indexNowPaths, [
+      "/blog",
+      "/blog/website-cost-india",
+    ]);
+  });
+
+  it("verifies Phase 9.1.2 cron route, GitHub Actions workflow secrets, Author UX guards, and Calendar controls", () => {
+    const root = process.cwd();
+    const cronRouteSrc = fs.readFileSync(
+      path.join(root, "src/app/api/cron/publish-blog/route.ts"),
+      "utf8",
+    );
+    assert.equal(/verifyCronAuthorization/.test(cronRouteSrc), true);
+    assert.equal(/Cache-Control":\s*"no-store/.test(cronRouteSrc), true);
+
+    const ghWorkflowSrc = fs.readFileSync(
+      path.join(root, ".github/workflows/scheduled-blog-publish.yml"),
+      "utf8",
+    );
+    assert.equal(/secrets\.CRON_SECRET/.test(ghWorkflowSrc), true);
+    assert.equal(/\/api\/cron\/publish-blog/.test(ghWorkflowSrc), true);
+    assert.equal(/\*\/30 \* \* \* \*/.test(ghWorkflowSrc), true);
+    assert.equal(/Configuration pending:.*exit 0/s.test(ghWorkflowSrc), true);
+    assert.equal(/contents:\s*read/.test(ghWorkflowSrc), true);
+
+    const authorClientSrc = fs.readFileSync(
+      path.join(root, "src/components/admin/blog/AuthorsManagerClient.tsx"),
+      "utf8",
+    );
+    assert.equal(/validateAuthorFormClient/.test(authorClientSrc), true);
+    assert.equal(/e\.stopPropagation\(\)/.test(authorClientSrc), true);
+    assert.equal(/Edit Aditya Yadav Profile/.test(authorClientSrc), true);
+    assert.equal(/Instagram URL/.test(authorClientSrc), true);
+
+    const calendarClientSrc = fs.readFileSync(
+      path.join(root, "src/components/admin/blog/BlogCalendarClient.tsx"),
+      "utf8",
+    );
+    assert.equal(/Reschedule/.test(calendarClientSrc), true);
+    assert.equal(/Cancel Schedule/.test(calendarClientSrc), true);
+    assert.equal(/Publish Now/.test(calendarClientSrc), true);
+    assert.equal(/Overdue/.test(calendarClientSrc), true);
   });
 });
